@@ -11,10 +11,10 @@
 # reads that. This is what the report falls back to where no such run
 # has happened.
 #
-# music21 11.0.0b20 at 640186c9d224b1dc7b369b37f81bf8757794971b
+# music21 11.0.0b20 at 700cb30ba75726309cb4c07fdfab38532a5872d1
 
 music21_version = "11.0.0b20"
-music21_commit = "640186c9d224b1dc7b369b37f81bf8757794971b"
+music21_commit = "700cb30ba75726309cb4c07fdfab38532a5872d1"
 
 [[module]]
 module = "music21.alpha.analysis.aligner"
@@ -440,7 +440,7 @@ tests = 44
 module = "music21.roman"
 docstrings = 36
 examples = 567
-tests = 36
+tests = 37
 
 [[module]]
 module = "music21.romanText.clercqTemperley"

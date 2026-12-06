@@ -246,19 +246,73 @@ pub fn take_omitted_steps(figure: &mut String) -> Vec<u8> {
 }
 
 /// Takes the `[addN]` groups out of a figure, with the accidental each was
-/// written with.
+/// written with. A group music21 cannot read stays in the figure.
 pub fn take_added_steps(figure: &mut String) -> Vec<(i8, u8)> {
-    take_bracket_groups(figure, "[add")
+    take_bracket_groups(figure, ADDED_STEP_OPENING, read_added_step)
 }
+
+/// The opening of an added step, as in `[add4]`.
+pub(super) const ADDED_STEP_OPENING: &str = "[add";
 
 /// Takes the `[#N]` and `[bN]` groups out of a figure.
 pub fn take_bracketed_alterations(figure: &mut String) -> Vec<(i8, u8)> {
-    take_bracket_groups(figure, "[")
+    take_bracket_groups(figure, "[", read_alteration)
 }
 
-/// The shape the two share: a bracket, a prefix, some accidentals, a number,
-/// and a closing bracket. A bracket holding anything else is left where it is.
-pub(super) fn take_bracket_groups(figure: &mut String, opening: &str) -> Vec<(i8, u8)> {
+/// The most digits music21's `_addedStepsRegex` reads in an added step.
+const ADDED_STEP_DIGITS: usize = 2;
+
+/// The value of one accidental mark, or `None` for any other letter.
+fn mark_alter(letter: char) -> Option<i8> {
+    match letter {
+        '#' => Some(1),
+        'b' | '-' => Some(-1),
+        _ => None,
+    }
+}
+
+/// The body of an `[addN]` as music21 reads it: one kind of accidental,
+/// repeated or not, then one or two digits.
+fn read_added_step(body: &str) -> Option<(i8, u8)> {
+    let digits_at = body.find(|letter: char| letter.is_ascii_digit())?;
+    let (marks, digits) = body.split_at(digits_at);
+
+    // The marks are all one letter, and the rest is all digits.
+    let mut letters = marks.chars();
+    if let Some(first) = letters.next()
+        && (mark_alter(first).is_none() || letters.any(|letter| letter != first))
+    {
+        return None;
+    }
+    if digits.len() > ADDED_STEP_DIGITS || !digits.chars().all(|letter| letter.is_ascii_digit()) {
+        return None;
+    }
+
+    let alter = marks.chars().filter_map(mark_alter).sum();
+    Some((alter, digits.parse().ok()?))
+}
+
+/// The body of a `[#N]` or `[bN]`: accidentals and digits.
+fn read_alteration(body: &str) -> Option<(i8, u8)> {
+    let digits: String = body.chars().filter(char::is_ascii_digit).collect();
+    let well_formed = !digits.is_empty()
+        && body
+            .chars()
+            .all(|letter| mark_alter(letter).is_some() || letter.is_ascii_digit());
+    if !well_formed {
+        return None;
+    }
+    let alter = body.chars().filter_map(mark_alter).sum();
+    Some((alter, digits.parse().ok()?))
+}
+
+/// The shape the two share: a bracket, a prefix, a body `read` accepts, and
+/// a closing bracket. A bracket `read` rejects is left where it is.
+pub(super) fn take_bracket_groups(
+    figure: &mut String,
+    opening: &str,
+    read: fn(&str) -> Option<(i8, u8)>,
+) -> Vec<(i8, u8)> {
     let mut groups = Vec::new();
     let mut kept = String::with_capacity(figure.len());
     let mut remaining = figure.as_str();
@@ -267,27 +321,12 @@ pub(super) fn take_bracket_groups(figure: &mut String, opening: &str) -> Vec<(i8
             break;
         };
         let body = &remaining[start + opening.len()..start + end];
-        let digits: String = body.chars().filter(char::is_ascii_digit).collect();
-        let well_formed = !digits.is_empty()
-            && body
-                .chars()
-                .all(|letter| matches!(letter, '#' | 'b' | '-') || letter.is_ascii_digit());
-        if !well_formed {
+        let Some(group) = read(body) else {
             kept.push_str(&remaining[..start + end + 1]);
             remaining = &remaining[start + end + 1..];
             continue;
-        }
-        let alter: i8 = body
-            .chars()
-            .map(|letter| match letter {
-                '#' => 1,
-                'b' | '-' => -1,
-                _ => 0,
-            })
-            .sum();
-        if let Ok(step) = digits.parse::<u8>() {
-            groups.push((alter, step));
-        }
+        };
+        groups.push(group);
         kept.push_str(&remaining[..start]);
         remaining = remaining[start + end + 1..].trim_start();
     }

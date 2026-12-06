@@ -941,7 +941,7 @@ fn write_chord_symbols(py: Python<'_>, workspace_root: &Path, stamp: &Stamp) -> 
 fn write_roman_figures(py: Python<'_>, workspace_root: &Path, stamp: &Stamp) -> PyResult<PathBuf> {
     let roman_class = py.import("music21.roman")?.getattr("RomanNumeral")?;
     let key_class = py.import("music21.key")?.getattr("Key")?;
-    const FIGURES: [&str; 118] = [
+    const FIGURES: [&str; 122] = [
         "I",
         "i",
         "ii",
@@ -1055,6 +1055,10 @@ fn write_roman_figures(py: Python<'_>, workspace_root: &Path, stamp: &Stamp) -> 
         "ii[#3]",
         "IV[add#4]",
         "V[addb9]",
+        "V7[add13]",
+        "V7[add123]",
+        "I[add#111]",
+        "I[addb6b]",
         "V6#5",
         "#viio7",
         "bviio",

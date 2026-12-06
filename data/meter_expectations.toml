@@ -4,10 +4,10 @@
 # music21 derives them from a MeterSequence partition tree, so this
 # file is what proves the shortcut agrees with the tree.
 #
-# music21 11.0.0b20 at 640186c9d224b1dc7b369b37f81bf8757794971b
+# music21 11.0.0b20 at 700cb30ba75726309cb4c07fdfab38532a5872d1
 
 music21_version = "11.0.0b20"
-music21_commit = "640186c9d224b1dc7b369b37f81bf8757794971b"
+music21_commit = "700cb30ba75726309cb4c07fdfab38532a5872d1"
 
 [[meter]]
 ratio = "1/1"
