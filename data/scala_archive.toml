@@ -10,7 +10,7 @@
 # is held apart as `period`, which is this crate's convention rather
 # than Scala's.
 music21_version = "11.0.0b20"
-music21_commit = "640186c9d224b1dc7b369b37f81bf8757794971b"
+music21_commit = "700cb30ba75726309cb4c07fdfab38532a5872d1"
 hexatone_commit = "bb10c7891ef6dfefae22d3a29564fc8a6267065b"
 
 [[scale]]

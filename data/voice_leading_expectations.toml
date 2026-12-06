@@ -8,10 +8,10 @@
 # within an offset by when each object was inserted, so both sides are
 # sorted before they are compared.
 #
-# music21 11.0.0b20 at 640186c9d224b1dc7b369b37f81bf8757794971b
+# music21 11.0.0b20 at 700cb30ba75726309cb4c07fdfab38532a5872d1
 
 music21_version = "11.0.0b20"
-music21_commit = "640186c9d224b1dc7b369b37f81bf8757794971b"
+music21_commit = "700cb30ba75726309cb4c07fdfab38532a5872d1"
 
 [[score]]
 name = "bwv66.6"
