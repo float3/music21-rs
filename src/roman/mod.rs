@@ -400,6 +400,13 @@ impl RomanNumeral {
         // `[no3]` cannot be mistaken for a diminished mark.
         let omitted = take_omitted_steps(&mut working);
         let added = take_added_steps(&mut working);
+        // An `[add` left behind fails music21's dominant-seventh check on its
+        // `d`, so it fails here too.
+        if working.contains(ADDED_STEP_OPENING) {
+            return Err(Error::Chord(format!(
+                "cannot read the added step in {working}"
+            )));
+        }
         let bracketed = take_bracketed_alterations(&mut working);
 
         let (accidental, rest) = split_roman_accidental_prefix(&working);
@@ -2038,6 +2045,22 @@ mod tests {
         assert_eq!(bass_scale_degree_from_notation(2, &[6, 5, 3]).unwrap(), 4);
         // A column that implies no root leaves the degree where it was.
         assert_eq!(bass_scale_degree_from_notation(5, &[5, 4]).unwrap(), 5);
+    }
+
+    #[test]
+    fn an_added_step_has_one_or_two_digits() {
+        let parse = |figure: &str| RomanNumeral::new(figure, Key::from_tonic("C").unwrap());
+
+        // music21 reads `[add13]` but leaves `[add123]` in the figure, which
+        // then fails as a seventh chord's figure.
+        assert_eq!(parse("V7[add13]").unwrap().added_steps(), [(0, 13)]);
+        assert_eq!(parse("I[add#11]").unwrap().added_steps(), [(1, 11)]);
+        assert!(parse("V7[add123]").is_err());
+        assert!(parse("I[add#111]").is_err());
+
+        // The accidentals come before the digits and are of one kind.
+        assert!(parse("I[addb6b]").is_err());
+        assert!(parse("I[add#b6]").is_err());
     }
 
     #[test]
