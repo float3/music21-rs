@@ -20,6 +20,7 @@
 // music21's own names, kept as music21 spells them.
 #![allow(non_snake_case)]
 
+use crate::draws::PythonDraws;
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyString, PyTuple};
 
@@ -93,22 +94,6 @@ fn voicing_value(object: &Bound<'_, PyAny>) -> PyResult<Possibility> {
         .walk()?
         .map(|pitch| crate::pitch::pitch_from_any(&pitch?))
         .collect()
-}
-
-/// A chooser over Python's own `random`, which is where music21 chooses
-/// from: `randint(0, count - 1)`, and nothing to choose from is refused as
-/// music21's `random.sample` refuses it.
-fn random_choice(py: Python<'_>) -> PyResult<impl FnMut(usize) -> usize> {
-    let randint = py.import("random")?.getattr("randint")?;
-    Ok(move |count: usize| -> usize {
-        if count == 0 {
-            return 0;
-        }
-        randint
-            .call1((0usize, count - 1))
-            .and_then(|found| found.extract::<usize>())
-            .unwrap_or(0)
-    })
 }
 
 /// music21's `figuredBass.realizer.FiguredBassLine`.
@@ -403,10 +388,12 @@ impl Realization {
     /// Python's own `random`: music21's
     /// `getRandomPossibilityProgression`.
     fn getRandomPossibilityProgression<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let mut draws = PythonDraws::new(py)?;
         let found = self
             .inner
-            .possibility_progression_by(random_choice(py)?)
-            .map_err(|error| line_error(&error))?;
+            .possibility_progression_by(|count| draws.below(count));
+        draws.finish()?;
+        let found = found.map_err(|error| line_error(&error))?;
         progression_object(py, &found)
     }
 
@@ -441,10 +428,12 @@ impl Realization {
     /// One way of voicing the line written out as a score, chosen at
     /// random: music21's `generateRandomRealization`.
     fn generateRandomRealization<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let mut draws = PythonDraws::new(py)?;
         let made = self
             .inner
-            .generate_random_realization(random_choice(py)?)
-            .map_err(|error| line_error(&error))?;
+            .generate_random_realization(|count| draws.below(count));
+        draws.finish()?;
+        let made = made.map_err(|error| line_error(&error))?;
         made_stream(py, &made)
     }
 
@@ -457,10 +446,12 @@ impl Realization {
         py: Python<'py>,
         amountToGenerate: usize,
     ) -> PyResult<Bound<'py, PyAny>> {
+        let mut draws = PythonDraws::new(py)?;
         let made = self
             .inner
-            .generate_random_realizations(amountToGenerate, random_choice(py)?)
-            .map_err(|error| line_error(&error))?;
+            .generate_random_realizations(amountToGenerate, |count| draws.below(count));
+        draws.finish()?;
+        let made = made.map_err(|error| line_error(&error))?;
         made_stream(py, &made)
     }
 }
