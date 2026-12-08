@@ -608,13 +608,31 @@ pub(crate) fn copied_from(source: &Bound<'_, PyAny>, copy: &Bound<'_, PyAny>) ->
     crate::derived_from(copy, source, "__deepcopy__")
 }
 
-/// A copy as `copy.copy` leaves it: music21 records a derivation only on
-/// `deepcopy`, so this forgets the one the copy was given.
-pub(crate) fn shallow(copy: Bound<'_, PyAny>) -> Bound<'_, PyAny> {
-    if let Ok(ours) = copy.cast::<Music21Object>() {
-        ours.borrow_mut().derivation = None;
+/// Makes a copy of `source` what `copy.copy` leaves: music21 records a
+/// derivation only on `deepcopy`, so the copy forgets the one it was given,
+/// and a shallow copy shares its source's `groups` list where a deep copy
+/// has its own. The source's list is asked for first, so one never asked
+/// for is made and shared rather than made twice.
+pub(crate) fn shallow<'py, T>(
+    source: &Bound<'py, T>,
+) -> impl FnOnce(Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+    let source = source.as_any().clone();
+    move |copy| {
+        let Ok(ours) = copy.cast::<Music21Object>() else {
+            return Ok(copy);
+        };
+        let shared = match source.cast::<Music21Object>() {
+            Ok(theirs) => Some(theirs.try_borrow_mut()?.get_groups(source.py())?),
+            Err(_) => None,
+        };
+        let mut ours = ours.try_borrow_mut()?;
+        ours.derivation = None;
+        if shared.is_some() {
+            ours.groups = shared;
+        }
+        drop(ours);
+        Ok(copy)
     }
-    copy
 }
 
 /// What a class of the package's is built on, and how to build one on it.

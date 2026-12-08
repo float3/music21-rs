@@ -256,8 +256,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
 13. **what the wheel's sites do not keep yet.** the context search's
     sort leaves out music21's `isNotGrace`; `getContextByClass` costs
     about 100µs a note; a stream unpickled may not be a site of what it
-    holds until it is written to; `returnSpecial` is ignored. A shallow
-    copy's `groups` is a copy, where music21's shares the list.
+    holds until it is written to; `returnSpecial` is ignored.
 
 14. **classes music21 has between the wheel's and its base classes.**
     The pairs `issubclass` answers otherwise than music21 for are listed
@@ -296,9 +295,10 @@ two rules, set 2026-09-12, that most of the open work now serves:
     editorial; on one piano score the parts iterate in another order than
     music21's at equal offsets after transcribing.
 
-17. **`Trigram.makeWords`, `likely` and `lut` are unported in the
-    wheel.** They answer at random, and porting them needs the counts kept
-    in insertion order.
+17. **`Trigram.lut` is unported in the wheel.** `makeWords` and `likely`
+    are ported, drawing through Python's `random` in music21's order;
+    `lut`, the table they read, is a dict of dicts that would be built
+    afresh from the crate's counts on every read.
 
 18. **what keeps `converter.parse` from routing MusicXML through the
     crate.** MIDI, ABC, Humdrum and MEI are routed by default; compared
@@ -310,9 +310,10 @@ two rules, set 2026-09-12, that most of the open work now serves:
     multi-voice Josquin ABC.
 
 19. **`add_dependency_venv` misses a `maturin develop` install** in
-    `python-parity/src/doctest.rs`: it does not read the `.pth` maturin
-    writes under `lib/python3.x` (xtask now does), so the parity harness
-    needs `PYTHONPATH` set to find the wheel there.
+    `python-parity/src/doctest.rs`: it asks `shared::add_venv_sites` for
+    `PthFiles::Skip`, so it does not read the `.pth` maturin writes under
+    `lib/python3.x` (xtask asks for `Read`), and the parity harness needs
+    `PYTHONPATH` set to find the wheel there.
 
 20. **what blocks music21's suite on music21-rs alone.** `xtask
     music21-suite`'s provided side at 0.21.0: 2931 of 5276 passing tests,
@@ -325,11 +326,13 @@ two rules, set 2026-09-12, that most of the open work now serves:
     `recursiveClearSites`. The median benchmark speedup fell from 18.8x to
     about 15.5x during 0.21.0 and wants profiling.
 
-21. **the crate's ports that are copies.** the wheel's `makeNotation`
-    `op_frac` and `nearest_multiple` are approximate copies of the
-    crate's `common::numbertools`; `decimalToTuplet(1e-300)` differs
-    from music21's (it needs more than `i128`). An ABC pickup is measure
-    1 in an error's position, where music21 numbers it 0.
+21. **the crate's ports that differ.** `decimalToTuplet(1e-300)`
+    differs from music21's (it needs more than `i128`). An ABC pickup is
+    measure 1 in an error's position, where music21 numbers it 0. The
+    wheel's `opFrac` is `common::op_frac`; `duration::op_frac`, which
+    reads a float for 43 callers, hands back an infinity where music21's
+    raises `OverflowError`. A length set to one is refused before it gets
+    there; which of the other callers can meet one is not checked.
 
 22. **parity's slowest tests set the CI floor.** `stream_lookups_parity`
     (359s) and `windowed_0` (382s, opus18no4) are the slowest single
