@@ -321,7 +321,9 @@ fn claim_the_wheels_name(py: Python<'_>) -> PyResult<()> {
             .unwrap_or_default();
         if !file.is_empty() {
             return Err(pyo3::exceptions::PyRuntimeError::new_err(format!(
-                "the music21_rs wheel is already imported from {file}; this harness                  tests the linked crate, and two copies of these classes in one                  process do not answer each other's isinstance"
+                "the music21_rs wheel is already imported from {file}; this harness \
+                 tests the linked crate, and two copies of these classes in one \
+                 process do not answer each other's isinstance"
             )));
         }
         return Ok(());

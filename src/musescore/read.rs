@@ -3740,7 +3740,8 @@ mod tests {
     fn a_tuplet_takes_a_bracket_unless_a_beam_sets_it_apart() {
         let triplet = |value: &str| {
             format!(
-                "<Tuplet><normalNotes>2</normalNotes><actualNotes>3</actualNotes>                 <baseNote>{value}</baseNote></Tuplet>{}{}{}<endTuplet/>",
+                "<Tuplet><normalNotes>2</normalNotes><actualNotes>3</actualNotes>\
+                 <baseNote>{value}</baseNote></Tuplet>{}{}{}<endTuplet/>",
                 chord(value, 60, 14),
                 chord(value, 62, 16),
                 chord(value, 64, 18),

@@ -341,6 +341,8 @@ two rules, set 2026-09-12, that most of the open work now serves:
   `copy.copy` records none, as in music21. A spanner is a site of what
   it joins.
 - **`xtask` finds a `maturin develop` install** (was 19, there).
+- **`Trigram.lut` is ported** (was 17): the wheel builds it from the
+  crate's counts, in music21's order.
 
 - **appending to a wheel stream keeps its end** (was 10). 2,000 appends
   take 3.1ms where music21's take 17.7ms, from 47.8ms: two counts stand

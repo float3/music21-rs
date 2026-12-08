@@ -4639,7 +4639,9 @@ mod tests {
     /// A score of one part holding these measures.
     fn score(measures: &str) -> String {
         format!(
-            "<?xml version=\"1.0\"?><score-partwise version=\"4.0\"><part-list>             <score-part id=\"P1\"><part-name>Flute</part-name></score-part></part-list>             <part id=\"P1\">{measures}</part></score-partwise>"
+            "<?xml version=\"1.0\"?><score-partwise version=\"4.0\"><part-list>\
+             <score-part id=\"P1\"><part-name>Flute</part-name></score-part></part-list>\
+             <part id=\"P1\">{measures}</part></score-partwise>"
         )
     }
 
