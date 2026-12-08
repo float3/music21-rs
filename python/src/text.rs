@@ -17,8 +17,8 @@
 //! `LanguageDetector` and `Trigram` are the crate's too: the wheel carries
 //! the `language-detection` feature and its seven excerpts, so a text's
 //! language is read here without music21. `Trigram.makeWords` and
-//! `likely` draw their letters from Python's `random`, as music21's do; a
-//! trigram's `lut`, the table those read, is left to music21.
+//! `likely` draw their letters from Python's `random`, as music21's do, and
+//! `lut`, the table those read, is built from the crate's counts.
 
 // music21's own names, kept as music21 spells them.
 #![allow(non_snake_case)]
@@ -419,6 +419,23 @@ impl Trigram {
     fn __sub__(&self, py: Python<'_>, other: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let alike = self.similarity(py, other)?;
         Ok(1.0f64.into_pyobject(py)?.sub(alike)?.unbind())
+    }
+
+    /// How often each letter follows each pair of letters, as a dict of
+    /// two-letter strings to dicts of letters to counts, both in the order
+    /// first seen: music21's `lut`. It is built afresh from the counts on
+    /// every read, so an edit to it changes nothing here.
+    #[getter]
+    fn lut<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let table = PyDict::new(py);
+        for ((first, second), followers) in self.held.table() {
+            let letters = PyDict::new(py);
+            for (letter, count) in followers {
+                letters.set_item(letter.to_string(), count)?;
+            }
+            table.set_item(format!("{first}{second}"), letters)?;
+        }
+        Ok(table)
     }
 
     /// A letter likely to follow a two-letter string, or a space for one

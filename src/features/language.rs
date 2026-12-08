@@ -50,13 +50,31 @@ fn excerpt(code: &str) -> &'static str {
 
 /// How often each letter follows each pair of letters in a text: music21's
 /// `Trigram`.
-#[derive(Clone, Debug, Default, PartialEq)]
+///
+/// Two trigrams are equal when they hold the same counts, whatever order the
+/// letters were seen in, as two of music21's tables are.
+#[derive(Clone, Debug, Default)]
 pub struct Trigram {
     /// Each pair's following letters, in the order they were first seen
     /// after it, as music21's dicts keep them: a draw from them follows
     /// that order.
     counts: HashMap<(char, char), Vec<(char, u64)>>,
+    /// The pairs in the order they were first seen, as music21's table
+    /// keeps its keys.
+    pairs: Vec<(char, char)>,
     length: FloatType,
+}
+
+impl PartialEq for Trigram {
+    fn eq(&self, other: &Self) -> bool {
+        // The same pairs, each followed by the same letters as often.
+        self.counts.len() == other.counts.len()
+            && self.counts.iter().all(|(pair, ours)| {
+                other.counts.get(pair).is_some_and(|theirs| {
+                    ours.len() == theirs.len() && ours.iter().all(|letter| theirs.contains(letter))
+                })
+            })
+    }
 }
 
 impl Trigram {
@@ -100,6 +118,9 @@ impl Trigram {
     fn count(&mut self, letters: impl Iterator<Item = char>) {
         let mut pair = (' ', ' ');
         for letter in letters {
+            if !self.counts.contains_key(&pair) {
+                self.pairs.push(pair);
+            }
             let followers = self.counts.entry(pair).or_default();
             match followers.iter_mut().find(|(seen, _)| *seen == letter) {
                 Some((_, count)) => *count += 1,
@@ -142,6 +163,12 @@ impl Trigram {
     /// One less [`Self::similarity`]: music21's `-`.
     pub fn distance(&self, other: &Trigram) -> FloatType {
         1.0 - self.similarity(other)
+    }
+
+    /// Every pair seen, in the order first seen, with the letters seen
+    /// after it: music21's `lut`.
+    pub fn table(&self) -> impl Iterator<Item = ((char, char), &[(char, u64)])> {
+        self.pairs.iter().map(|pair| (*pair, self.followers(*pair)))
     }
 
     /// The letters seen after a pair, each with how often, in the order
@@ -316,6 +343,37 @@ mod tests {
 
         let words = Trigram::from_words(["the cat", "sat on", "the mat"]);
         assert_eq!(words.make_words_by(4, choose).unwrap(), "the cat sat sat ");
+    }
+
+    /// music21's `Trigram('abab ba').lut`, in its order.
+    #[test]
+    fn the_table_keeps_music21s_order() {
+        let text = Trigram::from_text("abab ba");
+        let table: Vec<_> = text
+            .table()
+            .map(|(pair, followers)| (pair, followers.to_vec()))
+            .collect();
+        assert_eq!(
+            table,
+            [
+                ((' ', ' '), vec![('a', 1)]),
+                ((' ', 'a'), vec![('b', 1)]),
+                (('a', 'b'), vec![('a', 1), (' ', 1)]),
+                (('b', 'a'), vec![('b', 1)]),
+                (('b', ' '), vec![('b', 1)]),
+                ((' ', 'b'), vec![('a', 1)]),
+            ]
+        );
+    }
+
+    #[test]
+    fn trigrams_of_the_same_counts_are_equal_whatever_their_order() {
+        let mut first = Trigram::from_text("ab");
+        first.add_text("ac");
+        let mut second = Trigram::from_text("ac");
+        second.add_text("ab");
+        assert_eq!(first, second);
+        assert_ne!(first, Trigram::from_text("ab"));
     }
 
     #[test]

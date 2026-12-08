@@ -239,6 +239,7 @@ def drawn(cls):
             random.seed(seed)
             out.append(trigram.makeWords(1 + seed))
             out.extend(trigram.likely(k) for k in KEYS)
+        out.append(repr(trigram.lut))
     return out
 
 def compare():

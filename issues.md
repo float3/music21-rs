@@ -295,12 +295,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
     editorial; on one piano score the parts iterate in another order than
     music21's at equal offsets after transcribing.
 
-17. **`Trigram.lut` is unported in the wheel.** `makeWords` and `likely`
-    are ported, drawing through Python's `random` in music21's order;
-    `lut`, the table they read, is a dict of dicts that would be built
-    afresh from the crate's counts on every read.
-
-18. **what keeps `converter.parse` from routing MusicXML through the
+17. **what keeps `converter.parse` from routing MusicXML through the
     crate.** MIDI, ABC, Humdrum and MEI are routed by default; compared
     by `python/tests/converter_parity.py`, MusicXML matches on 14 of 25:
     score appearance and fonts, part names' `print-object`,
@@ -309,13 +304,13 @@ two rules, set 2026-09-12, that most of the open work now serves:
     when it is installed. The crate is slower than music21 on
     multi-voice Josquin ABC.
 
-19. **`add_dependency_venv` misses a `maturin develop` install** in
+18. **`add_dependency_venv` misses a `maturin develop` install** in
     `python-parity/src/doctest.rs`: it asks `shared::add_venv_sites` for
     `PthFiles::Skip`, so it does not read the `.pth` maturin writes under
     `lib/python3.x` (xtask asks for `Read`), and the parity harness needs
     `PYTHONPATH` set to find the wheel there.
 
-20. **what blocks music21's suite on music21-rs alone.** `xtask
+19. **what blocks music21's suite on music21-rs alone.** `xtask
     music21-suite`'s provided side at 0.21.0: 2931 of 5276 passing tests,
     198 of 217 modules importing.
     Left: `metadata.bundles`
@@ -326,7 +321,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
     `recursiveClearSites`. The median benchmark speedup fell from 18.8x to
     about 15.5x during 0.21.0 and wants profiling.
 
-21. **the crate's ports that differ.** `decimalToTuplet(1e-300)`
+20. **the crate's ports that differ.** `decimalToTuplet(1e-300)`
     differs from music21's (it needs more than `i128`). An ABC pickup is
     measure 1 in an error's position, where music21 numbers it 0. The
     wheel's `opFrac` is `common::op_frac`; `duration::op_frac`, which
@@ -334,7 +329,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
     raises `OverflowError`. A length set to one is refused before it gets
     there; which of the other callers can meet one is not checked.
 
-22. **parity's slowest tests set the CI floor.** `stream_lookups_parity`
+21. **parity's slowest tests set the CI floor.** `stream_lookups_parity`
     (359s) and `windowed_0` (382s, opus18no4) are the slowest single
     tests and should be split; `test-times.toml` wants remeasuring after
     a few runs.
