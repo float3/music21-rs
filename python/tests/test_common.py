@@ -75,6 +75,19 @@ print(ParenthesesMatch.__module__, ParenthesesMatch.__match_args__)
     ]
 
 
+def test_a_tuplet_ratio_has_no_bound(tmp_path):
+    code = """
+import music21_rs
+music21_rs.provide_music21()
+from music21 import common
+print(common.decimalToTuplet(1e-40), common.decimalToTuplet(3e38))
+"""
+    assert _run_without_music21(code, tmp_path) == [
+        "(1, 10000000000000000303786028427003666890752) "
+        "(300000000000000012135895401846682943488, 1)"
+    ]
+
+
 def test_number_tools_raise_what_music21_raises(tmp_path):
     code = """
 import music21_rs
