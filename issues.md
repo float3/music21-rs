@@ -322,9 +322,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
     about 15.5x during 0.21.0 and wants profiling.
 
 20. **the crate's ports that differ.** `decimalToTuplet(1e-300)`
-    differs from music21's (it needs more than `i128`). An ABC pickup is
-    measure 1 in an error's position, where music21 numbers it 0. The
-    wheel's `opFrac` is `common::op_frac`; `duration::op_frac`, which
+    differs from music21's (it needs more than `i128`). The wheel's `opFrac` is `common::op_frac`; `duration::op_frac`, which
     reads a float for 43 callers, hands back an infinity where music21's
     raises `OverflowError`. A length set to one is refused before it gets
     there; which of the other callers can meet one is not checked.
