@@ -315,16 +315,20 @@ cargo run --release -p xtask --features python -- report --features-only
 ```
 
 the parity suite runs music21's doctests against the crate through an
-embedded interpreter, so it needs music21's dependencies:
+embedded interpreter, so it needs music21's dependencies, in a virtualenv
+made for the same Python as that interpreter (`3.13` below stands for it):
 
 ```bash
-uv venv .m21venv --python 3.12
+uv venv .m21venv --python 3.13
 uv pip install --python .m21venv chardet joblib jsonpickle lark more_itertools numpy requests webcolors
 ```
 
 on Windows, pyo3 links against the first `python` on `PATH`. the Microsoft
 Store build does not work; set `PYO3_PYTHON` to another interpreter and put
-its directory first on `PATH`.
+its directory first on `PATH`. `.m21venv`, `venv` and `.venv` are all looked
+in; one made for another Python is passed over, since its compiled packages
+do not import, and the harness stops with an error naming both versions when
+no other is left.
 
 generated files are committed, so normal builds need only Rust. each has
 `regenerate-*`, `emit-*` and `verify-*` commands in `xtask`;

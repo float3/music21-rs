@@ -5,7 +5,7 @@ mod module {
     #[cfg(feature = "python")]
     use std::ffi::OsStr;
     #[cfg(feature = "python")]
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::process::Command;
     use std::str::from_utf8;
     #[cfg(feature = "python")]
@@ -178,6 +178,117 @@ mod module {
                 .map_err(|e| format!("{description} failed: stderr not valid UTF-8: {e}"))?;
             Err(format!("{description} failed: {stderr}").into())
         }
+    }
+
+    /// Where a virtualenv holding music21's dependencies is looked for, under
+    /// the workspace root, first found first.
+    #[cfg(feature = "python")]
+    pub const DEPENDENCY_VENVS: [&str; 3] = [".m21venv", "venv", ".venv"];
+
+    /// Whether [`add_venv_sites`] also runs the `.pth` files it finds.
+    #[cfg(feature = "python")]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum PthFiles {
+        /// `site.addsitedir` as well: `maturin develop` installs the wheel as
+        /// a `.pth`, and a caller that wants the installed wheel needs it.
+        Read,
+        /// Only the directories go on the path.
+        Skip,
+    }
+
+    /// Puts the site-packages of the dependency virtualenvs made for the
+    /// running Python on `sys.path`, and answers how many it used.
+    ///
+    /// pyo3 embeds the interpreter `PYO3_PYTHON` names but takes its home from
+    /// the base prefix, so a virtualenv's `site-packages` is not on the path
+    /// even when it is the interpreter asked for. CI installs the dependencies
+    /// into the interpreter itself and has none of these directories.
+    ///
+    /// A virtualenv made for another Python is passed over: its compiled
+    /// packages (numpy among them) fail to import in this interpreter, and
+    /// music21 then raises `ImportError` deep inside whatever asked for it.
+    /// When every one found is of that kind, that is an error saying so.
+    #[cfg(feature = "python")]
+    pub fn add_venv_sites(py: Python<'_>, root: &Path, pth: PthFiles) -> PyResult<usize> {
+        use pyo3::types::PyList;
+
+        // The virtualenvs present, and those of them this interpreter can use.
+        let running = running_python(py)?;
+        let present: Vec<PathBuf> = DEPENDENCY_VENVS
+            .iter()
+            .map(|relative| root.join(relative))
+            .filter(|venv| venv.is_dir())
+            .collect();
+        let usable: Vec<&PathBuf> = present
+            .iter()
+            .filter(|venv| venv_python(venv).is_none_or(|made| made == running))
+            .collect();
+        if usable.is_empty()
+            && let Some(first) = present.first()
+        {
+            return Err(wrong_python(first, running));
+        }
+
+        let path = py.import("sys")?.getattr("path")?.cast_into::<PyList>()?;
+        for venv in &usable {
+            // Windows keeps `Lib/site-packages`; POSIX keeps
+            // `lib/python3.x/site-packages`.
+            let mut sites = vec![
+                venv.join("Lib/site-packages"),
+                venv.join("lib/site-packages"),
+            ];
+            if let Ok(entries) = std::fs::read_dir(venv.join("lib")) {
+                sites.extend(entries.flatten().map(|entry| entry.path().join("site-packages")));
+            }
+            for site in sites.into_iter().filter(|site| site.is_dir()) {
+                let site = site.to_string_lossy().to_string();
+                path.insert(0, &site)?;
+                if pth == PthFiles::Read {
+                    py.import("site")?.call_method1("addsitedir", (site,))?;
+                }
+            }
+        }
+        Ok(usable.len())
+    }
+
+    /// The running interpreter's major and minor version.
+    #[cfg(feature = "python")]
+    fn running_python(py: Python<'_>) -> PyResult<(u8, u8)> {
+        let version_info = py.import("sys")?.getattr("version_info")?;
+        Ok((
+            version_info.get_item(0)?.extract()?,
+            version_info.get_item(1)?.extract()?,
+        ))
+    }
+
+    /// The error for a virtualenv made for another Python than the running one.
+    #[cfg(feature = "python")]
+    fn wrong_python(venv: &Path, running: (u8, u8)) -> PyErr {
+        let (major, minor) = running;
+        let made = venv_python(venv)
+            .map(|(made_major, made_minor)| format!("{made_major}.{made_minor}"))
+            .unwrap_or_default();
+        pyo3::exceptions::PyRuntimeError::new_err(format!(
+            "{venv} was made for Python {made}, but this process embeds Python {major}.{minor}; \
+             its compiled packages will not import here. Make a {major}.{minor} one as \
+             .m21venv, venv or .venv (`uv venv <name> --python {major}.{minor}`) and \
+             install music21's dependencies into it, or set PYO3_PYTHON to a {made} \
+             interpreter and rebuild",
+            venv = venv.display(),
+        ))
+    }
+
+    /// The major and minor version a virtualenv's `pyvenv.cfg` records: uv
+    /// writes `version_info`, the standard library's `venv` writes `version`.
+    #[cfg(feature = "python")]
+    fn venv_python(venv: &Path) -> Option<(u8, u8)> {
+        let config = std::fs::read_to_string(venv.join("pyvenv.cfg")).ok()?;
+        let value = config.lines().find_map(|line| {
+            let (key, value) = line.split_once('=')?;
+            matches!(key.trim(), "version_info" | "version").then(|| value.trim().to_string())
+        })?;
+        let mut parts = value.split('.');
+        Some((parts.next()?.parse().ok()?, parts.next()?.parse().ok()?))
     }
 
     #[cfg(feature = "python")]

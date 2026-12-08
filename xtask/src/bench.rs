@@ -364,39 +364,11 @@ pub fn run(workspace_root: &Path, json: Option<PathBuf>) -> Result<i32, Box<dyn 
     .map_err(Into::into)
 }
 
-/// Puts the dependency virtualenv on `sys.path`.
-///
-/// pyo3 embeds the interpreter `PYO3_PYTHON` names but takes its home from the
-/// *base* prefix, so a virtualenv's own `site-packages` is not on the path
-/// even when that virtualenv is the interpreter asked for. music21's
-/// dependencies live in one here, as `python-parity`'s harness assumes and
-/// does the same for; CI installs them into the interpreter itself and has no
-/// such directory, so this finds nothing there and changes nothing.
+/// Puts the dependency virtualenv on `sys.path`, with its `.pth` files:
+/// `maturin develop` installs the wheel as one, and without reading it the
+/// wheel is not there.
 pub(crate) fn add_dependency_venv(py: Python<'_>, workspace_root: &Path) -> PyResult<()> {
-    let path = py.import("sys")?.getattr("path")?.cast_into::<PyList>()?;
-    for relative in [".m21venv", "venv", ".venv"] {
-        let venv = workspace_root.join(relative);
-        if !venv.is_dir() {
-            continue;
-        }
-        let mut sites = vec![
-            venv.join("Lib/site-packages"),
-            venv.join("lib/site-packages"),
-        ];
-        // A POSIX virtualenv keeps it under `lib/python3.x`.
-        if let Ok(entries) = std::fs::read_dir(venv.join("lib")) {
-            for entry in entries.flatten() {
-                sites.push(entry.path().join("site-packages"));
-            }
-        }
-        for site in sites.into_iter().filter(|site| site.is_dir()) {
-            path.insert(0, site.to_string_lossy().to_string())?;
-            // Its `.pth` files too: `maturin develop` installs the wheel as
-            // one, and without reading it the wheel is not there.
-            py.import("site")?
-                .call_method1("addsitedir", (site.to_string_lossy().to_string(),))?;
-        }
-    }
+    crate::shared::add_venv_sites(py, workspace_root, crate::shared::PthFiles::Read)?;
     Ok(())
 }
 
