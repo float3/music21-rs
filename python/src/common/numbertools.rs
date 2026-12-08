@@ -111,7 +111,9 @@ fn floats(values: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
         .collect()
 }
 
-fn op_frac_float(py: Python<'_>, value: f64) -> PyResult<Bound<'_, PyAny>> {
+/// music21's `opFrac` of a float, which refuses an infinity as music21's
+/// `Fraction` does.
+pub(crate) fn op_frac_float(py: Python<'_>, value: f64) -> PyResult<Bound<'_, PyAny>> {
     if value.is_infinite() {
         return Err(PyOverflowError::new_err(
             "cannot convert Infinity to integer ratio",
@@ -134,7 +136,7 @@ fn binary(denominator: &Bound<'_, PyAny>) -> PyResult<bool> {
 /// and as a `Fraction` with a denominator up to 65535 where none does.
 #[pyfunction]
 #[pyo3(name = "opFrac")]
-fn op_frac<'py>(num: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+pub(crate) fn op_frac<'py>(num: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
     let py = num.py();
     if num.is_exact_instance_of::<PyFloat>() {
         return op_frac_float(py, num.extract()?);

@@ -19,6 +19,7 @@ use pyo3::types::{PyList, PyModule, PyTuple};
 
 use music21::stream::OffsetSpan;
 
+use crate::common::op_frac;
 use crate::prebase::ProtoM21Object;
 
 /// The module music21 keeps these in.
@@ -467,11 +468,6 @@ pub struct OffsetFilter {
 /// A number as a float, as an offset is compared.
 fn float_of(value: &Bound<'_, PyAny>) -> PyResult<f64> {
     value.call_method0("__float__")?.extract()
-}
-
-/// music21's `opFrac` of a number given in any form.
-fn op_frac<'py>(value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
-    crate::duration::op_frac(value.py(), float_of(value)?)
 }
 
 /// How long an element lasts: its duration's quarter length, and nothing
