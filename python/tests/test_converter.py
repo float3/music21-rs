@@ -125,13 +125,13 @@ def test_a_document_is_read_by_its_first_characters(fixtures):
     read = {
         "midi": (fixtures / "midi" / "testPrimitive" / "test03.mid").read_bytes(),
         "mxl": (fixtures / "corpus" / "bach" / "bwv66.6.mxl").read_bytes(),
-        "musicxml": (fixtures / "corpus" / "demos" / "two-parts.xml").read_text(),
-        "mei": (fixtures / "mei" / "test" / "notes_in_utf8.mei").read_text(),
-        "humdrum": (fixtures / "humdrum" / "Missa_Sine_nomine-Kyrie.krn").read_text(),
-        "abc": (fixtures / "corpus" / "essenFolksong" / "han1.abc").read_text(),
-        "romantext": (fixtures / "corpus" / "monteverdi" / "madrigal.3.1.rntxt").read_text(),
+        "musicxml": (fixtures / "corpus" / "demos" / "two-parts.xml").read_text(encoding="utf-8"),
+        "mei": (fixtures / "mei" / "test" / "notes_in_utf8.mei").read_text(encoding="utf-8"),
+        "humdrum": (fixtures / "humdrum" / "Missa_Sine_nomine-Kyrie.krn").read_text(encoding="utf-8"),
+        "abc": (fixtures / "corpus" / "essenFolksong" / "han1.abc").read_text(encoding="utf-8"),
+        "romantext": (fixtures / "corpus" / "monteverdi" / "madrigal.3.1.rntxt").read_text(encoding="utf-8"),
         "nwc": (fixtures / "noteworthy" / "cuthbert_test1.nwc").read_bytes(),
-        "mscx": (MSCX / "two-staves.mscx").read_text(),
+        "mscx": (MSCX / "two-staves.mscx").read_text(encoding="utf-8"),
     }
     for name, data in read.items():
         assert converter._data_format(data, None).name == {
