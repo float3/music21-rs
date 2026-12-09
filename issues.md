@@ -233,8 +233,10 @@ two rules, set 2026-09-12, that most of the open work now serves:
     changes. The package's elements and installed classes tell the
     wheel's streams (DECISIONS.md, "streams hear of element edits").
 
-11. **music21 bugs the seeded fuzzers step around**, not yet fixed on the
-    fork:
+11. **music21 bugs the seeded fuzzers step around**, fixed in open fork
+    PRs (float3/music21#6, #7, #8). Once they are merged the submodule
+    moves; the wheel's `Key.type` then follows a mode set, and
+    make-notation's `GENERATED` can pass seed 1962:
     - `k = key.Key('G'); k.mode = 'minor'` leaves `k.pitches` listing F#.
     - `n = note.Note(quarterLength=0.25)`, then
       `n.duration.appendTuplet(duration.Tuplet(5, 4))` and
