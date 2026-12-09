@@ -4,10 +4,10 @@
 # table is checked behaviourally, by classifying a row built from each
 # of music21's interval strings.
 #
-# music21 11.0.0b20 at f5738e17db0eb44cfe3d7c86fa35fb1bc54b70f1
+# music21 11.0.0b20 at 5a841647f97f4e5a41e7839185c6a2cae38bab89
 
 music21_version = "11.0.0b20"
-music21_commit = "f5738e17db0eb44cfe3d7c86fa35fb1bc54b70f1"
+music21_commit = "5a841647f97f4e5a41e7839185c6a2cae38bab89"
 
 [[historical_row]]
 name = "WebernOp29"

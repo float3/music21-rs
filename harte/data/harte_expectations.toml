@@ -6,10 +6,10 @@
 # sort key stand in spelling order, as the library breaks that tie
 # by set order.
 #
-# music21 11.0.0b20 at f5738e17db0eb44cfe3d7c86fa35fb1bc54b70f1
+# music21 11.0.0b20 at 5a841647f97f4e5a41e7839185c6a2cae38bab89
 
 music21_version = "11.0.0b20"
-music21_commit = "f5738e17db0eb44cfe3d7c86fa35fb1bc54b70f1"
+music21_commit = "5a841647f97f4e5a41e7839185c6a2cae38bab89"
 
 harte_commit = "dd8cfd728572ed728195e05c8f2062a58b3e9036"
 
