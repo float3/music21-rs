@@ -304,13 +304,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
     when it is installed. The crate is slower than music21 on
     multi-voice Josquin ABC.
 
-18. **`add_dependency_venv` misses a `maturin develop` install** in
-    `python-parity/src/doctest.rs`: it asks `shared::add_venv_sites` for
-    `PthFiles::Skip`, so it does not read the `.pth` maturin writes under
-    `lib/python3.x` (xtask asks for `Read`), and the parity harness needs
-    `PYTHONPATH` set to find the wheel there.
-
-19. **what blocks music21's suite on music21-rs alone.** `xtask
+18. **what blocks music21's suite on music21-rs alone.** `xtask
     music21-suite`'s provided side at 0.21.0: 2931 of 5276 passing tests,
     198 of 217 modules importing.
     Left: `metadata.bundles`
@@ -321,16 +315,6 @@ two rules, set 2026-09-12, that most of the open work now serves:
     `recursiveClearSites`. The median benchmark speedup fell from 18.8x to
     about 15.5x during 0.21.0 and wants profiling.
 
-20. **the crate's ports that differ.** `makenotation::op_frac`, the float
-    form of `common::op_frac` that the crate's readers and writers call,
-    hands back an infinity where music21's raises `OverflowError`. A length set to one is refused before it gets
-    there; which of the other callers can meet one is not checked.
-
-21. **parity's slowest tests set the CI floor.** `stream_lookups_parity`
-    (359s) and `windowed_0` (382s, opus18no4) are the slowest single
-    tests and should be split; `test-times.toml` wants remeasuring after
-    a few runs.
-
 ## closed
 
 - **the wheel's elements keep music21's derivations** (was 13): copies
@@ -340,6 +324,18 @@ two rules, set 2026-09-12, that most of the open work now serves:
 - **`xtask` finds a `maturin develop` install** (was 19, there).
 - **`Trigram.lut` is ported** (was 17): the wheel builds it from the
   crate's counts, in music21's order.
+- **the parity harness skips maturin's `.pth`** (was 18) on purpose: it
+  answers `music21_rs` from the crate linked into it, and the `.pth`
+  would put the installed wheel on the path.
+- **an offset or length that is not finite is refused** (was 20): the
+  wheel's `insert`, `offset` and `quarterLength` raise music21's
+  `OverflowError` or `ValueError` before the value reaches the crate.
+  The crate's own `Stream::insert` takes any float, and
+  `makenotation::op_frac` hands a non-finite one back.
+- **parity's slowest tests are split** (was 21): windowed parity runs
+  its windowed and floating-key halves in tests of their own, and
+  stream lookups deals its scores between six. Their entries in
+  `test-times.toml` are estimates until a CI run remeasures them.
 
 - **appending to a wheel stream keeps its end** (was 10). 2,000 appends
   take 3.1ms where music21's take 17.7ms, from 47.8ms: two counts stand

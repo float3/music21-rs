@@ -427,8 +427,33 @@ fn first_difference(ours: &[String], theirs: &[String]) -> String {
     )
 }
 
-#[test]
-fn the_crate_finds_elements_as_music21_does() {
+/// How many tests the scores are dealt between, so that each runs in its
+/// own process beside the others, each heavy score in a test of its own
+/// (`musicxml_common::dealt`).
+const PARTS: usize = 6;
+
+macro_rules! parts {
+    ($($name:ident = $part:literal),* $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                finds_elements($part);
+            }
+        )*
+    };
+}
+
+parts!(
+    the_crate_finds_elements_as_music21_does_0 = 0,
+    the_crate_finds_elements_as_music21_does_1 = 1,
+    the_crate_finds_elements_as_music21_does_2 = 2,
+    the_crate_finds_elements_as_music21_does_3 = 3,
+    the_crate_finds_elements_as_music21_does_4 = 4,
+    the_crate_finds_elements_as_music21_does_5 = 5,
+);
+
+/// Compares every `PARTS`th chosen score, from the `part`th.
+fn finds_elements(part: usize) {
     let root = repo_root();
     std::env::set_current_dir(&root).expect("chdir to the repository root");
     prepare().expect("prepare the music21 reference checkout");
@@ -458,7 +483,7 @@ fn the_crate_finds_elements_as_music21_does() {
                 .collect(),
         };
         let mut compared = 0;
-        for name in &chosen {
+        for name in musicxml_common::dealt(&chosen, part, PARTS) {
             let Some(text): Option<String> =
                 music21.getattr("source_text")?.call1((name,))?.extract()?
             else {

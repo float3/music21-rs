@@ -62,10 +62,12 @@ class Count:
 
 TYPES = ['overlap', 'noOverlap', 'adjacentAverage']
 
-def report(name):
+def report(name, half):
     score = corpus.parse(name, forceSource=True)
     lines = []
     numbers = []
+    if half == 'floating':
+        return floating(score, lines, numbers)
     keys = windowed.WindowedAnalysis(score, discrete.KrumhanslSchmuckler())
     counts = windowed.WindowedAnalysis(score, Count())
     lines.append(f'windows: {len(keys._windowedStream)}')
@@ -85,6 +87,9 @@ def report(name):
             lines.append(f'key {size} {kind}: ' + ' | '.join(names))
     _, _, meta = counts.process(1, None, '2x', 'overlap', True)
     lines.append('sizes: ' + ' '.join(str(m['windowSize']) for m in meta))
+    return '\n'.join(lines), numbers
+
+def floating(score, lines, numbers):
     try:
         analyzer = floatingKey.KeyAnalyzer(score)
     except floatingKey.FloatingKeyException:
@@ -124,7 +129,34 @@ fn is_general_note(element: &StreamElement) -> bool {
     )
 }
 
-fn report(score: &Stream) -> (String, Vec<FloatType>) {
+/// Which of a score's two analyses a test compares. A heavy score takes
+/// minutes for each, so each half has tests of its own.
+#[derive(Clone, Copy)]
+enum Half {
+    /// `WindowedAnalysis`: counts and keys over windows of 1, 2 and 4.
+    Windows,
+    /// floatingKey's `KeyAnalyzer`: keys by measure, raw and smoothed.
+    Floating,
+}
+
+impl Half {
+    /// The name music21's side takes.
+    fn label(self) -> &'static str {
+        match self {
+            Half::Windows => "windows",
+            Half::Floating => "floating",
+        }
+    }
+}
+
+fn report(score: &Stream, half: Half) -> (String, Vec<FloatType>) {
+    match half {
+        Half::Windows => windows_report(score),
+        Half::Floating => floating_report(score),
+    }
+}
+
+fn windows_report(score: &Stream) -> (String, Vec<FloatType>) {
     let mut lines = Vec::new();
     let mut numbers = Vec::new();
     let windowed = WindowedAnalysis::new(score).expect("the score is cut into windows");
@@ -182,6 +214,12 @@ fn report(score: &Stream) -> (String, Vec<FloatType>) {
         .map(|(size, _)| size.to_string())
         .collect();
     lines.push(format!("sizes: {}", sizes.join(" ")));
+    (lines.join("\n"), numbers)
+}
+
+fn floating_report(score: &Stream) -> (String, Vec<FloatType>) {
+    let mut lines = Vec::new();
+    let mut numbers = Vec::new();
     let Ok(mut analyzer) = KeyAnalyzer::new(score) else {
         lines.push("floating: no measures".to_string());
         return (lines.join("\n"), numbers);
@@ -255,31 +293,44 @@ fn first_difference(ours: &str, theirs: &str) -> Option<String> {
 const PARTS: usize = 10;
 
 macro_rules! parts {
-    ($($name:ident = $part:literal),* $(,)?) => {
+    ($half:ident: $($name:ident = $part:literal),* $(,)?) => {
         $(
             #[test]
             fn $name() {
-                windows_and_floats_keys($part);
+                compare(Half::$half, $part);
             }
         )*
     };
 }
 
-parts!(
-    the_crate_windows_and_floats_keys_as_music21_does_0 = 0,
-    the_crate_windows_and_floats_keys_as_music21_does_1 = 1,
-    the_crate_windows_and_floats_keys_as_music21_does_2 = 2,
-    the_crate_windows_and_floats_keys_as_music21_does_3 = 3,
-    the_crate_windows_and_floats_keys_as_music21_does_4 = 4,
-    the_crate_windows_and_floats_keys_as_music21_does_5 = 5,
-    the_crate_windows_and_floats_keys_as_music21_does_6 = 6,
-    the_crate_windows_and_floats_keys_as_music21_does_7 = 7,
-    the_crate_windows_and_floats_keys_as_music21_does_8 = 8,
-    the_crate_windows_and_floats_keys_as_music21_does_9 = 9,
+parts!(Windows:
+    the_crate_windows_keys_as_music21_does_0 = 0,
+    the_crate_windows_keys_as_music21_does_1 = 1,
+    the_crate_windows_keys_as_music21_does_2 = 2,
+    the_crate_windows_keys_as_music21_does_3 = 3,
+    the_crate_windows_keys_as_music21_does_4 = 4,
+    the_crate_windows_keys_as_music21_does_5 = 5,
+    the_crate_windows_keys_as_music21_does_6 = 6,
+    the_crate_windows_keys_as_music21_does_7 = 7,
+    the_crate_windows_keys_as_music21_does_8 = 8,
+    the_crate_windows_keys_as_music21_does_9 = 9,
 );
 
-/// Compares every `PARTS`th chosen score, from the `part`th.
-fn windows_and_floats_keys(part: usize) {
+parts!(Floating:
+    the_crate_floats_keys_as_music21_does_0 = 0,
+    the_crate_floats_keys_as_music21_does_1 = 1,
+    the_crate_floats_keys_as_music21_does_2 = 2,
+    the_crate_floats_keys_as_music21_does_3 = 3,
+    the_crate_floats_keys_as_music21_does_4 = 4,
+    the_crate_floats_keys_as_music21_does_5 = 5,
+    the_crate_floats_keys_as_music21_does_6 = 6,
+    the_crate_floats_keys_as_music21_does_7 = 7,
+    the_crate_floats_keys_as_music21_does_8 = 8,
+    the_crate_floats_keys_as_music21_does_9 = 9,
+);
+
+/// Compares one half of every `PARTS`th chosen score, from the `part`th.
+fn compare(half: Half, part: usize) {
     let root = repo_root();
     std::env::set_current_dir(&root).expect("chdir to the repository root");
     prepare().expect("prepare the music21 reference checkout");
@@ -317,7 +368,7 @@ fn windows_and_floats_keys(part: usize) {
                 continue;
             };
             let (theirs, their_numbers): (String, Vec<FloatType>) =
-                match music21.getattr("report")?.call1((name,)) {
+                match music21.getattr("report")?.call1((name, half.label())) {
                     Ok(answer) => answer.extract()?,
                     Err(error) => {
                         failures.push(format!("{name}: music21 could not analyse it: {error}"));
@@ -333,7 +384,7 @@ fn windows_and_floats_keys(part: usize) {
                 }
             };
             compared += 1;
-            let (ours, our_numbers) = report(&score);
+            let (ours, our_numbers) = report(&score, half);
             if let Some(difference) = first_difference(&ours, &theirs) {
                 failures.push(format!("{name}: {difference}"));
                 continue;
