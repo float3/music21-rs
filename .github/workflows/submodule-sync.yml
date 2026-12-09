@@ -1,0 +1,34 @@
+name: Submodule Sync
+
+# Checks the music21 and hexatone submodules once a week for commits the
+# pins have fallen behind, and opens one pull request per submodule that
+# fast-forwards cleanly. Non-fast-forward upstream moves are left for a
+# person, and an open sync PR is updated rather than duplicated.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: submodule-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Fast-forward submodules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Fast-forward changed submodules and open PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash utils/submodule-sync.sh
