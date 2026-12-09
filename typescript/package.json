@@ -1,0 +1,29 @@
+{
+  "name": "@music21ts/music",
+  "version": "0.1.0",
+  "description": "Music theory for TypeScript, powered by music21-rs compiled to WebAssembly",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src/generated"
+  ],
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "prepack": "npm run build"
+  },
+  "packageManager": "npm@10.9.4",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

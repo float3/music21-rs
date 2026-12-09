@@ -248,6 +248,14 @@ the tuning code has no counterpart in music21:
   8,064-chord coverage set. it is not music21's, so it is not in this crate.
   for Python, [harte-rs](harte/python/) replaces harte-library with it.
 
+## typescript
+
+[typescript/](./typescript/) is Music21TS, a TypeScript library over the same
+wasm bindings the browser demos use: `Pitch`, `Note`, `Interval`, `Key`,
+`Chord`, `RomanNumeral`, `Scale` and `TinyNotation`, with a pitch's frequency
+in every tuning system. its compiled wasm engine is committed, so nothing
+building against the library needs a Rust toolchain.
+
 ## browser demos
 
 [hilll.dev/music21-rs](https://hilll.dev/music21-rs/) runs the crate in the

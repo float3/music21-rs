@@ -707,6 +707,32 @@ jobs:
       - name: Cargo check
         run: cargo check --workspace --all-targets --locked
 
+  # The TypeScript library over the Wasm bindings: a strict compile is what
+  # says the committed generated engine still matches the wrapper types.
+  typescript:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    needs: proven
+    if: needs.proven.outputs.skip != 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: typescript
+
+      - name: Type-check
+        run: npx tsc --noEmit
+        working-directory: typescript
+
   msrv:
     name: MSRV
     runs-on: ubuntu-latest
