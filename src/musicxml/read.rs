@@ -30,6 +30,7 @@ use crate::key::KeySignature;
 use crate::layout::{
     Layout, PageLayout, ScoreLayout, StaffLayout, StaffType, SystemLayout, Tenths,
 };
+use crate::makenotation::op_frac;
 use crate::metadata::{Metadata, MetadataValue};
 use crate::meter::TimeSignature;
 use crate::notation::{
@@ -136,44 +137,6 @@ pub(super) fn score_within(root: &Xml, tuplets: &mut ActiveTuplets) -> Result<St
 }
 
 // ------------------------------------------------------------------ numbers
-
-/// A number snapped to the nearest fraction music21 would hold it as:
-/// `opFrac`, which keeps a float whose denominator is a small power of two
-/// and otherwise takes the closest fraction with a denominator up to 65535.
-fn op_frac(value: FloatType) -> FloatType {
-    if (value * 32768.0).fract() == 0.0 {
-        return value;
-    }
-    let negative = value < 0.0;
-    let target = value.abs();
-    // Continued fractions, stopping at the last convergent under the limit.
-    let (mut p0, mut q0, mut p1, mut q1) = (0i64, 1i64, 1i64, 0i64);
-    let mut x = target;
-    let (mut best_p, mut best_q) = (target.round() as i64, 1i64);
-    for _ in 0..40 {
-        let a = x.floor();
-        let (p2, q2) = (a as i64 * p1 + p0, a as i64 * q1 + q0);
-        if q2 > 65535 {
-            // The best semiconvergent under the limit, as Python's
-            // `limit_denominator` takes it.
-            let k = (65535 - q0) / q1.max(1);
-            let (sp, sq) = (p0 + k * p1, q0 + k * q1);
-            let semi = (sp as FloatType / sq as FloatType - target).abs();
-            let conv = (p1 as FloatType / q1 as FloatType - target).abs();
-            (best_p, best_q) = if semi < conv { (sp, sq) } else { (p1, q1) };
-            break;
-        }
-        (p0, q0, p1, q1) = (p1, q1, p2, q2);
-        (best_p, best_q) = (p1, q1);
-        let rest = x - a;
-        if rest.abs() < 1e-12 {
-            break;
-        }
-        x = 1.0 / rest;
-    }
-    let snapped = best_p as FloatType / best_q as FloatType;
-    if negative { -snapped } else { snapped }
-}
 
 /// music21's `setSoundTempo`: the quarters a minute a `<sound>`'s `tempo`
 /// attribute plays at, or `None` for one that is nought or no number,

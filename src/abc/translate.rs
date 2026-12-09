@@ -7,7 +7,7 @@
 
 use super::step::{
     AbcMetadata, AbcNote, Bar, DEFAULT_VERSION, Handler, Merge, Spanning, Token, abc_error,
-    at_line, extract_reference_number, has_notes, merge_plan, op_frac,
+    at_line, extract_reference_number, has_notes, merge_plan,
 };
 use crate::articulations::{Articulation, ArticulationKind};
 use crate::bar::{Barline, Ending, RepeatDirection};
@@ -18,7 +18,7 @@ use crate::defaults::{FloatType, IntegerType};
 use crate::duration::{Duration, Tuplet};
 use crate::error::{Error, Position, Result};
 use crate::interval::Interval;
-use crate::makenotation::split_element;
+use crate::makenotation::{op_frac, split_element};
 use crate::metadata::Metadata;
 use crate::meter::TimeSignature;
 use crate::notation::{Tie, TieStyle, TieType};

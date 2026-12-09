@@ -635,23 +635,11 @@ struct Bar {
 }
 
 /// Snaps an offset as music21's `opFrac` does, to the nearest fraction with
-/// a denominator up to 65535, so that three triplets end on the beat. A
-/// negative offset is snapped as its size is.
+/// a denominator up to 65535, so that three triplets end on the beat: the
+/// float of [`common::numbertools::op_frac`](crate::common::numbertools::op_frac).
+/// A value that is not finite is handed back.
 pub fn op_frac(value: FloatType) -> FloatType {
-    if value < 0.0 {
-        return -op_frac(-value);
-    }
-    match crate::duration::limited_fraction(value, 65535) {
-        Some((numerator, denominator)) if denominator != 0 => {
-            let snapped = numerator as FloatType / denominator as FloatType;
-            if (snapped - value).abs() < 1e-9 {
-                snapped
-            } else {
-                value
-            }
-        }
-        _ => value,
-    }
+    crate::common::numbertools::op_frac(value).map_or(value, |snapped| snapped.to_f64())
 }
 
 /// Sorts events as music21 sorts a stream: by offset, then by class, grace
@@ -2131,6 +2119,17 @@ pub(crate) fn make_accidentals_by(stream: &mut Stream, cautionary_not_immediate_
 mod tests {
     use super::*;
     use crate::{Duration, Note};
+
+    /// music21's `opFrac` takes the nearest fraction under the limit
+    /// however far the float is from it.
+    #[test]
+    fn op_frac_snaps_as_music21s_does() {
+        assert_eq!(op_frac(1e-6), 0.0);
+        assert_eq!(op_frac(2.000_000_1), 2.0);
+        assert_eq!(op_frac(-1.0 / 3.0), -1.0 / 3.0);
+        assert_eq!(op_frac(123_456.789), 123_456.789);
+        assert_eq!(op_frac(0.375), 0.375);
+    }
 
     /// A note longer than `MAX_MEASURES` bars is refused before any
     /// measure is made for it, as music21 refuses it.

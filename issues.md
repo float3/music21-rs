@@ -321,9 +321,9 @@ two rules, set 2026-09-12, that most of the open work now serves:
     `recursiveClearSites`. The median benchmark speedup fell from 18.8x to
     about 15.5x during 0.21.0 and wants profiling.
 
-20. **the crate's ports that differ.** The wheel's `opFrac` is `common::op_frac`; `duration::op_frac`, which
-    reads a float for 43 callers, hands back an infinity where music21's
-    raises `OverflowError`. A length set to one is refused before it gets
+20. **the crate's ports that differ.** `makenotation::op_frac`, the float
+    form of `common::op_frac` that the crate's readers and writers call,
+    hands back an infinity where music21's raises `OverflowError`. A length set to one is refused before it gets
     there; which of the other callers can meet one is not checked.
 
 21. **parity's slowest tests set the CI floor.** `stream_lookups_parity`
