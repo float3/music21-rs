@@ -719,7 +719,7 @@
                     id="open-file"
                     type="file"
                     multiple
-                    accept=".abc,.txt,.mid,.midi,.gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.mxl,.xml,.krn,.mei,.rntxt,.tntxt,.json,text/plain,audio/midi"
+                    accept=".abc,.txt,.mid,.midi,.gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.mxl,.xml,.mscx,.mscz,.krn,.mei,.nwc,.nwctxt,.capx,.md,.musedata,.rntxt,.tntxt,.json,text/plain,audio/midi"
                 />
                 <details class="menu" id="share-menu">
                     <summary>Share</summary>
@@ -925,10 +925,13 @@
                             JSON Songsterr's player loads for each part of a
                             song, and every format music21-rs reads the way
                             music21 does: MusicXML (.musicxml, .xml, .mxl),
-                            MIDI (.mid, .midi, quantized to sixteenths and
-                            triplet eighths), Humdrum (.krn), MEI (.mei),
-                            RomanText (.rntxt, each numeral written under its
-                            chord) and TinyNotation (.tntxt). Choose every
+                            MuseScore (.mscx, .mscz), MIDI (.mid, .midi,
+                            quantized to sixteenths and triplet eighths),
+                            Humdrum (.krn), MEI (.mei), NoteWorthy (.nwctxt,
+                            .nwc), Capella (.capx), MuseData (.md, a file for
+                            each part), RomanText (.rntxt, each numeral
+                            written under its chord) and TinyNotation
+                            (.tntxt). Choose every
                             part's file at once for the whole band. Repeats,
                             endings, tuplets, ties and chord symbols come across,
                             drums are left out, and a guitar or bass part opens

@@ -541,6 +541,89 @@ fn a_guitar_pro_3_file_reads_its_headers_notes_and_ties() {
     );
 }
 
+const MSCX: &str = r#"<museScore version="4.20"><Score>
+<Part><Staff/><trackName>Flute</trackName>
+  <Instrument><longName>Flute</longName><trackName>Flute</trackName>
+  <Channel><program value="73"/></Channel></Instrument></Part>
+<Staff id="1"><Measure><voice>
+  <TimeSig><sigN>2</sigN><sigD>4</sigD></TimeSig>
+  <Chord><durationType>quarter</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord>
+  <Chord><durationType>quarter</durationType><Note><pitch>63</pitch><tpc>11</tpc></Note></Chord>
+</voice></Measure></Staff>
+</Score></museScore>"#;
+
+#[test]
+fn a_musescore_file_reads_bare_or_zipped() {
+    let bare = abc_of("tune.mscx", MSCX.as_bytes());
+    assert_eq!(music(&bare), "C2 ^D2 |]");
+
+    let container = br#"<?xml version="1.0"?><container><rootfiles><rootfile full-path="tune.mscx"/></rootfiles></container>"#;
+    let zipped = stored_zip(&[
+        ("META-INF/container.xml", container),
+        ("tune.mscx", MSCX.as_bytes()),
+    ]);
+    assert_eq!(abc_of("tune.mscz", &zipped), bare);
+}
+
+#[test]
+fn a_noteworthy_file_reads_as_text_or_compressed() {
+    let text = "!NoteWorthyComposer(2.0)\n|AddStaff|\n|Clef|Type:Treble\n\
+                |TimeSig|Signature:2/4\n|Note|Dur:4th|Pos:-6\n|Note|Dur:4th|Pos:-4\n\
+                |Bar|\n!NoteWorthyComposer-End\n";
+    assert_eq!(music(&abc_of("tune.nwctxt", text.as_bytes())), "C2 E2 |]");
+
+    // music21's own example, as NoteWorthy saves it compressed and not
+    let root = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../music21/music21/noteworthy/"
+    );
+    let compressed = std::fs::read(format!("{root}cuthbert_test1.nwc")).unwrap();
+    let uncompressed = std::fs::read(format!("{root}cuthbert_test1_uncompressed.nwc")).unwrap();
+    assert_eq!(
+        abc_of("cuthbert_test1.nwc", &compressed),
+        abc_of("cuthbert_test1_uncompressed.nwc", &uncompressed)
+    );
+}
+
+#[test]
+fn a_capella_file_reads_from_its_zip() {
+    let score = "<score xmlns=\"http://www.capella.de/CapXML/2.0\"><systems><system><staves>\
+        <staff layout=\"S\"><voices><voice><noteObjects>\
+        <clefSign clef=\"treble\"/><timeSign time=\"2/4\"/>\
+        <chord><duration base=\"1/4\"/><heads><head pitch=\"C5\"/></heads></chord>\
+        <chord><duration base=\"1/4\"/><heads><head pitch=\"E5\"/></heads></chord>\
+        </noteObjects></voice></voices></staff></staves></system></systems></score>";
+    let zipped = stored_zip(&[("score.xml", score.as_bytes())]);
+    assert_eq!(music(&abc_of("tune.capx", &zipped)), "C2 E2 |]");
+
+    // music21's own example, a deflated zip as Capella saves it
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../music21/music21/capella/Nu_rue_mit_sorgen.capx"
+    );
+    let abc = abc_of("Nu_rue_mit_sorgen.capx", &std::fs::read(path).unwrap());
+    assert!(music(&abc).contains('|'), "{abc}");
+}
+
+#[test]
+fn a_musescore_score_from_the_parity_fixtures_reads() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../python-parity/tests/mscx/bwv66.6.mscx"
+    );
+    let abc = abc_of("bwv66.6.mscx", &std::fs::read(path).unwrap());
+    assert_eq!(abc.matches("\nV:").count(), 4, "{abc}");
+}
+
+#[test]
+fn a_musedata_part_reads_by_its_extension() {
+    let part = "\n\n\n01/01/01 x\nWK#:1 MV#:1\nsource\nWork\nMovement\nFlute\n\
+        1 0\nGroup memberships: score\nscore: part 1 of 1\n\
+        $  K:0   Q:2   T:2/4   C:4\nC5     2        q     u\nD5     2        q     u\n\
+        measure 2\nE5     4        h     u\n/END\n";
+    assert_eq!(music(&abc_of("01.md", part.as_bytes())), "c2 d2 | e4 |]");
+}
+
 #[test]
 fn a_file_of_no_known_kind_is_refused_by_name() {
     let error = read_file("notes.txt", b"just words").unwrap_err();
