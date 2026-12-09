@@ -315,6 +315,15 @@ two rules, set 2026-09-12, that most of the open work now serves:
     `recursiveClearSites`. The median benchmark speedup fell from 18.8x to
     about 15.5x during 0.21.0 and wants profiling.
 
+19. **parity's slowest tests set the CI floor, each one score.**
+    Windowed parity runs its windowed and floating-key halves in tests
+    of their own, and stream lookups deals its scores between six, but
+    opus18no4 alone holds each floor: run singly, its windowed half
+    takes 149s (music21's side 57s of it) and its stream lookups 112s.
+    The crate's windowed analysis of that score wants profiling. The
+    split tests' entries in `test-times.toml` are estimates until a CI
+    run remeasures them.
+
 ## closed
 
 - **the wheel's elements keep music21's derivations** (was 13): copies
@@ -332,10 +341,6 @@ two rules, set 2026-09-12, that most of the open work now serves:
   `OverflowError` or `ValueError` before the value reaches the crate.
   The crate's own `Stream::insert` takes any float, and
   `makenotation::op_frac` hands a non-finite one back.
-- **parity's slowest tests are split** (was 21): windowed parity runs
-  its windowed and floating-key halves in tests of their own, and
-  stream lookups deals its scores between six. Their entries in
-  `test-times.toml` are estimates until a CI run remeasures them.
 
 - **appending to a wheel stream keeps its end** (was 10). 2,000 appends
   take 3.1ms where music21's take 17.7ms, from 47.8ms: two counts stand
