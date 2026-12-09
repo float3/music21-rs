@@ -3,10 +3,10 @@
 # The classes are transcribed into src/clef.rs; the rest is checked
 # behaviourally.
 #
-# music21 11.0.0b20 at 700cb30ba75726309cb4c07fdfab38532a5872d1
+# music21 11.0.0b20 at f5738e17db0eb44cfe3d7c86fa35fb1bc54b70f1
 
 music21_version = "11.0.0b20"
-music21_commit = "700cb30ba75726309cb4c07fdfab38532a5872d1"
+music21_commit = "f5738e17db0eb44cfe3d7c86fa35fb1bc54b70f1"
 
 [[clef]]
 class = "Clef"

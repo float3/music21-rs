@@ -5,10 +5,10 @@
 # `cargo run --release -p xtask --features python -- regenerate-fixtures`.
 # A field music21 raises on is left out.
 #
-# music21 11.0.0b20 at 700cb30ba75726309cb4c07fdfab38532a5872d1
+# music21 11.0.0b20 at f5738e17db0eb44cfe3d7c86fa35fb1bc54b70f1
 
 music21_version = "11.0.0b20"
-music21_commit = "700cb30ba75726309cb4c07fdfab38532a5872d1"
+music21_commit = "f5738e17db0eb44cfe3d7c86fa35fb1bc54b70f1"
 
 chord = [
     { forte = "1-1", common_name = "note", pitched_common_name = "C", quality = "other", forte_class = "1-1", inversion = 0, figure = "Cpedal", root = "C", bass = "C" },

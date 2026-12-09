@@ -3014,7 +3014,7 @@ def test_abc_is_read_into_a_score_of_parts_and_measures():
     assert type(score).__name__ == "Score"
     (part,) = score.parts
     measures = measures_of(part)
-    assert [measure.number for measure in measures] == [0, 1, 2]
+    assert [measure.number for measure in measures] == [1, 2, 3]
     assert [type(element).__name__ for element in measures[0]] == [
         "TrebleClef",
         "Key",
@@ -10190,7 +10190,7 @@ print(len(part[spanner.RepeatBracket]))
 """
     done = _run_without_music21(code, tmp_path)
     assert done.returncode == 0, done.stderr
-    assert done.stdout.splitlines() == ["[('1', False, [2])]", "0"]
+    assert done.stdout.splitlines() == ["[('1', False, [3])]", "0"]
 
 
 def test_provided_rebar_keeps_the_notes_a_spanner_holds(tmp_path):
