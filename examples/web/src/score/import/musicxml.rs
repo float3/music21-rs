@@ -101,7 +101,9 @@ pub(super) fn to_partwise(text: &str) -> Result<String, String> {
         }
     }
     for (id, measures) in ids.iter().zip(&parts) {
-        out.push_str(&format!(r#"<part id="{id}">"#));
+        out.push_str("<part id=\"");
+        escape(&mut out, id);
+        out.push_str("\">");
         out.push_str(measures);
         out.push_str("</part>");
     }
