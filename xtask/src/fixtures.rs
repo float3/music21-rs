@@ -82,23 +82,15 @@ const SCALE_TYPES: [(&str, &str); 20] = [
     ("RagMarwa", "RagMarwa"),
 ];
 
-/// Locates a virtualenv holding music21's dependencies.
-fn dependency_venv(workspace_root: &Path) -> Result<PathBuf, Box<dyn Error>> {
-    for relative in [".m21venv", "venv", ".venv"] {
-        let candidate = workspace_root.join(relative);
-        if candidate.is_dir() {
-            return Ok(candidate);
-        }
-    }
-    Err(concat!(
-        "no virtualenv with music21's dependencies found. The fixtures need a ",
-        "real music21 import, which needs its requirements. Create one with:\n",
-        "  uv venv .m21venv --python 3.12\n",
-        "  uv pip install --python .m21venv chardet joblib jsonpickle lark \\\n",
-        "      more_itertools numpy requests webcolors"
-    )
-    .into())
-}
+/// What to do when no virtualenv holds music21's dependencies.
+const NO_VENV: &str = concat!(
+    "no virtualenv with music21's dependencies found. The fixtures need a ",
+    "real music21 import, which needs its requirements. Create one with the ",
+    "Python this process embeds (`PYO3_PYTHON`, else `python` on the PATH):\n",
+    "  uv venv .m21venv --python 3.x\n",
+    "  uv pip install --python .m21venv chardet joblib jsonpickle lark \\\n",
+    "      more_itertools numpy requests webcolors"
+);
 
 /// Puts the submodule and the dependency venv on `sys.path`, then imports music21.
 ///
@@ -106,27 +98,13 @@ fn dependency_venv(workspace_root: &Path) -> Result<PathBuf, Box<dyn Error>> {
 /// `chord/tables.py` can be imported without music21's dependencies, and it
 /// makes the rest of the package unreachable.
 fn import_music21<'py>(py: Python<'py>, workspace_root: &Path) -> PyResult<Bound<'py, PyAny>> {
-    let venv = dependency_venv(workspace_root)
-        .map_err(|error| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(error.to_string()))?;
+    if crate::shared::add_venv_sites(py, workspace_root, crate::shared::PthFiles::Skip)? == 0 {
+        return Err(PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(NO_VENV));
+    }
 
     let sys = py.import("sys")?;
     let path = sys.getattr("path")?.cast_into::<PyList>()?;
 
-    // The venv's site-packages, wherever this platform puts it.
-    for relative in ["Lib/site-packages", "lib/site-packages"] {
-        let candidate = venv.join(relative);
-        if candidate.is_dir() {
-            path.insert(0, candidate.to_string_lossy().into_owned())?;
-        }
-    }
-    if let Ok(entries) = fs::read_dir(venv.join("lib")) {
-        for entry in entries.flatten() {
-            let candidate = entry.path().join("site-packages");
-            if candidate.is_dir() {
-                path.insert(0, candidate.to_string_lossy().into_owned())?;
-            }
-        }
-    }
     // The submodule, so `music21` resolves to the pinned source.
     path.insert(
         0,

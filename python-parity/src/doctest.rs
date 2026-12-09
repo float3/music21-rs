@@ -321,7 +321,9 @@ fn claim_the_wheels_name(py: Python<'_>) -> PyResult<()> {
             .unwrap_or_default();
         if !file.is_empty() {
             return Err(pyo3::exceptions::PyRuntimeError::new_err(format!(
-                "the music21_rs wheel is already imported from {file}; this harness                  tests the linked crate, and two copies of these classes in one                  process do not answer each other's isinstance"
+                "the music21_rs wheel is already imported from {file}; this harness \
+                 tests the linked crate, and two copies of these classes in one \
+                 process do not answer each other's isinstance"
             )));
         }
         return Ok(());
@@ -336,31 +338,9 @@ fn claim_the_wheels_name(py: Python<'_>) -> PyResult<()> {
 /// generator does, so the full music21 imports.
 pub fn add_dependency_venv(py: Python<'_>, root: &Path) -> PyResult<()> {
     claim_the_wheels_name(py)?;
-    let sys = py.import("sys")?;
-    let path = sys.getattr("path")?;
+    utils::add_venv_sites(py, root, utils::PthFiles::Skip)?;
+    let path = py.import("sys")?.getattr("path")?;
     let path = path.cast::<PyList>()?;
-    for relative in [".m21venv", "venv", ".venv"] {
-        let venv = root.join(relative);
-        if !venv.is_dir() {
-            continue;
-        }
-        for site in [
-            venv.join("Lib/site-packages"),
-            venv.join("lib/site-packages"),
-        ] {
-            if site.is_dir() {
-                path.insert(0, site.to_string_lossy().to_string())?;
-            }
-        }
-        if let Ok(entries) = std::fs::read_dir(venv.join("lib")) {
-            for entry in entries.flatten() {
-                let site = entry.path().join("site-packages");
-                if site.is_dir() {
-                    path.insert(0, site.to_string_lossy().to_string())?;
-                }
-            }
-        }
-    }
     path.insert(0, root.join("music21").to_string_lossy().to_string())?;
     Ok(())
 }

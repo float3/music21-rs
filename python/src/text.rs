@@ -17,8 +17,8 @@
 //! `LanguageDetector` and `Trigram` are the crate's too: the wheel carries
 //! the `language-detection` feature and its seven excerpts, so a text's
 //! language is read here without music21. `Trigram.makeWords` and
-//! `likely` are left to music21, since they draw letters at random, and so
-//! is a trigram's `lut`, the table those read.
+//! `likely` draw their letters from Python's `random`, as music21's do, and
+//! `lut`, the table those read, is built from the crate's counts.
 
 // music21's own names, kept as music21 spells them.
 #![allow(non_snake_case)]
@@ -99,6 +99,14 @@ fn prependArticle(src: &str, language: Option<&str>) -> PyResult<String> {
 #[pyo3(signature = (src, language = None))]
 fn postpendArticle(src: &str, language: Option<&str>) -> PyResult<String> {
     rs::postpend_article(src, language).map_err(|error| TextException::new_err(said(&error)))
+}
+
+/// The two letters of a `likely` key. music21's table is keyed by
+/// two-letter strings, so any other string is a key never seen.
+fn letter_pair(key: &str) -> Option<(char, char)> {
+    let mut letters = key.chars();
+    let pair = (letters.next()?, letters.next()?);
+    letters.next().is_none().then_some(pair)
 }
 
 /// What a refusal of the crate's says.
@@ -411,6 +419,46 @@ impl Trigram {
     fn __sub__(&self, py: Python<'_>, other: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         let alike = self.similarity(py, other)?;
         Ok(1.0f64.into_pyobject(py)?.sub(alike)?.unbind())
+    }
+
+    /// How often each letter follows each pair of letters, as a dict of
+    /// two-letter strings to dicts of letters to counts, both in the order
+    /// first seen: music21's `lut`. It is built afresh from the counts on
+    /// every read, so an edit to it changes nothing here.
+    #[getter]
+    fn lut<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let table = PyDict::new(py);
+        for ((first, second), followers) in self.held.table() {
+            let letters = PyDict::new(py);
+            for (letter, count) in followers {
+                letters.set_item(letter.to_string(), count)?;
+            }
+            table.set_item(format!("{first}{second}"), letters)?;
+        }
+        Ok(table)
+    }
+
+    /// A letter likely to follow a two-letter string, or a space for one
+    /// never seen: music21's `likely`.
+    fn likely(&self, py: Python<'_>, k: &str) -> PyResult<String> {
+        let Some(pair) = letter_pair(k) else {
+            return Ok(" ".to_string());
+        };
+        let mut draws = crate::draws::PythonDraws::new(py)?;
+        let letter = self.held.likely_by(pair, |count| draws.below(count));
+        draws.finish()?;
+        Ok(letter
+            .map_err(|error| TextException::new_err(said(&error)))?
+            .to_string())
+    }
+
+    /// Made-up words in the manner of the counted text, until `count`
+    /// spaces or tabs: music21's `makeWords`.
+    fn makeWords(&self, py: Python<'_>, count: usize) -> PyResult<String> {
+        let mut draws = crate::draws::PythonDraws::new(py)?;
+        let words = self.held.make_words_by(count, |total| draws.below(total));
+        draws.finish()?;
+        words.map_err(|error| TextException::new_err(said(&error)))
     }
 
     fn __deepcopy__<'py>(

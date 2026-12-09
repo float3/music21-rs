@@ -1781,7 +1781,7 @@ impl Note {
     }
 
     fn __copy__<'py>(slf: &Bound<'py, Self>, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        Self::copied_object(slf, py, None).map(crate::base::shallow)
+        Self::copied_object(slf, py, None).and_then(crate::base::shallow(slf))
     }
 
     /// music21's `storedInstrument`.

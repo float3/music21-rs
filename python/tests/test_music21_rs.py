@@ -1171,6 +1171,33 @@ def test_a_copied_pitch_keeps_its_groups():
     assert list(copy.deepcopy(note).pitch.groups) == ["alto"]
 
 
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda: m.Note("C4"),
+        lambda: m.Rest(),
+        lambda: m.Chord("C4 E4 G4"),
+        lambda: m.TrebleClef(),
+        lambda: m.Dynamic("p"),
+        lambda: m.TimeSignature("3/4"),
+        lambda: m.Barline(),
+    ],
+)
+def test_a_shallow_copy_shares_its_groups(make):
+    """`copy.copy` of an element shares its `groups` list, as music21's
+    does, whether or not the list was asked for before the copy."""
+    import copy
+
+    touched = make()
+    touched.groups.append("first")
+    copied = copy.copy(touched)
+    assert copied.groups is touched.groups
+
+    untouched = make()
+    copied = copy.copy(untouched)
+    assert copied.groups is untouched.groups
+
+
 
 def test_a_stream_is_indexed_by_an_id_as_music21s_is():
     """`'#id'` finds an element by its id: anywhere below a stream, its

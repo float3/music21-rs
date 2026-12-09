@@ -24,18 +24,12 @@ use pyo3::types::{PyDict, PyList, PyTuple};
 use music21::Pitch as RsPitch;
 use music21::figuredbass::checker::{self as rs, ConsecutiveRule};
 
+use crate::common::op_frac;
 use crate::pitch::pitch_from_any;
 
 /// A class of music21's `stream`, as the module answering for it has it.
 fn stream_class<'py>(py: Python<'py>, name: &str) -> PyResult<Bound<'py, PyAny>> {
     py.import("music21.stream")?.getattr(name)
-}
-
-/// music21's `opFrac`.
-fn op_frac<'py>(value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
-    crate::common::module(value.py(), "music21.common.numberTools")?
-        .getattr("opFrac")?
-        .call1((value,))
 }
 
 /// The music21 exception everything here raises.

@@ -681,6 +681,9 @@ name = "MeterTerminal"
 rust = ["src/meter/sequence.rs"]
 note = "A span of a bar written as a ratio, which is what a meter's partitions are made of."
 
+[class.excluded]
+modify = "keyword arguments naming which of the numerator, denominator and weight change; `new` and `with_weight` build each"
+
 [[class]]
 python = "meter/core.py"
 name = "MeterNode"
@@ -690,6 +693,9 @@ note = "What a span and a divided span have in common: their length, comparing r
 
 [class.renames]
 duration = "quarter_length"
+
+[class.excluded]
+subdivide = "one method dispatching on the type of what it is handed; `subdivide_by_count` and `subdivide_by_list`, the two it dispatches to, are each ported"
 
 [[class]]
 python = "meter/core.py"
@@ -704,6 +710,7 @@ flatWeight = "flat_weights"
 
 [class.excluded]
 partitioned = "one method dispatching on the type of what it is handed; the three partitions it dispatches to are each ported"
+modify = "keyword arguments naming which of the partition, parenthesis and summed numerator change; `sequence` and `with_summed_numerator` build the first and last, and the parenthesis is the wheel's alone"
 load = "raises in music21, since a sequence cannot change; a new one is built instead"
 
 [[class]]
@@ -1350,10 +1357,11 @@ rust = ["src/features/language.rs"]
 
 [class.renames]
 parseExcerpt = "add_text"
+likely = "likely_by"
+makeWords = "make_words_by"
 
 [class.excluded]
 measure = "the step that counts the letter triples, which building one does"
-likely = "which language a trigram is nearest, which `most_likely_language` answers"
 
 [[class]]
 python = "layout.py"
@@ -2471,6 +2479,11 @@ freeze = "music21's pickle cache, which the wheel does not keep: every parse rea
 thaw = "music21's pickle cache, as `freeze`"
 freezeStr = "music21's pickle cache, as `freeze`"
 thawStr = "music21's pickle cache, as `freeze`"
+parse = "the wheel's: it tells a format by extension or content and hands the text to the crate's reader for it"
+parseFile = "the wheel's, as `parse`, for a path"
+parseData = "the wheel's, as `parse`, for text in hand"
+parseURL = "the wheel's, as `parse`, for a file it downloads first"
+toData = "the wheel's: it hands a stream to the crate's writer for the format asked for"
 
 [[class]]
 python = "corpus/__init__.py"
@@ -2483,6 +2496,10 @@ addPath = "the local corpus, as `getLocalPaths`"
 cacheMetadata = "the corpus's metadata bundles, which the wheel does not keep"
 getComposer = "a search of the metadata bundles, as `cacheMetadata`"
 noCorpus = "music21's installation without its corpus, which the wheel answers by `MUSIC21_RS_CORPUS`"
+getCorePaths = "the wheel's: the files of the corpus directory it finds"
+getPaths = "the wheel's, as `getCorePaths`"
+getWork = "the wheel's: the path of a work in the corpus directory it finds"
+parse = "the wheel's: `getWork`, then the wheel's `converter`"
 
 # The other half of the map: every module of music21 no entry above reads,
 # with the reason. A file nothing names is invisible to the report, which

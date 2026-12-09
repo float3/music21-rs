@@ -16,7 +16,7 @@ mod misc;
 mod numbertools;
 mod stringtools;
 
-pub(crate) use numbertools::offset_ql;
+pub(crate) use numbertools::{offset_ql, op_frac, op_frac_float};
 
 /// The package's dotted name.
 const PACKAGE: &str = "music21.common";

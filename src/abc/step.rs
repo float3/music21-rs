@@ -20,6 +20,7 @@ use crate::defaults::{FloatType, IntegerType};
 use crate::duration::{Duration, Tuplet};
 use crate::error::{Error, FormatErrorKind, Position, Result};
 use crate::key::KeySignature;
+use crate::makenotation::op_frac;
 use crate::meter::TimeSignature;
 use crate::notation::TieType;
 use crate::pitch::Pitch;
@@ -72,21 +73,6 @@ const ARTICULATIONS: [&str; 6] = [
     "strongaccent",
     "tenuto",
 ];
-
-/// music21's `opFrac`, near enough for lengths: the nearest fraction with a
-/// small denominator where the float is within a hair of one.
-pub(super) fn op_frac(value: FloatType) -> FloatType {
-    if (value * 32768.0).fract() == 0.0 {
-        return value;
-    }
-    for denominator in 1..=65535u32 {
-        let scaled = value * FloatType::from(denominator);
-        if (scaled - scaled.round()).abs() < 1e-9 * FloatType::from(denominator).max(1.0) {
-            return scaled.round() / FloatType::from(denominator);
-        }
-    }
-    value
-}
 
 /// music21's `ABCToken.stripComment`: the text before any `%`.
 ///

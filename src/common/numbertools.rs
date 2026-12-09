@@ -757,12 +757,13 @@ pub fn dot_multiplier(dots: u32) -> FloatType {
 
 /// The tuplet ratio, in lowest terms, that a simple decimal stands for:
 /// music21's `decimalToTuplet`. Below one, the denominator is the larger.
+/// Each integer is a float's exact value, as Python's `int` gives it.
 ///
 /// ```
-/// use music21::common::numbertools::decimal_to_tuplet;
+/// use music21::common::numbertools::tuplet_ratio;
 ///
-/// assert_eq!(decimal_to_tuplet(1.25)?, (5, 4));
-/// assert_eq!(decimal_to_tuplet(0.8)?, (4, 5));
+/// assert_eq!(tuplet_ratio(1.25)?, (5.into(), 4.into()));
+/// assert_eq!(tuplet_ratio(0.8)?, (4.into(), 5.into()));
 /// # Ok::<(), music21::Error>(())
 /// ```
 ///
@@ -770,7 +771,7 @@ pub fn dot_multiplier(dots: u32) -> FloatType {
 ///
 /// A value not above nought, or one no ratio with a denominator under a
 /// thousand comes within a ten-millionth of.
-pub fn decimal_to_tuplet(value: FloatType) -> Result<(i128, i128)> {
+pub fn tuplet_ratio(value: FloatType) -> Result<(BigInt, BigInt)> {
     if value <= 0.0 {
         return Err(Error::Value("number must be greater than zero".to_string()));
     }
@@ -780,14 +781,32 @@ pub fn decimal_to_tuplet(value: FloatType) -> Result<(i128, i128)> {
     let working = value / multiplier;
     let (numerator, denominator) =
         simple_fraction(working).ok_or_else(|| Error::Value("No such luck".to_string()))?;
+
+    // music21 divides floats and keeps their integer parts; the divisor is
+    // under a thousand, so it is exact as a float.
     let scaled = FloatType::from(numerator) * multiplier;
-    let divisor = num::integer::gcd(scaled as i128, i128::from(denominator));
-    let numerator = (scaled / divisor as FloatType) as i128;
-    let denominator = (FloatType::from(denominator) / divisor as FloatType) as i128;
+    let divisor = whole(scaled)?.gcd(&BigInt::from(denominator));
+    let divisor = divisor.to_f64().unwrap_or(FloatType::INFINITY);
+    let numerator = whole(scaled / divisor)?;
+    let denominator = whole(FloatType::from(denominator) / divisor)?;
     if flipped {
         return Ok((denominator, numerator));
     }
     Ok((numerator, denominator))
+}
+
+/// [`tuplet_ratio`] within `i128`.
+///
+/// # Errors
+///
+/// As [`tuplet_ratio`], and a ratio past `i128`.
+#[deprecated(note = "use `tuplet_ratio`, whose integers have no bound")]
+pub fn decimal_to_tuplet(value: FloatType) -> Result<(i128, i128)> {
+    let (numerator, denominator) = tuplet_ratio(value)?;
+    let narrow = |big: BigInt| {
+        i128::try_from(big).map_err(|_| Error::Value("the ratio is past i128".to_string()))
+    };
+    Ok((narrow(numerator)?, narrow(denominator)?))
 }
 
 /// The first `j / i`, `i` under a thousand and `j` from `i` to under twice
@@ -1216,12 +1235,28 @@ mod tests {
         assert!(found.error.is_sign_negative());
     }
 
+    /// music21's answers, whose integers are the floats' exact values.
+    #[test]
+    fn a_tuplet_ratio_past_i128_is_music21s() {
+        let big = |digits: &str| digits.parse::<num::BigInt>().unwrap();
+        let tiny = "999999999999999903803069407426113968898218766118103141789833949572356552411722264192305659040010509526872994217248819197070144216063125530186267630296136203765329090687113225440746189048800695790727969805197112921161540803823920273299782054992133678869364753954248541633605124057805104488924519071744";
+        assert_eq!(tuplet_ratio(1e-300).unwrap(), (big("1"), big(tiny)));
+        assert_eq!(
+            tuplet_ratio(1e-40).unwrap(),
+            (big("1"), big("10000000000000000303786028427003666890752"))
+        );
+        assert_eq!(
+            tuplet_ratio(3e38).unwrap(),
+            (big("300000000000000012135895401846682943488"), big("1"))
+        );
+    }
+
     #[test]
     fn numbers_and_strings_of_music21s_examples() {
         assert_eq!(str_trim_float(-5.0, 4).unwrap(), "-5.0");
         assert!(str_trim_float(1.0, 0).is_err());
-        assert_eq!(decimal_to_tuplet(1.5).unwrap(), (3, 2));
-        assert!(decimal_to_tuplet(-0.02).is_err());
+        assert_eq!(tuplet_ratio(1.5).unwrap(), (3.into(), 2.into()));
+        assert!(tuplet_ratio(-0.02).is_err());
         assert_eq!(dot_multiplier(3), 1.875);
         assert_eq!(dot_multiplier(10), 2047.0 / 1024.0);
         assert_eq!(approximate_gcd(&[2.0, 5.0, 10.0], 1e-4).unwrap(), 1.0);

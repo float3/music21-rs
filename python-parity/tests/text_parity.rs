@@ -18,6 +18,7 @@ use music21::text::{
 };
 use music21_rs_python_parity::doctest::{add_dependency_venv, repo_root};
 use pyo3::prelude::*;
+use pyo3::types::PyModule;
 use utils::{init_py, prepare};
 
 use crate::musicxml_common;
@@ -213,5 +214,69 @@ fn the_crate_reads_text_as_music21_does() {
         "{} differences:\n\n{}",
         failures.len(),
         failures.join("\n")
+    );
+}
+
+/// Seeds `random` alike for music21's `Trigram` and the wheel's, and asks
+/// each for made-up words and likely letters: the wheel draws through
+/// Python's `random` as music21 does, so the same seed must make the same
+/// text.
+const MADE_UP_WORDS: &str = r#"
+import random
+import music21_rs
+from music21 import text
+
+PROSE = ('It was the best of times, it was the worst of times, it was the age '
+         'of wisdom, it was the age of foolishness, it was the epoch of belief.')
+WORDS = PROSE.split()
+KEYS = ['  ', ' i', 'it', 'wa', 'as', 's ', 'zz', 'e', 'the', '']
+
+def drawn(cls):
+    out = []
+    for excerpt in (PROSE, WORDS):
+        trigram = cls(excerpt)
+        for seed in range(12):
+            random.seed(seed)
+            out.append(trigram.makeWords(1 + seed))
+            out.extend(trigram.likely(k) for k in KEYS)
+        out.append(repr(trigram.lut))
+    return out
+
+def compare():
+    return drawn(text.Trigram), drawn(music21_rs.Trigram)
+"#;
+
+#[test]
+fn made_up_words_draw_as_music21_draws() {
+    let root = repo_root();
+    std::env::set_current_dir(&root).expect("chdir to the repository root");
+    prepare().expect("prepare the music21 reference checkout");
+
+    let (theirs, ours) = Python::attach(|py| -> PyResult<(Vec<String>, Vec<String>)> {
+        init_py(py)?;
+        add_dependency_venv(py, &root)?;
+        let module = PyModule::from_code(
+            py,
+            &std::ffi::CString::new(MADE_UP_WORDS).expect("no nul in the helper"),
+            c"made_up_words.py",
+            c"made_up_words",
+        )?;
+        module.getattr("compare")?.call0()?.extract()
+    })
+    .expect("both trigrams draw");
+
+    assert_eq!(theirs.len(), ours.len());
+    let differences: Vec<String> = theirs
+        .iter()
+        .zip(&ours)
+        .enumerate()
+        .filter(|(_, (theirs, ours))| theirs != ours)
+        .map(|(at, (theirs, ours))| format!("draw {at}: music21 {theirs:?}, music21-rs {ours:?}"))
+        .collect();
+    assert!(
+        differences.is_empty(),
+        "{} draws differ:\n  {}",
+        differences.len(),
+        differences.join("\n  ")
     );
 }

@@ -187,13 +187,6 @@ fn ticks_of(duration: &Bound<'_, PyAny>) -> PyResult<i64> {
     ))
 }
 
-/// music21's `opFrac`.
-fn op_frac<'py>(py: Python<'py>, value: f64) -> PyResult<Bound<'py, PyAny>> {
-    crate::common::module(py, "music21.common.numberTools")?
-        .getattr("opFrac")?
-        .call1((value,))
-}
-
 /// The instrument object for a crate instrument.
 fn instrument_object(py: Python<'_>, made: music21::instrument::Instrument) -> PyResult<Py<PyAny>> {
     crate::instrument::Instrument::object(py, made)
@@ -251,7 +244,7 @@ fn ticksToDuration<'py>(
         Some(given) if !given.is_none() => given,
         _ => class(py, "music21.duration", "Duration")?.call0()?,
     };
-    let length = op_frac(py, ticks as f64 / ticksPerQuarter as f64)?;
+    let length = crate::common::op_frac_float(py, ticks as f64 / ticksPerQuarter as f64)?;
     duration.setattr("quarterLength", length)?;
     Ok(duration)
 }

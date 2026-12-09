@@ -111,7 +111,9 @@ fn floats(values: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
         .collect()
 }
 
-fn op_frac_float(py: Python<'_>, value: f64) -> PyResult<Bound<'_, PyAny>> {
+/// music21's `opFrac` of a float, which refuses an infinity as music21's
+/// `Fraction` does.
+pub(crate) fn op_frac_float(py: Python<'_>, value: f64) -> PyResult<Bound<'_, PyAny>> {
     if value.is_infinite() {
         return Err(PyOverflowError::new_err(
             "cannot convert Infinity to integer ratio",
@@ -134,7 +136,7 @@ fn binary(denominator: &Bound<'_, PyAny>) -> PyResult<bool> {
 /// and as a `Fraction` with a denominator up to 65535 where none does.
 #[pyfunction]
 #[pyo3(name = "opFrac")]
-fn op_frac<'py>(num: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+pub(crate) fn op_frac<'py>(num: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
     let py = num.py();
     if num.is_exact_instance_of::<PyFloat>() {
         return op_frac_float(py, num.extract()?);
@@ -368,14 +370,14 @@ fn dot_multiplier(dots: i64) -> PyResult<f64> {
 #[pyfunction]
 #[pyo3(name = "decimalToTuplet")]
 #[allow(non_snake_case)]
-fn decimal_to_tuplet(decNum: &Bound<'_, PyAny>) -> PyResult<(i128, i128)> {
+fn decimal_to_tuplet(decNum: &Bound<'_, PyAny>) -> PyResult<(BigInt, BigInt)> {
     let decNum = real(decNum, || decNum.le(0))?;
     if decNum <= 0.0 {
         return Err(PyZeroDivisionError::new_err(
             "number must be greater than zero",
         ));
     }
-    tools::decimal_to_tuplet(decNum).map_err(|error| value_error(&error))
+    tools::tuplet_ratio(decNum).map_err(|error| value_error(&error))
 }
 
 /// The values the iterable holds, refused where they sum to nought.

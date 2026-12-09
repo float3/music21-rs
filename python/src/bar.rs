@@ -201,7 +201,7 @@ impl Barline {
     }
 
     fn __copy__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
-        Self::__deepcopy__(slf, None).map(crate::base::shallow)
+        Self::__deepcopy__(slf, None).and_then(crate::base::shallow(slf))
     }
 
     /// music21 freezes a score by pickling it, and what this object is

@@ -7,7 +7,7 @@
 
 use super::step::{
     AbcMetadata, AbcNote, Bar, DEFAULT_VERSION, Handler, Merge, Spanning, Token, abc_error,
-    at_line, extract_reference_number, has_notes, merge_plan, op_frac,
+    at_line, extract_reference_number, has_notes, merge_plan,
 };
 use crate::articulations::{Articulation, ArticulationKind};
 use crate::bar::{Barline, Ending, RepeatDirection};
@@ -18,7 +18,7 @@ use crate::defaults::{FloatType, IntegerType};
 use crate::duration::{Duration, Tuplet};
 use crate::error::{Error, Position, Result};
 use crate::interval::Interval;
-use crate::makenotation::split_element;
+use crate::makenotation::{op_frac, split_element};
 use crate::metadata::Metadata;
 use crate::meter::TimeSignature;
 use crate::notation::{Tie, TieStyle, TieType};
@@ -535,22 +535,15 @@ fn part_of(tokens: &[Token], spanners: &[Spanning]) -> Result<VoiceRead> {
         // music21's `parseTokens`.
         reader.post_transposition = 0;
         let place = in_measure.then_some(measures.len());
-        {
+        let parsed = (|| -> Result<()> {
             let line = if in_measure {
                 &mut measure.line
             } else {
                 &mut part
             };
             for token in &handler.tokens {
-                // What goes wrong says its line, and its measure counted
-                // from one as the tune writes them, a pickup the first.
-                let refused = |error: Error| {
-                    let error = at_line(error, token.line());
-                    if in_measure {
-                        return error.placed(|| Position::measure(bar_count.to_string()));
-                    }
-                    error
-                };
+                // What goes wrong says its line; its measure is added below.
+                let refused = |error: Error| at_line(error, token.line());
                 match token {
                     Token::Metadata(line_token) => {
                         let (tag, data) = (&line_token.tag, &line_token.data);
@@ -635,6 +628,20 @@ fn part_of(tokens: &[Token], spanners: &[Spanning]) -> Result<VoiceRead> {
                     _ => {}
                 }
             }
+            Ok(())
+        })();
+
+        // What went wrong in a measure names it by the number music21
+        // gives it: the first is nought once it has a meter.
+        if let Err(error) = parsed {
+            if !in_measure {
+                return Err(error);
+            }
+            let number = match bar_count == 1 && measure.line.meter().is_some() {
+                true => 0,
+                false => measure_number,
+            };
+            return Err(error.placed(|| Position::measure(number.to_string())));
         }
 
         if in_measure {
@@ -1432,13 +1439,28 @@ mod tests {
             "ABC error: cannot read the tempo \"1/4=x\""
         );
         let mut wanted = Position::line(6);
-        wanted.measure = Some("2".to_string());
+        wanted.measure = Some("1".to_string());
         assert_eq!(error.position(), Some(&wanted));
 
         let opus = format!("X:1\nK:C\nc d e f |\n{tune}");
         let error = from_abc_number(&opus, 2).unwrap_err();
         wanted.line = Some(9);
         assert_eq!(error.position(), Some(&wanted));
+    }
+
+    /// An error names its measure by the number music21 gives it: the
+    /// first is nought when it has a meter, a pickup or not.
+    #[test]
+    fn a_refusal_numbers_its_measure_as_music21_does() {
+        let measure = |tune: &str| {
+            let error = from_abc(tune).unwrap_err();
+            error.position().and_then(|place| place.measure.clone())
+        };
+        let pickup = "X:1\nM:4/4\nL:1/4\nK:C\nc Q:1/4=x\nd |\nc d e f |\n";
+        assert_eq!(measure(pickup).as_deref(), Some("0"));
+
+        let unmetered = "X:1\nL:1/4\nK:C\nc d e f |\ng Q:1/4=x\na |\n";
+        assert_eq!(measure(unmetered).as_deref(), Some("2"));
     }
 
     #[test]

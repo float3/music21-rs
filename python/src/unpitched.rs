@@ -271,7 +271,7 @@ impl Unpitched {
     }
 
     fn __copy__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
-        Self::__deepcopy__(slf, None).map(crate::base::shallow)
+        Self::__deepcopy__(slf, None).and_then(crate::base::shallow(slf))
     }
 
     /// Pickled as the note it keeps, which pickles itself.
