@@ -174,7 +174,7 @@
 "music21_parity::python_music21_parity" = 79.5
 "music21_suite::music21s_own_tests_run_against_the_linked_crate" = 6.7
 "musicxml_make_notation_parity::the_crate_makes_notation_as_music21_does" = 188.4
-"musicxml_make_notation_parity::the_crate_makes_notation_of_generated_subjects" = 14.2
+"musicxml_make_notation_parity::the_crate_makes_notation_of_generated_subjects" = 71.0
 "musicxml_parity::the_crate_writes_musicxml_as_music21_does" = 51.9
 "musicxml_plain_parity::the_crate_writes_a_music21_score_as_music21_does" = 69.8
 "musicxml_read_parity::the_crate_reads_musicxml_as_music21_does" = 47.6

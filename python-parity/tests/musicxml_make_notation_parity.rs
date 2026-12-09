@@ -620,11 +620,10 @@ fn the_crate_makes_notation_as_music21_does() {
     );
 }
 
-/// How many subjects are made up from seeds: about ten seconds. Past it,
-/// seeds 491, 802, 894, 1061 and 1962 are loose parts music21's exporter
-/// raises a `MeterException` on, notes on a grid of twelfths overlapping in
-/// one line.
-const GENERATED: u64 = 400;
+/// How many subjects are made up from seeds: about forty seconds. Seeds
+/// 491, 802, 894, 1061 and 1962 are loose parts whose overlapping notes
+/// music21 failed to beam until float3/music21#8.
+const GENERATED: u64 = 2000;
 
 /// Subjects made up from seeds 0 to [`GENERATED`], each named after its
 /// seed in a failure: loose or scored notes on a grid of twelfths, of
