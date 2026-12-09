@@ -249,20 +249,36 @@ def test_a_tonic_set_on_a_key_leaves_its_signature():
 
 
 def test_a_mode_set_on_a_key_leaves_its_signature():
-    """music21's mode is a plain attribute: setting it renames the key and
-    leaves the sharps and the scale type it was made with."""
+    """music21's mode setter rebuilds the key's scale and type, and leaves
+    the sharps it was made with."""
     key = m.Key("B")
-    key.mode = "minor"
+    key.mode = "Minor"
     assert str(key) == "b minor"
+    assert key.mode == "minor"
     assert key.sharps == 5
-    assert key.type == "major"
-    assert key.name == "B major"
+    assert key.type == "minor"
+    assert key.name == "B minor"
+    assert [p.name for p in key.pitches] == ["B", "C#", "D", "E", "F#", "G", "A", "B"]
     assert key.tonicPitchNameWithCase == "b"
     assert repr(key.relative) == "<music21.key.Key of B major>"
     assert repr(key.parallel) == "<music21.key.Key of B major>"
     assert key != m.Key("b")
     assert key != m.Key("B")
-    assert copy.deepcopy(key).type == "major"
+    assert copy.deepcopy(key).type == "minor"
+
+
+def test_a_key_state_holds_what_music21s_holds():
+    """music21's `__getstate__` holds a key's tonic, sharps and mode, and
+    a state from before `mode` was a property holds `mode`."""
+    state = m.Key("e").__getstate__()
+    assert state["_mode"] == "minor"
+    assert state["_sharps"] == 1
+    state["mode"] = state.pop("_mode")
+    key = m.Key.__new__(m.Key)
+    key.__setstate__(state)
+    assert key.mode == "minor"
+    assert str(key) == "e minor"
+    assert key.sharps == 1
 
 
 def test_a_numeral_and_a_score_read_a_key_edited_in_place():

@@ -493,8 +493,9 @@ pub struct Key {
     tonic_object: Option<Py<Pitch>>,
     /// A type name a caller wrote over the mode's.
     ///
-    /// music21's `type` is a plain attribute — a key writes its own mode
-    /// into it — so anything may be written there and comes back.
+    /// music21's `type` is a plain attribute, which a key writes its mode
+    /// into when made and when its mode is set; anything else written there
+    /// comes back until then.
     named_type: Option<String>,
 }
 
@@ -653,6 +654,26 @@ impl Key {
     /// leaves behind.
     fn __reduce__(slf: &Bound<'_, Self>) -> PyResult<crate::Pickled> {
         crate::pickled(slf, &Key::written(slf))
+    }
+
+    /// music21's state: what the class it stands on keeps, and the key's
+    /// tonic, sharps and mode under music21's names. A pickle goes through
+    /// `__reduce__`; this is for code that reads the state itself.
+    fn __getstate__<'py>(slf: &Bound<'py, Self>) -> PyResult<Bound<'py, PyDict>> {
+        let py = slf.py();
+        let inherited = pyo3::types::PySuper::new(&py.get_type::<Self>(), slf)
+            .and_then(|parent| parent.call_method0("__getstate__"))
+            .ok()
+            .filter(|state| !state.is_none());
+        let state = match inherited {
+            Some(state) => state.cast_into::<PyDict>()?,
+            None => PyDict::new(py),
+        };
+        // In this order, so that `__setstate__` sets the mode last.
+        state.set_item("tonic", slf.getattr("tonic")?)?;
+        state.set_item("_sharps", slf.getattr("sharps")?)?;
+        state.set_item("_mode", slf.getattr("mode")?)?;
+        Ok(state)
     }
 
     fn __setstate__(slf: &Bound<'_, Self>, state: &Bound<'_, PyAny>) -> PyResult<()> {
@@ -816,16 +837,13 @@ impl Key {
         )
     }
 
-    /// As in music21, where the mode is a plain attribute, the signature and
-    /// the type the key was made with stay: `Key('B')` set to minor is
-    /// b minor with five sharps.
+    /// As in music21, the scale and the type follow the new mode and the
+    /// signature stays: `Key('B')` set to minor is b minor with five sharps.
     #[setter]
     fn set_mode(mut slf: PyRefMut<'_, Self>, value: &str) -> PyResult<()> {
         let tonic = slf.current(slf.py()).tonic().name();
         let rebuilt = RsKey::from_tonic_mode(&tonic, Some(value)).map_err(key_error)?;
-        if slf.named_type.is_none() {
-            slf.named_type = Some(slf.stored.mode().to_string());
-        }
+        slf.named_type = None;
         slf.stored = rebuilt;
         Ok(())
     }
