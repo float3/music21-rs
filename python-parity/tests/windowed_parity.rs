@@ -73,10 +73,6 @@ def report(name, half):
     lines.append(f'windows: {len(keys._windowedStream)}')
     for size in (1, 2, 4):
         for kind in TYPES:
-            # music21 appends a measure to the stream of an adjacent average
-            # once for every window holding it, which a stream refuses.
-            if kind == 'adjacentAverage' and size > 1:
-                continue
             data, _ = counts.analyze(size, windowType=kind)
             lines.append(f'count {size} {kind}: ' + ' '.join(str(d) for d in data))
             data, _ = keys.analyze(size, windowType=kind)
@@ -170,9 +166,6 @@ fn windows_report(score: &Stream) -> (String, Vec<FloatType>) {
     };
     for size in [1, 2, 4] {
         for (window_type, label) in TYPES {
-            if window_type == WindowType::AdjacentAverage && size > 1 {
-                continue;
-            }
             let counts: Vec<String> = windowed
                 .analyze(size, window_type, count)
                 .iter()
