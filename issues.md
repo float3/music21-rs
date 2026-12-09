@@ -181,19 +181,12 @@ two rules, set 2026-09-12, that most of the open work now serves:
      access qLenPos 3.0`; makeNotation fuzzer seeds 491, 802, 894, 1061
      and 1962 hit it.
 
-7. **a multi-measure rest cut short is a spanner here and not in
-   music21's score.** When the part ends, or another one starts, before
-   it has taken all its rests, music21's score holds no spanner; only its
-   rests know it, which is how music21's writer still writes it. The
-   written files agree; `spannerBundle` does not. The reader also takes a
-   count written `3.0`, which music21 refuses.
-
-8. **what the wheel's sites do not keep yet.** the context search's
+7. **what the wheel's sites do not keep yet.** the context search's
    sort leaves out music21's `isNotGrace`; `getContextByClass` costs
    about 100µs a note; a stream unpickled may not be a site of what it
    holds until it is written to; `returnSpecial` is ignored.
 
-9. **classes music21 has between the wheel's and its base classes.**
+8. **classes music21 has between the wheel's and its base classes.**
    The pairs `issubclass` answers otherwise than music21 for are listed
    in the wheel tests' `_HIERARCHY_GAPS`: `Key` is no `DiatonicScale`,
    the tone rows no streams. `ProtoM21Object` is under elements only,
@@ -202,7 +195,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
    (`Editorial`) cannot stand on a pyo3 base. The facades' classes give
    lists where music21's give tuples (prebase's doctest).
 
-10. **what `provide_music21()` cannot provide yet.** `musicxml` and
+9. **what `provide_music21()` cannot provide yet.** `musicxml` and
     `tinyNotation` are not provided at all, nor `mei`, `abcFormat`,
     `lily`, `graph` and `tree.core` (see DECISIONS). Partial, in
     music21's public names: `converter` 7 of 20, `corpus` 5 of 16,
@@ -224,13 +217,13 @@ two rules, set 2026-09-12, that most of the open work now serves:
     import of `common` leaves out the standard-library names music21's
     `enums` and `types` leak (`re`, `t`, `Enum`).
 
-11. **braille segments: what is still music21's or differs.**
+10. **braille segments: what is still music21's or differs.**
     `splitMeasure` is music21's; a grouping split in two does not rebeam
     the objects' `beams`; a standalone object's braille marks go on its
     editorial; on one piano score the parts iterate in another order than
     music21's at equal offsets after transcribing.
 
-12. **what keeps `converter.parse` from routing MusicXML through the
+11. **what keeps `converter.parse` from routing MusicXML through the
     crate.** MIDI, ABC, Humdrum and MEI are routed by default; compared
     by `python/tests/converter_parity.py`, MusicXML matches on 14 of 25:
     score appearance and fonts, part names' `print-object`,
@@ -239,7 +232,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
     when it is installed. The crate is slower than music21 on
     multi-voice Josquin ABC.
 
-13. **what blocks music21's suite on music21-rs alone.** `xtask
+12. **what blocks music21's suite on music21-rs alone.** `xtask
     music21-suite`'s provided side at 0.21.0: 2931 of 5276 passing tests,
     198 of 217 modules importing.
     Left: `metadata.bundles`
@@ -250,7 +243,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
     `recursiveClearSites`. The median benchmark speedup fell from 18.8x to
     about 15.5x during 0.21.0 and wants profiling.
 
-14. **parity's slowest tests set the CI floor, each one score.**
+13. **parity's slowest tests set the CI floor, each one score.**
     Windowed parity runs its windowed and floating-key halves in tests
     of their own, and stream lookups deals its scores between six, but
     opus18no4 alone holds each floor: run singly, its windowed half
@@ -272,6 +265,9 @@ two rules, set 2026-09-12, that most of the open work now serves:
   in 0.6.0, and `cargo semver-checks` takes the last release tag as its
   baseline.
 - **`sieve`** (was 6): 25 of 25 docstrings and 107 of 107 examples.
+- **a cut-short multi-measure rest** (was 12): music21 now keeps it in
+  `spannerBundle`, as the crate does, and the reader refuses a count
+  written `3.0` as music21's `int` does.
 - **edits through a handed-out object that may miss the crate** (was 9):
   none of the rows `data/py_fields.toml` listed as *value* is left.
 
