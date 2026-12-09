@@ -1282,7 +1282,7 @@ impl Note {
 
     #[setter]
     fn set_quarterLength(&mut self, py: Python<'_>, value: f64) -> PyResult<()> {
-        let inner = RsDuration::new(value).map_err(note_error)?;
+        let inner = RsDuration::new(crate::common::finite(value)?).map_err(note_error)?;
         match &self.duration {
             // Through the duration's own setter, so the written values it
             // stands for are worked out again: a whole note lengthened to

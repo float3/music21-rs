@@ -1198,6 +1198,32 @@ def test_a_shallow_copy_shares_its_groups(make):
     assert copied.groups is untouched.groups
 
 
+@pytest.mark.parametrize(
+    "value, error, message",
+    [
+        (float("inf"), OverflowError, "cannot convert Infinity to integer ratio"),
+        (float("-inf"), OverflowError, "cannot convert Infinity to integer ratio"),
+        (float("nan"), ValueError, "cannot convert NaN to integer ratio"),
+    ],
+)
+@pytest.mark.parametrize(
+    "place",
+    [
+        lambda value: m.Stream().insert(value, m.Note("C4")),
+        lambda value: m.Stream().insert([value, m.Note("C4")]),
+        lambda value: setattr(m.Note("C4"), "offset", value),
+        lambda value: setattr(m.Stream([m.Note("C4")]).notes[0], "offset", value),
+        lambda value: setattr(m.Note("C4"), "quarterLength", value),
+    ],
+    ids=["insert", "insert list", "offset", "offset in a stream", "quarterLength"],
+)
+def test_an_offset_or_length_that_is_not_finite_is_refused(place, value, error, message):
+    """music21 runs offsets and linked lengths through `opFrac`, whose
+    ratio of a value that is not finite raises."""
+    with pytest.raises(error, match=re.escape(message)):
+        place(value)
+
+
 
 def test_a_stream_is_indexed_by_an_id_as_music21s_is():
     """`'#id'` finds an element by its id: anywhere below a stream, its
