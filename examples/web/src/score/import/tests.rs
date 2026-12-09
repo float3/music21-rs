@@ -301,6 +301,85 @@ fn compressed_musicxml_is_read_through_its_container() {
     );
 }
 
+/// The same two bars of a flute over a bass, written timewise.
+const TIMEWISE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<score-timewise version="4.0">
+  <work><work-title>Duet</work-title></work>
+  <part-list>
+    <score-part id="P1"><part-name>Flute</part-name></score-part>
+    <score-part id="P2"><part-name>Bass</part-name></score-part>
+  </part-list>
+  <measure number="1">
+    <part id="P1">
+      <attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><type>half</type></note>
+    </part>
+    <part id="P2">
+      <attributes><divisions>1</divisions><clef><sign>F</sign><line>4</line></clef></attributes>
+      <note><pitch><step>C</step><octave>3</octave></pitch><duration>2</duration><type>half</type></note>
+    </part>
+  </measure>
+  <measure number="2" width="123.4">
+    <part id="P1">
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <note><rest/><duration>1</duration><type>quarter</type></note>
+    </part>
+    <part id="P2">
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>2</duration><type>half</type></note>
+    </part>
+  </measure>
+</score-timewise>"#;
+
+/// The same music as [`TIMEWISE`], written partwise.
+const DUET: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>Duet</work-title></work>
+  <part-list>
+    <score-part id="P1"><part-name>Flute</part-name></score-part>
+    <score-part id="P2"><part-name>Bass</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><type>half</type></note>
+    </measure>
+    <measure number="2" width="123.4">
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <note><rest/><duration>1</duration><type>quarter</type></note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes><divisions>1</divisions><clef><sign>F</sign><line>4</line></clef></attributes>
+      <note><pitch><step>C</step><octave>3</octave></pitch><duration>2</duration><type>half</type></note>
+    </measure>
+    <measure number="2" width="123.4">
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>2</duration><type>half</type></note>
+    </measure>
+  </part>
+</score-partwise>"#;
+
+#[test]
+fn timewise_musicxml_reads_as_the_same_music_partwise() {
+    let abc = abc_of("duet.musicxml", TIMEWISE.as_bytes());
+    assert_eq!(abc, abc_of("duet.musicxml", DUET.as_bytes()));
+    assert_eq!(music(&abc), "c4 | d2 z2 |]");
+    assert_eq!(voice_music(&abc, 2), "C,4 | E,4 |]");
+}
+
+#[test]
+fn timewise_musicxml_reads_compressed_too() {
+    let container = br#"<?xml version="1.0"?><container><rootfiles><rootfile full-path="duet.xml"/></rootfiles></container>"#;
+    let archive = stored_zip(&[
+        ("META-INF/container.xml", container),
+        ("duet.xml", TIMEWISE.as_bytes()),
+    ]);
+    assert_eq!(
+        abc_of("duet.mxl", &archive),
+        abc_of("duet.musicxml", TIMEWISE.as_bytes())
+    );
+}
+
 #[test]
 fn a_deflated_zip_entry_inflates() {
     let text = MUSICXML.as_bytes();

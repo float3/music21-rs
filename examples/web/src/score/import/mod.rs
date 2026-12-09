@@ -226,9 +226,7 @@ fn read_file(name: &str, bytes: &[u8]) -> Result<Imported, String> {
         return musicxml::read(&text);
     }
     if text.contains("<score-timewise") {
-        return Err(format!(
-            "{name} is timewise MusicXML; save it partwise, as nearly every program does"
-        ));
+        return musicxml::read(&musicxml::to_partwise(&text)?);
     }
     if text.contains("<GPIF") {
         return gpif::read_xml(&text);
