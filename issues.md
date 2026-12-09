@@ -139,18 +139,15 @@ two rules, set 2026-09-12, that most of the open work now serves:
 
 4. **older mismatches the drift audit turned up.** music21's 346
    non-owner commits since porting began (7e77707) were checked against
-   the port on 2026-10-30; the drifts found are fixed. These differ from
-   music21 too, but music21 already behaved this way at 7e77707, so they
-   were never followed rather than left behind:
+   the port on 2026-10-30; the drifts found are fixed. This one differs
+   from music21 too, but music21 already behaved this way at 7e77707, so
+   it was never followed rather than left behind:
 
    - a wheel measure's repr is `<music21.stream.Measure 1>` where
      music21's is `<music21.stream.Measure 1 offset=4.0>`: the offset is
      the measure's in its part, which the wheel's streams answer through
      `placed()` rather than on the measure. Once installed, readers hand
      back music21's own measures, which have it.
-   - after `k.mode = 'minor'` a wheel key's `pitches` follow the new mode,
-     where music21's keep the old one; a pickle of such a key forgets the
-     old mode.
 
    Settled by debate on 2026-10-30 and recorded in DECISIONS.md: readers
    hand back music21's streams once installed; flags are read for their
@@ -166,27 +163,12 @@ two rules, set 2026-09-12, that most of the open work now serves:
    changes. The package's elements and installed classes tell the
    wheel's streams (DECISIONS.md, "streams hear of element edits").
 
-6. **music21 bugs the seeded fuzzers step around**, fixed in open fork
-   PRs (float3/music21#6, #7, #8). Once they are merged the submodule
-   moves; the wheel's `Key.type` then follows a mode set, and
-   make-notation's `GENERATED` can pass seed 1962:
-   - `k = key.Key('G'); k.mode = 'minor'` leaves `k.pitches` listing F#.
-   - `n = note.Note(quarterLength=0.25)`, then
-     `n.duration.appendTuplet(duration.Tuplet(5, 4))` and
-     `n.quarterLength = 1.5` keeps the tuplet, so the note is written as
-     1.2.
-   - a 3/4 part with `Note('C4', quarterLength=1/3)` at 0 and
-     `Note('D4', quarterLength=0.25)` at 1/12 makes
-     `GeneralObjectExporter(p).parse()` raise `MeterException: cannot
-     access qLenPos 3.0`; makeNotation fuzzer seeds 491, 802, 894, 1061
-     and 1962 hit it.
-
-7. **what the wheel's sites do not keep yet.** the context search's
+6. **what the wheel's sites do not keep yet.** the context search's
    sort leaves out music21's `isNotGrace`; `getContextByClass` costs
    about 100µs a note; a stream unpickled may not be a site of what it
    holds until it is written to; `returnSpecial` is ignored.
 
-8. **classes music21 has between the wheel's and its base classes.**
+7. **classes music21 has between the wheel's and its base classes.**
    The pairs `issubclass` answers otherwise than music21 for are listed
    in the wheel tests' `_HIERARCHY_GAPS`: `Key` is no `DiatonicScale`,
    the tone rows no streams. `ProtoM21Object` is under elements only,
@@ -195,7 +177,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
    (`Editorial`) cannot stand on a pyo3 base. The facades' classes give
    lists where music21's give tuples (prebase's doctest).
 
-9. **what `provide_music21()` cannot provide yet.** `musicxml` and
+8. **what `provide_music21()` cannot provide yet.** `musicxml` and
     `tinyNotation` are not provided at all, nor `mei`, `abcFormat`,
     `lily`, `graph` and `tree.core` (see DECISIONS). Partial, in
     music21's public names: `converter` 7 of 20, `corpus` 5 of 16,
@@ -217,13 +199,13 @@ two rules, set 2026-09-12, that most of the open work now serves:
     import of `common` leaves out the standard-library names music21's
     `enums` and `types` leak (`re`, `t`, `Enum`).
 
-10. **braille segments: what is still music21's or differs.**
+9. **braille segments: what is still music21's or differs.**
     `splitMeasure` is music21's; a grouping split in two does not rebeam
     the objects' `beams`; a standalone object's braille marks go on its
     editorial; on one piano score the parts iterate in another order than
     music21's at equal offsets after transcribing.
 
-11. **what keeps `converter.parse` from routing MusicXML through the
+10. **what keeps `converter.parse` from routing MusicXML through the
     crate.** MIDI, ABC, Humdrum and MEI are routed by default; compared
     by `python/tests/converter_parity.py`, MusicXML matches on 14 of 25:
     score appearance and fonts, part names' `print-object`,
@@ -232,7 +214,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
     when it is installed. The crate is slower than music21 on
     multi-voice Josquin ABC.
 
-12. **what blocks music21's suite on music21-rs alone.** `xtask
+11. **what blocks music21's suite on music21-rs alone.** `xtask
     music21-suite`'s provided side at 0.21.0: 2931 of 5276 passing tests,
     198 of 217 modules importing.
     Left: `metadata.bundles`
@@ -243,7 +225,7 @@ two rules, set 2026-09-12, that most of the open work now serves:
     `recursiveClearSites`. The median benchmark speedup fell from 18.8x to
     about 15.5x during 0.21.0 and wants profiling.
 
-13. **parity's slowest tests set the CI floor, each one score.**
+12. **parity's slowest tests set the CI floor, each one score.**
     Windowed parity runs its windowed and floating-key halves in tests
     of their own, and stream lookups deals its scores between six, but
     opus18no4 alone holds each floor: run singly, its windowed half
@@ -265,6 +247,10 @@ two rules, set 2026-09-12, that most of the open work now serves:
   in 0.6.0, and `cargo semver-checks` takes the last release tag as its
   baseline.
 - **`sieve`** (was 6): 25 of 25 docstrings and 107 of 107 examples.
+- **music21 bugs the seeded fuzzers stepped around** (was 11): fixed in
+  float3/music21#6, #7 and #8. The wheel's `Key.type` follows a mode
+  set, the crate beams a note that ends the bar before another, and
+  make-notation's `GENERATED` is 2000.
 - **a cut-short multi-measure rest** (was 12): music21 now keeps it in
   `spannerBundle`, as the crate does, and the reader refuses a count
   written `3.0` as music21's `int` does.
