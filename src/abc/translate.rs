@@ -632,28 +632,21 @@ fn part_of(tokens: &[Token], spanners: &[Spanning]) -> Result<VoiceRead> {
         })();
 
         // What went wrong in a measure names it by the number music21
-        // gives it: the first is nought once it has a meter.
+        // gives it, judging a bar it cuts off by what was read of it.
         if let Err(error) = parsed {
             if !in_measure {
                 return Err(error);
             }
-            let number = match bar_count == 1 && measure.line.meter().is_some() {
-                true => 0,
-                false => measure_number,
+            let number = match pickup_padding(bar_count, &measure.line) {
+                Some(_) => 0,
+                None => measure_number,
             };
             return Err(error.placed(|| Position::measure(number.to_string())));
         }
 
         if in_measure {
-            if bar_count == 1
-                && let Some(meter) = measure.line.meter()
-            {
-                // A short first measure is a pickup, numbered nought.
-                let bar = meter.bar_quarter_length();
-                let highest = measure_stream(&measure.line).end_offset();
-                if highest < bar {
-                    measure.padding_left = bar - highest;
-                }
+            if let Some(padding) = pickup_padding(bar_count, &measure.line) {
+                measure.padding_left = padding;
                 measure.number = 0;
             } else {
                 measure.number = measure_number;
@@ -857,6 +850,18 @@ fn add_lyrics_across(
 }
 
 /// A line as the measure it will be, for the questions asked of a stream.
+/// The room a pickup leaves before its notes: a first bar with a meter
+/// that ends before the bar does is a pickup, numbered nought. `None` for
+/// any other bar, which is numbered on from one.
+fn pickup_padding(bar_count: usize, line: &Line) -> Option<FloatType> {
+    if bar_count != 1 {
+        return None;
+    }
+    let bar = line.meter()?.bar_quarter_length();
+    let highest = measure_stream(line).end_offset();
+    (highest < bar).then_some(bar - highest)
+}
+
 fn measure_stream(line: &Line) -> Stream {
     let mut stream = Stream::from_events(
         line.sorted()
@@ -1439,7 +1444,7 @@ mod tests {
             "ABC error: cannot read the tempo \"1/4=x\""
         );
         let mut wanted = Position::line(6);
-        wanted.measure = Some("1".to_string());
+        wanted.measure = Some("2".to_string());
         assert_eq!(error.position(), Some(&wanted));
 
         let opus = format!("X:1\nK:C\nc d e f |\n{tune}");
@@ -1448,8 +1453,9 @@ mod tests {
         assert_eq!(error.position(), Some(&wanted));
     }
 
-    /// An error names its measure by the number music21 gives it: the
-    /// first is nought when it has a meter, a pickup or not.
+    /// An error names its measure by the number music21 gives it: a short
+    /// first bar with a meter is the pickup, nought, and what is read of a
+    /// bar the error cuts off decides whether it is short.
     #[test]
     fn a_refusal_numbers_its_measure_as_music21_does() {
         let measure = |tune: &str| {
@@ -1459,8 +1465,31 @@ mod tests {
         let pickup = "X:1\nM:4/4\nL:1/4\nK:C\nc Q:1/4=x\nd |\nc d e f |\n";
         assert_eq!(measure(pickup).as_deref(), Some("0"));
 
+        let full = "X:1\nM:4/4\nL:1/4\nK:C\nc d e f Q:1/4=x\n|\nc d e f |\n";
+        assert_eq!(measure(full).as_deref(), Some("1"));
+
         let unmetered = "X:1\nL:1/4\nK:C\nc d e f |\ng Q:1/4=x\na |\n";
         assert_eq!(measure(unmetered).as_deref(), Some("2"));
+    }
+
+    /// A full first bar is measure 1, with a meter or without; only a short
+    /// one with a meter is the pickup.
+    #[test]
+    fn measures_are_numbered_as_music21_numbers_them() {
+        let numbers = |tune: &str| -> Vec<String> {
+            let score = from_abc(tune).unwrap();
+            let part = score.parts().into_iter().next().unwrap();
+            part.measures()
+                .iter()
+                .map(|measure| measure.number().to_string())
+                .collect()
+        };
+        assert_eq!(
+            numbers("X:1\nM:4/4\nL:1/4\nK:C\nc d e f|g a b c|\n"),
+            ["1", "2"]
+        );
+        assert_eq!(numbers("X:1\nL:1/4\nK:C\nc d e f|g a b c|\n"), ["1", "2"]);
+        assert_eq!(numbers("X:1\nM:4/4\nL:1/4\nK:C\nc|d e f g|\n"), ["0", "1"]);
     }
 
     #[test]
@@ -1513,7 +1542,7 @@ CDEF|GAB4|CDEF|
         let part = score.events()[0].element().as_stream().unwrap();
         let measures = part.measures();
         let numbers: Vec<_> = measures.iter().map(|measure| measure.number()).collect();
-        assert_eq!(numbers, [0, 1, 2, 3]);
+        assert_eq!(numbers, [1, 2, 3, 4]);
         let meter = |measure: &Stream| {
             measure
                 .events()

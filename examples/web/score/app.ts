@@ -2610,9 +2610,11 @@ playButton.addEventListener("click", () => {
 stopButton.addEventListener("click", stopPlayback);
 
 /** Files the crate reads into ABC: Guitar Pro, the JSON Songsterr's player
- * loads for each part, and every format music21-rs reads -- MusicXML, MIDI,
- * Humdrum, MEI, RomanText and TinyNotation. */
-const IMPORTABLE = /\.(gp[345x]?|musicxml|mxl|xml|json|midi?|krn|mei|rntxt|rntext|romantext|rtxt|tntxt|tinynotation)$/i;
+ * loads for each part, and every format music21-rs reads -- MusicXML,
+ * MuseScore, MIDI, Humdrum, MEI, NoteWorthy, Capella, MuseData, RomanText
+ * and TinyNotation. */
+const IMPORTABLE =
+    /\.(gp[345x]?|musicxml|mxl|xml|json|mscx|mscz|midi?|krn|mei|nwc|nwctxt|capx|md|musedata|rntxt|rntext|romantext|rtxt|tntxt|tinynotation)$/i;
 
 /** Whether a file is imported rather than opened as ABC text. */
 function importable(file: File): boolean {
@@ -2651,8 +2653,9 @@ function showTuning(tuning: number[]): void {
     }
 }
 
-/** Reads Guitar Pro, Songsterr, MusicXML, MIDI, Humdrum, MEI, RomanText or
- * TinyNotation files into one score. A Songsterr song is a file for each
+/** Reads Guitar Pro, Songsterr, MusicXML, MuseScore, MIDI, Humdrum, MEI,
+ * NoteWorthy, Capella, MuseData, RomanText or TinyNotation files into one
+ * score. A Songsterr song is a file for each
  * part, numbered, so they are read in that order. */
 async function importFiles(files: File[]): Promise<void> {
     if (!wasm) throw new Error("music21-rs has not loaded yet.");

@@ -1,7 +1,8 @@
 //! Scores written by other programs, read into ABC for the editor: Guitar
 //! Pro 3 to 8, the per-part JSON Songsterr's player loads, and every format
-//! the crate reads -- MusicXML, MIDI, Humdrum, MEI, RomanText and
-//! TinyNotation -- which [`stream`] turns from the crate's score. Every
+//! the crate reads -- MusicXML, MuseScore, MIDI, Humdrum, MEI, NoteWorthy,
+//! Capella, MuseData, RomanText and TinyNotation -- which [`stream`] turns
+//! from the crate's score. Every
 //! reader fills the one [`Imported`] shape below, and [`abc`] turns that
 //! into the crate's score for the crate's ABC writer, so a repeat, a tuplet
 //! or a tie comes out the same whichever program wrote it.
@@ -164,6 +165,35 @@ fn decode_text(bytes: &[u8]) -> String {
 
 /// Reads one file, whichever of the formats it is in, by what it holds or,
 /// for the plain-text formats that say nothing of themselves, by its name.
+/// A zip: Guitar Pro 7, MuseScore's `.mscz`, Capella's `.capx` or
+/// compressed MusicXML, told apart by what it holds.
+fn read_zip(extension: &str, bytes: &[u8]) -> Result<Imported, String> {
+    let archive = zip::Archive::new(bytes)?;
+    if let Some(gpif) = archive.read("Content/score.gpif")? {
+        return gpif::read_xml(&decode_text(&gpif));
+    }
+
+    // An `.mscz` holds its score at the top, any excerpts in folders.
+    let mscx = archive
+        .names()
+        .filter(|name| name.ends_with(".mscx"))
+        .min_by_key(|name| name.contains('/'))
+        .map(str::to_string);
+    if let Some(mscx) = mscx {
+        let text = archive.read(&mscx)?.unwrap_or_default();
+        return formats::musescore(&decode_text(&text));
+    }
+
+    // A `.capx` holds `score.xml` and no MusicXML container.
+    let container = archive.read("META-INF/container.xml")?;
+    if (extension == "capx" || container.is_none())
+        && let Some(score) = archive.read("score.xml")?
+    {
+        return formats::capella(&decode_text(&score));
+    }
+    musicxml::read_compressed(&archive)
+}
+
 fn read_file(name: &str, bytes: &[u8]) -> Result<Imported, String> {
     let lower = name.to_ascii_lowercase();
     let extension = lower
@@ -173,11 +203,13 @@ fn read_file(name: &str, bytes: &[u8]) -> Result<Imported, String> {
         return formats::midi(bytes);
     }
     if bytes.starts_with(b"PK\x03\x04") {
-        let archive = zip::Archive::new(bytes)?;
-        if let Some(gpif) = archive.read("Content/score.gpif")? {
-            return gpif::read_xml(&decode_text(&gpif));
-        }
-        return musicxml::read_compressed(&archive);
+        return read_zip(extension, bytes);
+    }
+    if bytes.starts_with(formats::NWC_COMPRESSED)
+        || bytes.starts_with(b"[NoteWorthy ArtWare]")
+        || bytes.starts_with(b"[NoteWorthy Composer]")
+    {
+        return formats::nwc(bytes);
     }
     if bytes.starts_with(b"BCFZ") || bytes.starts_with(b"BCFS") {
         return gpif::read_gpx(bytes);
@@ -194,12 +226,22 @@ fn read_file(name: &str, bytes: &[u8]) -> Result<Imported, String> {
         return musicxml::read(&text);
     }
     if text.contains("<score-timewise") {
-        return Err(format!(
-            "{name} is timewise MusicXML; save it partwise, as nearly every program does"
-        ));
+        return musicxml::read(&musicxml::to_partwise(&text)?);
     }
     if text.contains("<GPIF") {
         return gpif::read_xml(&text);
+    }
+    if text.contains("<museScore") {
+        return formats::musescore(&text);
+    }
+    if trimmed.starts_with("!NoteWorthyComposer") {
+        return formats::noteworthy(&text);
+    }
+    if extension == "capx" || text.contains("capella.de/CapXML") {
+        return formats::capella(&text);
+    }
+    if matches!(extension, "md" | "musedata") {
+        return formats::musedata(&text);
     }
     if text.contains("<mei") {
         return formats::mei(&text);
@@ -218,8 +260,9 @@ fn read_file(name: &str, bytes: &[u8]) -> Result<Imported, String> {
         return formats::tiny_notation(&text);
     }
     Err(format!(
-        "{name} is not a Guitar Pro, MusicXML, MIDI, Humdrum, MEI, RomanText, \
-         TinyNotation or Songsterr file this editor can read"
+        "{name} is not a Guitar Pro, MusicXML, MuseScore, MIDI, Humdrum, MEI, \
+         NoteWorthy, Capella, MuseData, RomanText, TinyNotation or Songsterr \
+         file this editor can read"
     ))
 }
 
@@ -253,10 +296,11 @@ impl ScoreImport {
     }
 
     /// Reads a Guitar Pro (`.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp`), MusicXML
-    /// (`.musicxml`, `.xml`, `.mxl`), MIDI (`.mid`, `.midi`), Humdrum
-    /// (`.krn`), MEI (`.mei`), RomanText (`.rntxt`), TinyNotation (`.tntxt`)
-    /// or Songsterr JSON file into the score, adding its parts after those
-    /// already read.
+    /// (`.musicxml`, `.xml`, `.mxl`), MuseScore (`.mscx`, `.mscz`), MIDI
+    /// (`.mid`, `.midi`), Humdrum (`.krn`), MEI (`.mei`), NoteWorthy
+    /// (`.nwctxt`, `.nwc`), Capella (`.capx`), MuseData (`.md`, a file to a
+    /// part), RomanText (`.rntxt`), TinyNotation (`.tntxt`) or Songsterr
+    /// JSON file into the score, adding its parts after those already read.
     pub fn add(&mut self, name: &str, bytes: &[u8]) -> Result<(), JsValue> {
         let read = read_file(name, bytes).map_err(|err| js_error(format!("{name}: {err}")))?;
         if self.imported.title.is_empty() {

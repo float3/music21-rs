@@ -11,10 +11,10 @@
 # reads that. This is what the report falls back to where no such run
 # has happened.
 #
-# music21 11.0.0b20 at 700cb30ba75726309cb4c07fdfab38532a5872d1
+# music21 11.0.0b20 at 5a841647f97f4e5a41e7839185c6a2cae38bab89
 
 music21_version = "11.0.0b20"
-music21_commit = "700cb30ba75726309cb4c07fdfab38532a5872d1"
+music21_commit = "5a841647f97f4e5a41e7839185c6a2cae38bab89"
 
 [[module]]
 module = "music21.alpha.analysis.aligner"
@@ -236,7 +236,7 @@ tests = 0
 module = "music21.duration"
 docstrings = 56
 examples = 607
-tests = 17
+tests = 18
 
 [[module]]
 module = "music21.dynamics"
@@ -354,9 +354,9 @@ tests = 15
 
 [[module]]
 module = "music21.key"
-docstrings = 18
-examples = 245
-tests = 7
+docstrings = 19
+examples = 251
+tests = 9
 
 [[module]]
 module = "music21.languageExcerpts.naturalLanguageObjects"
@@ -386,13 +386,13 @@ tests = 18
 module = "music21.meter.base"
 docstrings = 34
 examples = 395
-tests = 38
+tests = 39
 
 [[module]]
 module = "music21.meter.core"
 docstrings = 56
 examples = 411
-tests = 37
+tests = 38
 
 [[module]]
 module = "music21.midi.percussion"

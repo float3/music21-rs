@@ -2153,6 +2153,7 @@ impl Stream {
     ) -> PyResult<()> {
         Self::birth(slf)?;
         let put = |offset: f64, item: &Bound<'_, PyAny>| -> PyResult<()> {
+            let offset = crate::common::finite(offset)?;
             Self::refuse_held(slf, item)?;
             slf.borrow_mut().put(offset, item);
             Ok(())

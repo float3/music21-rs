@@ -428,7 +428,7 @@ impl Rest {
 
     #[setter]
     fn set_quarterLength(&mut self, py: Python<'_>, value: f64) -> PyResult<()> {
-        let inner = RsDuration::new(value).map_err(note_error)?;
+        let inner = RsDuration::new(crate::common::finite(value)?).map_err(note_error)?;
         match &self.duration {
             Some(duration) => duration.bind(py).setattr("quarterLength", value)?,
             None => {
