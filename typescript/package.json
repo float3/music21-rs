@@ -19,7 +19,7 @@
   "scripts": {
     "build:wasm": "node scripts/build-wasm.mjs",
     "typecheck": "tsc --noEmit",
-    "build": "tsc",
+    "build": "tsc && node -e \"require('node:fs').cpSync('src/generated/music21_wasm/music21_wasm_bg.wasm', 'dist/generated/music21_wasm/music21_wasm_bg.wasm')\"",
     "prepack": "npm run build"
   },
   "packageManager": "npm@10.9.4",

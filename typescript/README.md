@@ -2,7 +2,7 @@
 
 Music theory for TypeScript, powered by [float3/music21-rs](https://github.com/float3/music21-rs) compiled to WebAssembly.
 
-The engine is the Rust port — its `music21-rs-web` crate, built with `wasm-pack`; this library wraps it with idiomatic TypeScript: `Pitch`, `Note`, `Interval`, `Key`, `Chord`, `RomanNumeral`, `Scale` and `TinyNotation`.
+The engine is the Rust port — its `music21-rs-web` crate, built with `wasm-pack`; this library wraps it with idiomatic TypeScript: `Pitch`, `Note`, `Interval`, `Key`, `Chord`, `RomanNumeral`, `Scale` and `TinyNotation`. The browser demos under `examples/web/` import this library instead of the raw bindings.
 
 ## Usage
 

@@ -250,11 +250,12 @@ the tuning code has no counterpart in music21:
 
 ## typescript
 
-[typescript/](./typescript/) is Music21TS, a TypeScript library over the same
-wasm bindings the browser demos use: `Pitch`, `Note`, `Interval`, `Key`,
-`Chord`, `RomanNumeral`, `Scale` and `TinyNotation`, with a pitch's frequency
-in every tuning system. its compiled wasm engine is committed, so nothing
-building against the library needs a Rust toolchain.
+[typescript/](./typescript/) is Music21TS, a TypeScript library over the
+crate's wasm bindings: `Pitch`, `Note`, `Interval`, `Key`, `Chord`,
+`RomanNumeral`, `Scale` and `TinyNotation`, with a pitch's frequency in every
+tuning system. the browser demos import it rather than the bindings directly,
+and its compiled wasm engine is committed, so nothing building against the
+library -- the demos included -- needs a Rust toolchain.
 
 ## browser demos
 

@@ -595,14 +595,14 @@ function renderEvents(data) {
 async function loadAnalyzer() {
     if (initializedAnalyzer) return;
     initializedAnalyzer = true;
-    const candidates = ["../pkg/music21_rs_web.js"];
+    const candidates = ["../../../typescript/dist/index.js"];
 
     for (const candidate of candidates) {
         try {
             const module = await import(
                 new URL(candidate, window.location.href).href
             );
-            await module.default();
+            await module.init();
             populateRootSelector(module);
             analyzeChord = module.analyze_chord;
             analyzePolyrhythm = module.analyze_polyrhythm;

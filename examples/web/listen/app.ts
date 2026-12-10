@@ -51,7 +51,7 @@ type Key = {
 };
 
 type WasmModule = {
-    default: () => Promise<unknown>;
+    init: () => Promise<void>;
     ChordListener: new (sampleRate: number) => Listener;
     keyboard(low: number, high: number): Key[];
     display_pitch_class_names(): string[];
@@ -760,9 +760,9 @@ async function start(): Promise<void> {
     applySettings();
     try {
         const module = (await import(
-            new URL("../pkg/music21_rs_web.js", window.location.href).href
+            new URL("../../../typescript/dist/index.js", window.location.href).href
         )) as WasmModule;
-        await module.default();
+        await module.init();
         wasm = module;
         buildKeyboard(module);
         micButton.disabled = false;

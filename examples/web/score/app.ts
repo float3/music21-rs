@@ -172,7 +172,7 @@ interface Analysis {
 }
 
 interface WasmModule {
-    default(): Promise<unknown>;
+    init(): Promise<void>;
     analyze_score(input: ScoreInput): Analysis;
     score_to_midi(input: ScoreInput): Uint8Array;
     score_to_musicxml(input: ScoreInput): string;
@@ -2734,8 +2734,8 @@ async function start(): Promise<void> {
     }
     refresh();
     try {
-        const module = (await import(new URL("../pkg/music21_rs_web.js", window.location.href).href)) as WasmModule;
-        await module.default();
+        const module = (await import(new URL("../../../typescript/dist/index.js", window.location.href).href)) as WasmModule;
+        await module.init();
         wasm = module;
         renderTemperaments();
         playButton.disabled = false;

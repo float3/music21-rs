@@ -994,17 +994,22 @@ jobs:
             cp -R target/features-report target/reports
           fi
 
-      - name: Install wasm-pack
-        run: cargo install wasm-pack --locked
-
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
 
-      - name: Build web WASM package
-        working-directory: examples/web
-        run: wasm-pack build --release --target web --out-dir pkg --out-name music21_rs_web
+      # The demo pages import the TypeScript library, so its compiled dist --
+      # which carries the committed wasm engine -- is built before them.
+      - name: Install the TypeScript library's dependencies
+        working-directory: typescript
+        run: npm ci
+
+      - name: Build the TypeScript library
+        working-directory: typescript
+        run: npm run build
 
       - name: Build web TypeScript
         working-directory: examples/web
@@ -1045,7 +1050,8 @@ jobs:
             cp "examples/web/$page/index.html" "target/pages/$page/index.html"
             cp "examples/web/$page/app.js" "target/pages/$page/app.js"
           done
-          cp -R examples/web/pkg target/pages/pkg
+          mkdir -p target/typescript
+          cp -R typescript/dist target/typescript/dist
 
       - name: Smoke check demo site
         shell: bash
@@ -1060,8 +1066,8 @@ jobs:
               "index.html",
               "chord/index.html",
               "chords/index.html",
-              "pkg/music21_rs_web.js",
-              "pkg/music21_rs_web_bg.wasm",
+              "typescript/dist/index.js",
+              "typescript/dist/generated/music21_wasm/music21_wasm_bg.wasm",
               "help-tooltips.js",
               "dom.js",
               "theme.css",
@@ -1095,15 +1101,15 @@ jobs:
               "reports/wheel/index.html": ["../../theme.css", "../../theme.js", "../index.html"],
               "theme.css": ["--accent", ":root[data-theme=\"dark\"]", ".theme-toggle"],
               "chord/index.html": ["./app.js", "../theme.css", "../chords/", "../polyrhythm/"],
-              "chord/app.js": ["../help-tooltips.js", "../theme.js", "../pkg/music21_rs_web.js"],
+              "chord/app.js": ["../help-tooltips.js", "../theme.js", "../../../typescript/dist/index.js"],
               "chords/index.html": ["./app.js", "../theme.css", "../chord/"],
-              "chords/app.js": ["../help-tooltips.js", "../theme.js", "../pkg/music21_rs_web.js"],
+              "chords/app.js": ["../help-tooltips.js", "../theme.js", "../../../typescript/dist/index.js"],
               "polyrhythm/index.html": ["./app.js", "../theme.css"],
               "polyrhythm/app.js": ["../help-tooltips.js", "../theme.js"],
               "tuning/index.html": ["./app.js", "../theme.css"],
               "tuning/app.js": ["../theme.js"],
               "score/index.html": ["./app.js", "../theme.css", "abcjs@"],
-              "score/app.js": ["../theme.js", "../pkg/music21_rs_web.js"],
+              "score/app.js": ["../theme.js", "../../../typescript/dist/index.js"],
           }
 
           for name, needles in file_checks.items():
