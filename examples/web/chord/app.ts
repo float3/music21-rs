@@ -1,7 +1,8 @@
 import "../help-tooltips.js";
 import "../theme.js";
 import { writeClipboard } from "../dom.js";
-import init, {
+import {
+    init,
     analyze_chord,
     analyze_chord_with_options,
     chord_resolution_abc,
@@ -9,7 +10,7 @@ import init, {
     pitch_class_chord,
     pitch_midi_number,
     playable_tuning_systems,
-} from "../pkg/music21_rs_web.js";
+} from "../../../typescript/dist/index.js";
 
 type TuningFrequencyInfo = {
     id: string;

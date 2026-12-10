@@ -94,8 +94,8 @@ function read(label) {
 
 async function start() {
     try {
-        const module = await import(new URL("../pkg/music21_rs_web.js", window.location.href).href);
-        await module.default();
+        const module = await import(new URL("../../../typescript/dist/index.js", window.location.href).href);
+        await module.init();
         wasm = module;
         for (const entry of wasm.harte_shorthands()) {
             const row = el("tr");

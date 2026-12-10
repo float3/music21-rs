@@ -5,10 +5,8 @@
     "private": true,
     "license": "AGPL-3.0-only",
     "scripts": {
-        "build": "wasm-pack build . --target web --out-dir pkg --release && npx --yes --package typescript@5.9.3 tsc -p tsconfig.json",
-        "build:dev": "wasm-pack build . --target web --out-dir pkg --dev && npx --yes --package typescript@5.9.3 tsc -p tsconfig.json",
-        "build:wasm": "wasm-pack build . --target web --out-dir pkg --release",
-        "build:wasm:dev": "wasm-pack build . --target web --out-dir pkg --dev",
+        "build": "npm --prefix ../../typescript run build && npx --yes --package typescript@5.9.3 tsc -p tsconfig.json",
+        "build:dev": "npm --prefix ../../typescript run build && npx --yes --package typescript@5.9.3 tsc -p tsconfig.json",
         "typecheck": "npx --yes --package typescript@5.9.3 tsc -p tsconfig.json"
     }
 }

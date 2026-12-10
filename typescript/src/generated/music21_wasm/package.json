@@ -1,0 +1,15 @@
+{
+  "name": "music21-rs-web",
+  "type": "module",
+  "version": "0.0.0",
+  "files": [
+    "music21_wasm_bg.wasm",
+    "music21_wasm.js",
+    "music21_wasm.d.ts"
+  ],
+  "main": "music21_wasm.js",
+  "types": "music21_wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
