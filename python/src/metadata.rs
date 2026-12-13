@@ -612,6 +612,11 @@ impl Metadata {
         ))
     }
 
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     /// music21's repr, which `Metadata` takes from `Music21Object`: its
     /// address.
     fn __repr__(slf: &Bound<'_, Self>) -> String {

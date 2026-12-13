@@ -1623,7 +1623,7 @@ impl RomanNumeral {
     /// music21 hashes a numeral by identity, since two numerals that read
     /// the same are still two objects a stream can hold apart.
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     fn __repr__(&self) -> String {

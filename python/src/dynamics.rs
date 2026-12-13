@@ -185,6 +185,16 @@ impl Dynamic {
         self.inner.value().to_string()
     }
 
+    /// Equal as a mark of the same sign and volume.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| mine.inner == theirs.inner)
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     /// How music21 writes a dynamic: `<music21.dynamics.Dynamic mf>`, and
     /// the class alone where it says nothing.
     ///
@@ -267,12 +277,6 @@ impl Dynamic {
             )));
         };
         self.inner.set_volume_scalar(scalar).map_err(dynamic_error)
-    }
-
-    /// music21 restores hashing on identity where it defines equality, so
-    /// that a set or a dictionary can hold one of these however it compares.
-    fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
     }
 
     fn __deepcopy__<'py>(

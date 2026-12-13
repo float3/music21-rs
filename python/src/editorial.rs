@@ -183,6 +183,16 @@ impl Editorial {
         self.held.bind(py).get_item(key)
     }
 
+    /// Equal where what is written in both is. Not hashed, as music21's
+    /// dictionary is not.
+    fn __eq__(&self, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        let py = other.py();
+        match other.extract::<PyRef<'_, Self>>() {
+            Ok(other) => self.held.bind(py).eq(other.held.bind(py)),
+            Err(_) => Ok(false),
+        }
+    }
+
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let shown = self.held.bind(py).repr()?;
         Ok(format!("<music21.editorial.Editorial {shown}>"))

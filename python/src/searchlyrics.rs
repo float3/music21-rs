@@ -214,6 +214,12 @@ impl IndexedLyric {
         parts.as_any().eq(other)
     }
 
+    /// As the tuple of its parts, which it equals.
+    fn __hash__(slf: &Bound<'_, Self>) -> PyResult<isize> {
+        let py = slf.py();
+        PyTuple::new(py, slf.borrow().parts(py)?)?.hash()
+    }
+
     fn __repr__(slf: &Bound<'_, Self>) -> PyResult<String> {
         let py = slf.py();
         let slf = slf.borrow();

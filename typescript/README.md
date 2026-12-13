@@ -50,6 +50,10 @@ Import `music21ts` where you imported `music21j`. The modules, classes and membe
 - `Chord` takes numbers and has `pitchedCommonName`, and `Pitch` has `transpose`, as in music21.
 - Where music21j's `Chord` answers differently from Python's music21, music21ts answers as Python does: `C4 C#4` is an `Augmented Unison`, not `interval class 1`. The same goes for `RomanNumeral`.
 - `roman.romanNumeralFromChord` is there, as in music21.
+- `Stream.placed()` says where every element in a stream stands: its offset, measure and beat there. `.offset` and `.beat` answer for one stream only.
+- `.eq()` compares values: two notes of one pitch and length are equal. Use `===` to ask for the same object.
+- `new Key('Bb')` is read as `new Key('B-')` is.
+- A negative `Duration` is refused, and MusicXML export gives the same file each time.
 - The licence is AGPL-3.0, not BSD.
 
 ## The engine alone

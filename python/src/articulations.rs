@@ -424,7 +424,7 @@ impl Articulation {
 
     /// music21 hashes an articulation by identity, however it compares.
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     fn __deepcopy__<'py>(

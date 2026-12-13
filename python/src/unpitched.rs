@@ -237,7 +237,7 @@ impl Unpitched {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     /// music21's `repr`: the instrument playing it, where one is kept.
