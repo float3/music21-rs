@@ -133,28 +133,6 @@ enum RomanQuality {
 }
 
 impl AugmentedSixthKind {
-    /// The augmented sixth a figure names, if it names one.
-    ///
-    /// music21 reads these as the country's name, an optional `+`, and
-    /// whatever inversion figure follows — so `It`, `It+`, `It6`, `It+6` and
-    /// `Ger6/5` are all augmented sixths, and the inversion is read off
-    /// afterwards.
-    fn from_figure(figure: &str) -> Option<Self> {
-        let figure = figure.trim();
-        let kind = augmented_sixth_prefix(figure)?;
-        let name = match kind {
-            Self::Italian => "It",
-            Self::French => "Fr",
-            Self::German => "Ger",
-            Self::Swiss => "Sw",
-        };
-        let rest = figure[name.len()..].trim_start_matches('+');
-        unslash_inversion(rest)
-            .chars()
-            .all(|written| written.is_ascii_digit())
-            .then_some(kind)
-    }
-
     fn from_common_name(name: &str) -> Option<Self> {
         if name.contains("Italian augmented sixth chord") {
             Some(Self::Italian)
@@ -169,77 +147,6 @@ impl AugmentedSixthKind {
         }
     }
 
-    /// The inversion figure music21 reads one of these in when the figure
-    /// names no digits: a German sixth written `Ger` is `Ger65`.
-    fn default_inversion(self) -> &'static str {
-        match self {
-            Self::Italian => "6",
-            Self::French | Self::Swiss => "43",
-            Self::German => "65",
-        }
-    }
-
-    /// The digits an augmented-sixth figure writes, once its name and the
-    /// `+` are off it. music21's `_parseRNAloneAmidstAug6`: a figure naming
-    /// no digits takes the usual inversion, and one naming a plain `6` takes
-    /// it too, since `Fr6` is how `Fr43` is usually written.
-    fn written_figure(self, figure: &str) -> String {
-        let rest = figure
-            .trim()
-            .trim_start_matches(['I', 't', 'G', 'e', 'r', 'F', 'S', 'w'])
-            .trim_start_matches('+');
-        // A figure written `6/5` is the same as `65`.
-        let rest = unslash_inversion(rest);
-        let rest = rest.as_str();
-        let leading_digit = rest
-            .chars()
-            .next()
-            .is_some_and(|first| first.is_ascii_digit());
-        if !leading_digit {
-            return format!("{}{rest}", self.default_inversion());
-        }
-        if self != Self::Italian
-            && rest.starts_with('6')
-            && !rest[1..].starts_with(|c: char| c.is_ascii_digit())
-        {
-            return format!("{}{}", self.default_inversion(), &rest[1..]);
-        }
-        rest.to_string()
-    }
-
-    /// The scale degree music21 reads one of these on: the fourth for the
-    /// Italian and German sixths, the second for the French and Swiss.
-    fn degree(self) -> u8 {
-        match self {
-            Self::Italian | Self::German => 4,
-            Self::French | Self::Swiss => 2,
-        }
-    }
-
-    /// The alteration music21 records in front of it, in semitones. It is
-    /// written down and not applied — the sharp that makes the chord is the
-    /// bracketed one.
-    fn written_alteration(self) -> i8 {
-        match self {
-            Self::French => 0,
-            _ => 1,
-        }
-    }
-
-    /// The alterations that make the chord augmented: music21's
-    /// `bracketedAlterations`, a sharp on the root for every kind but the
-    /// French, and one on the third for the French and the Swiss.
-    fn bracketed_alterations(self) -> Vec<(i8, u8)> {
-        let mut alterations = Vec::new();
-        if self != Self::French {
-            alterations.push((1, 1));
-        }
-        if matches!(self, Self::French | Self::Swiss) {
-            alterations.push((1, 3));
-        }
-        alterations
-    }
-
     fn figure(self) -> &'static str {
         match self {
             Self::Italian => "It+6",
@@ -248,20 +155,6 @@ impl AugmentedSixthKind {
             Self::Swiss => "Sw+6",
         }
     }
-}
-
-/// The figure before any secondary numeral: `V7` of `V7/ii`. music21 splits
-/// at the first slash followed by a numeral or a sharp, so `viiø/7` is not
-/// split.
-fn primary_figure(figure: &str) -> &str {
-    let secondary_start =
-        |next: char| next == '#' || (next.is_ascii_alphabetic() && next != 'o' && next != 'O');
-    figure
-        .char_indices()
-        .find(|(at, slash)| {
-            *slash == '/' && figure[at + 1..].chars().next().is_some_and(secondary_start)
-        })
-        .map_or(figure, |(at, _)| &figure[..at])
 }
 
 impl RomanNumeral {
@@ -339,49 +232,9 @@ impl RomanNumeral {
         validate_figure(trimmed)?;
 
         // The applied part comes off first, so that `Ger6/vi` is a German
-        // sixth read in the key its `vi` establishes — but a slash inside
-        // the inversion figure is not an applied part at all, and `Ger6/5`
-        // is the German sixth in the position it is usually written in.
-        let (aug6_primary, aug6_secondary) = if AugmentedSixthKind::from_figure(trimmed).is_some() {
-            (trimmed, None)
-        } else {
-            split_secondary(trimmed)
-        };
-        if let Some(kind) = AugmentedSixthKind::from_figure(aug6_primary) {
-            // music21's `_parseRNAloneAmidstAug6`: an augmented sixth is a
-            // figured-bass column over an altered degree, read in the
-            // parallel minor. The alteration in front of it is *recorded*
-            // and not applied — what makes the chord augmented is the
-            // bracketed sharp, which the ordinary path puts on afterwards.
-            let column = kind.written_figure(aug6_primary);
-            return Ok(Self {
-                // The figure is kept as written, since music21 names these
-                // several ways and reports back the one it was given.
-                figure: written.clone(),
-                key,
-                degree: kind.degree(),
-                accidental: 0,
-                written_accidental: kind.written_alteration(),
-                inversion: parse_inversion(&column),
-                seventh: suffix_has_seventh(&column),
-                quality: RomanQuality::from(ImpliedQuality::Unstated),
-                implied_quality: ImpliedQuality::Unstated,
-                figures: FiguredBass {
-                    column: Notation::parse(&expand_shorthand(&column).join(","))?,
-                    written: column,
-                    bracketed: kind.bracketed_alterations(),
-                    ..FiguredBass::default()
-                },
-                secondary: aug6_secondary,
-                kind: RomanKind::AugmentedSixth(kind),
-                sixth_minor,
-                seventh_minor,
-                case_matters,
-                scale,
-            });
-        }
-
-        let (primary, secondary) = (aug6_primary, aug6_secondary);
+        // sixth read in the key its `vi` establishes. The slash of `Ger6/5`
+        // is inside the inversion figure and splits nothing.
+        let (primary, secondary) = split_secondary(trimmed);
 
         // music21 writes a few chords by name rather than by numeral: the
         // Neapolitan and the cadential six-four. Each is read as the figure
@@ -394,7 +247,7 @@ impl RomanNumeral {
             }
             None => key.clone(),
         };
-        let mut working = named_figure(primary, &reading);
+        let mut working = cadential_figure(primary, &reading);
 
         // The brackets come off before anything reads the digits, so a
         // `[no3]` cannot be mistaken for a diminished mark.
@@ -407,29 +260,42 @@ impl RomanNumeral {
                 "cannot read the added step in {working}"
             )));
         }
-        let bracketed = take_bracketed_alterations(&mut working);
+        let mut bracketed = take_bracketed_alterations(&mut working);
+        let working = neapolitan_figure(&working);
 
         let (accidental, rest) = split_roman_accidental_prefix(&working);
-        let (roman, suffix) = split_roman_prefix(rest)?;
-        let degree = roman_degree(roman)?;
-        let (implied_quality, mut column) =
-            implied_quality_from_string(roman, suffix, case_matters);
+        let alone = parse_numeral_alone(rest)?;
+        // An augmented sixth is a figured-bass column over an altered degree.
+        // The alteration is recorded and not applied: what makes the chord
+        // augmented is the bracketed sharp.
+        let kind =
+            augmented_sixth_prefix(rest).map_or(RomanKind::Diatonic, RomanKind::AugmentedSixth);
+        bracketed.extend(alone.bracketed);
+        let (implied_quality, mut column) = match kind {
+            RomanKind::AugmentedSixth(_) => (ImpliedQuality::Unstated, alone.rest),
+            RomanKind::Diatonic => {
+                implied_quality_from_string(&alone.numeral, &alone.rest, case_matters)
+            }
+        };
         let inversion = parse_inversion(&column);
         let seventh = suffix_has_seventh(&column);
 
         let mut numeral = Self {
             figure: written.clone(),
             key,
-            degree,
+            degree: alone.degree,
             accidental,
-            written_accidental: accidental,
+            written_accidental: match alone.alteration {
+                0 => accidental,
+                implied => implied,
+            },
             inversion,
             seventh,
             quality: RomanQuality::from(implied_quality),
             implied_quality,
             figures: FiguredBass::default(),
             secondary,
-            kind: RomanKind::Diatonic,
+            kind,
             sixth_minor,
             seventh_minor,
             case_matters,
@@ -448,6 +314,13 @@ impl RomanNumeral {
             added,
             bracketed,
         };
+        // Without one of its notes a chord can stand in another inversion
+        // than its figure says: `V65[no3]` has its fifth in the bass.
+        if !numeral.figures.omitted.is_empty()
+            && let Some(inversion) = numeral.to_chord()?.inversion()
+        {
+            numeral.inversion = inversion;
+        }
         Ok(numeral)
     }
 
@@ -613,7 +486,7 @@ impl RomanNumeral {
     /// though `It6` roots on a raised fourth, and neither does `vii` in a
     /// minor key. See [`Self::written_accidental`] for the alteration.
     pub fn front_alteration_string(&self) -> String {
-        let figure = figure::named_figure(primary_figure(&self.figure), &self.key);
+        let figure = named_figure(split_secondary(&self.figure).0, &self.key);
         let Some(mark) = figure
             .chars()
             .next()
