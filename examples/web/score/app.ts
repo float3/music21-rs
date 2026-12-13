@@ -2734,7 +2734,7 @@ async function start(): Promise<void> {
     }
     refresh();
     try {
-        const module = (await import(new URL("../../../typescript/dist/index.js", window.location.href).href)) as WasmModule;
+        const module = (await import(new URL("../typescript-dist/index.js", window.location.href).href)) as WasmModule;
         await module.init();
         wasm = module;
         renderTemperaments();

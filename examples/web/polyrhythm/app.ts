@@ -595,7 +595,7 @@ function renderEvents(data) {
 async function loadAnalyzer() {
     if (initializedAnalyzer) return;
     initializedAnalyzer = true;
-    const candidates = ["../../../typescript/dist/index.js"];
+    const candidates = ["../typescript-dist/index.js"];
 
     for (const candidate of candidates) {
         try {

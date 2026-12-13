@@ -760,7 +760,7 @@ async function start(): Promise<void> {
     applySettings();
     try {
         const module = (await import(
-            new URL("../../../typescript/dist/index.js", window.location.href).href
+            new URL("../typescript-dist/index.js", window.location.href).href
         )) as WasmModule;
         await module.init();
         wasm = module;

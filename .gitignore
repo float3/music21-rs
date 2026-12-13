@@ -5,6 +5,7 @@
 /.venv/
 __pycache__/
 /examples/web/pkg/
+/examples/web/typescript-dist/
 /examples/web/pkg-*/
 /examples/web/chord/pkg/
 /examples/web/*.js

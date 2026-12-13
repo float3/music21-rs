@@ -10,7 +10,7 @@ import {
     pitch_class_chord,
     pitch_midi_number,
     playable_tuning_systems,
-} from "../../../typescript/dist/index.js";
+} from "../typescript-dist/index.js";
 
 type TuningFrequencyInfo = {
     id: string;

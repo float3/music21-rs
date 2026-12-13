@@ -109,7 +109,7 @@ playButton.addEventListener("click", async () => {
 
 async function start() {
     try {
-        const module = await import(new URL("../../../typescript/dist/index.js", window.location.href).href);
+        const module = await import(new URL("../typescript-dist/index.js", window.location.href).href);
         await module.init();
         wasm = module;
         for (const entry of wasm.scale_types()) {
