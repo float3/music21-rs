@@ -55,7 +55,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             branches="$(jq --compact-output --null-input '[env.OWN_BRANCH]')"
           else
-            branches="$(gh pr list --app dependabot --state open --limit 100 --json headRefName,commits --jq '
+            branches="$(gh pr list --app dependabot --state open --limit 30 --json headRefName,commits --jq '
               [.[]
                 | select(.headRefName | startswith("dependabot/submodules/"))
                 | select(.headRefName | startswith("dependabot/submodules/music21j") | not)
