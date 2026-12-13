@@ -88,7 +88,7 @@ interface AbcjsGlobal {
 
 declare const ABCJS: AbcjsGlobal;
 
-// What crosses into the crate: see `examples/web/src/score.rs`.
+// What crosses into the crate: see `typescript/wasm/src/score.rs`.
 interface ScoreInput {
     title: string;
     tempo_bpm: number;
@@ -172,7 +172,6 @@ interface Analysis {
 }
 
 interface WasmModule {
-    default(): Promise<unknown>;
     analyze_score(input: ScoreInput): Analysis;
     score_to_midi(input: ScoreInput): Uint8Array;
     score_to_musicxml(input: ScoreInput): string;
@@ -204,7 +203,7 @@ interface WasmModule {
 }
 
 /** A score read from any file the editor imports: see
- * `examples/web/src/score/import`. */
+ * `typescript/wasm/src/score/import`. */
 interface Imported {
     abc: string;
     title: string;
@@ -2737,9 +2736,12 @@ async function start(): Promise<void> {
     }
     refresh();
     try {
-        const module = (await import(new URL("../pkg/music21_rs_web.js", window.location.href).href)) as WasmModule;
-        await module.default();
-        wasm = module;
+        const module = (await import(new URL("../music21ts/index.js", window.location.href).href)) as {
+            init(): Promise<void>;
+            raw: WasmModule;
+        };
+        await module.init();
+        wasm = module.raw;
         renderTemperaments();
         playButton.disabled = false;
         refresh();

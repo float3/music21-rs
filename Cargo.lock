@@ -1081,7 +1081,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "music21-rs-web"
+name = "music21-wasm"
 version = "0.0.0"
 dependencies = [
  "harte",

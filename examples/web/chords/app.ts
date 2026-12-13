@@ -1,7 +1,9 @@
 import "../help-tooltips.js";
 import "../theme.js";
 import { writeClipboard } from "../dom.js";
-import init, { known_chords, pitch_class_of } from "../pkg/music21_rs_web.js";
+import { init, raw } from "../music21ts/index.js";
+
+const { known_chords, pitch_class_of } = raw;
 
 type KnownChord = {
     id: string;

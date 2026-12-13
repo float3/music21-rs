@@ -707,6 +707,45 @@ jobs:
       - name: Cargo check
         run: cargo check --workspace --all-targets --locked
 
+  # Music21TS: the engine compiled to wasm, the library over it, and its tests.
+  typescript:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    needs: proven
+    if: needs.proven.outputs.skip != 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: wasm
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+
+      - name: Build and test
+        working-directory: typescript
+        run: |
+          npm ci
+          npm run build
+          npm test
+
   msrv:
     name: MSRV
     runs-on: ubuntu-latest
@@ -968,21 +1007,26 @@ jobs:
             cp -R target/features-report target/reports
           fi
 
+      - name: Add the wasm target
+        run: rustup target add wasm32-unknown-unknown
+
       - name: Install wasm-pack
-        run: cargo install wasm-pack --locked
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
 
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
 
-      - name: Build web WASM package
-        working-directory: examples/web
-        run: wasm-pack build --release --target web --out-dir pkg --out-name music21_rs_web
-
-      - name: Build web TypeScript
-        working-directory: examples/web
-        run: npx --yes --package typescript@5.9.3 tsc -p tsconfig.json
+      # Builds Music21TS, copies it beside the pages and compiles them.
+      - name: Build the demo pages
+        run: |
+          npm --prefix typescript ci
+          npm --prefix examples/web run build
 
       - name: Build demo site
         shell: bash
@@ -1019,7 +1063,7 @@ jobs:
             cp "examples/web/$page/index.html" "target/pages/$page/index.html"
             cp "examples/web/$page/app.js" "target/pages/$page/app.js"
           done
-          cp -R examples/web/pkg target/pages/pkg
+          cp -R examples/web/music21ts target/pages/music21ts
 
       - name: Smoke check demo site
         shell: bash
@@ -1034,8 +1078,8 @@ jobs:
               "index.html",
               "chord/index.html",
               "chords/index.html",
-              "pkg/music21_rs_web.js",
-              "pkg/music21_rs_web_bg.wasm",
+              "music21ts/index.js",
+              "music21ts/generated/music21_wasm_bg.wasm",
               "help-tooltips.js",
               "dom.js",
               "theme.css",
@@ -1069,15 +1113,15 @@ jobs:
               "reports/wheel/index.html": ["../../theme.css", "../../theme.js", "../index.html"],
               "theme.css": ["--accent", ":root[data-theme=\"dark\"]", ".theme-toggle"],
               "chord/index.html": ["./app.js", "../theme.css", "../chords/", "../polyrhythm/"],
-              "chord/app.js": ["../help-tooltips.js", "../theme.js", "../pkg/music21_rs_web.js"],
+              "chord/app.js": ["../help-tooltips.js", "../theme.js", "../music21ts/index.js"],
               "chords/index.html": ["./app.js", "../theme.css", "../chord/"],
-              "chords/app.js": ["../help-tooltips.js", "../theme.js", "../pkg/music21_rs_web.js"],
+              "chords/app.js": ["../help-tooltips.js", "../theme.js", "../music21ts/index.js"],
               "polyrhythm/index.html": ["./app.js", "../theme.css"],
               "polyrhythm/app.js": ["../help-tooltips.js", "../theme.js"],
               "tuning/index.html": ["./app.js", "../theme.css"],
               "tuning/app.js": ["../theme.js"],
               "score/index.html": ["./app.js", "../theme.css", "abcjs@"],
-              "score/app.js": ["../theme.js", "../pkg/music21_rs_web.js"],
+              "score/app.js": ["../theme.js", "../music21ts/index.js"],
           }
 
           for name, needles in file_checks.items():
@@ -1471,6 +1515,7 @@ jobs:
       - msrv
       - semver
       - test
+      - typescript
       - site
     if: >-
       ${{
@@ -1491,6 +1536,7 @@ jobs:
             && needs.msrv.result == 'success'
             && needs.semver.result == 'success'
             && needs.test.result == 'success'
+            && needs.typescript.result == 'success'
           )
         )
         && needs.site.result == 'success'
@@ -1776,6 +1822,100 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: cargo publish --locked
+
+  npm-package:
+    name: npm package
+    runs-on: ubuntu-latest
+    needs: release
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.changed == 'true' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: wasm
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+
+      # `npm pack` builds the library first, through `prepack`.
+      - name: Pack
+        working-directory: typescript
+        run: |
+          npm ci
+          mkdir package
+          npm pack --pack-destination package
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: typescript/package
+
+  # npm trusts this workflow and the `npm` environment, so no token is kept.
+  # That can only be set up for a package that exists, so the first version is
+  # published by hand and this job does nothing until then.
+  publish-npm:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    needs:
+      - release
+      - npm-package
+    if: ${{ !cancelled() && needs.npm-package.result == 'success' }}
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/music21ts
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download the package
+        uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: package
+
+      # Trusted publishing needs npm 11.5.1, which Node 24 has.
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+
+      - name: Publish
+        shell: bash
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          url="https://registry.npmjs.org/music21ts"
+          status="$(curl -sS -o /dev/null -w '%{http_code}' "$url")"
+          if [ "$status" = 404 ]; then
+            echo "::warning::music21ts is not on npm yet; publish the first version by hand"
+            exit 0
+          fi
+          if [ "$(curl -sS -o /dev/null -w '%{http_code}' "$url/$VERSION")" = 200 ]; then
+            echo "music21ts $VERSION is already on npm"
+            exit 0
+          fi
+          npm publish ./package/*.tgz --access public
 
   # The `harte` crate is released from this repository at a version of its
   # own, so it is published whenever that version is not on crates.io yet:

@@ -119,9 +119,9 @@ playButton.addEventListener("click", async () => {
 
 async function start() {
     try {
-        const module = await import(new URL("../pkg/music21_rs_web.js", window.location.href).href);
-        await module.default();
-        wasm = module;
+        const module = await import(new URL("../music21ts/index.js", window.location.href).href);
+        await module.init();
+        wasm = module.raw;
         historical = wasm.historical_rows();
         for (const row of historical) {
             const option = el("option", "", `${row.composer}: ${row.title}${row.opus ? ` (${row.opus})` : ""}`);

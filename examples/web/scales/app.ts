@@ -109,9 +109,9 @@ playButton.addEventListener("click", async () => {
 
 async function start() {
     try {
-        const module = await import(new URL("../pkg/music21_rs_web.js", window.location.href).href);
-        await module.default();
-        wasm = module;
+        const module = await import(new URL("../music21ts/index.js", window.location.href).href);
+        await module.init();
+        wasm = module.raw;
         for (const entry of wasm.scale_types()) {
             const option = el("option", "", `${entry.name} (${entry.steps})`);
             option.value = entry.id;
