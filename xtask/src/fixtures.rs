@@ -919,7 +919,7 @@ fn write_chord_symbols(py: Python<'_>, workspace_root: &Path, stamp: &Stamp) -> 
 fn write_roman_figures(py: Python<'_>, workspace_root: &Path, stamp: &Stamp) -> PyResult<PathBuf> {
     let roman_class = py.import("music21.roman")?.getattr("RomanNumeral")?;
     let key_class = py.import("music21.key")?.getattr("Key")?;
-    const FIGURES: [&str; 122] = [
+    const FIGURES: [&str; 155] = [
         "I",
         "i",
         "ii",
@@ -1042,6 +1042,39 @@ fn write_roman_figures(py: Python<'_>, workspace_root: &Path, stamp: &Stamp) -> 
         "bviio",
         "V/bVII",
         "vi/vi",
+        "N53",
+        "N64",
+        "N65",
+        "N43",
+        "N42",
+        "N7",
+        "N54",
+        "N9",
+        "N[no5]",
+        "N6[no5]",
+        "N[add4]",
+        "N64/V",
+        "It[no5]",
+        "It6[no3]",
+        "It53",
+        "It[no5]/ii",
+        "It[add#4]",
+        "#It6",
+        "Itb6",
+        "Ger[no5]",
+        "Ger65[no3]",
+        "Ger6/5[no3]",
+        "Ger[b7]",
+        "Ger[add4]",
+        "Ger[no5]/V",
+        "bGer",
+        "Fr[no5]",
+        "Fr+[no5]",
+        "Fr43[no1]",
+        "Fr6[no3]",
+        "Sw[no5]",
+        "Cad64[no5]",
+        "V65[no3]",
     ];
     const KEYS: [&str; 6] = ["C", "c", "F#", "b-", "E-", "g"];
 
