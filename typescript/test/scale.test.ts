@@ -30,3 +30,12 @@ test("C major runs an octave", () => {
   assert.deepEqual(scale.steps, ["M2", "M2", "m2", "M2", "M2", "M2", "m2"]);
   assert.equal(scale.frequencies.length, 8);
 });
+
+test("a scale describes itself", () => {
+  const scale = Scale.realize("MajorScale", "C4");
+  assert.equal(scale.pitches[0], "C4");
+  assert.equal(scale.pitches.at(-1), "C5");
+  assert.deepEqual(Scale.realize("OctatonicScale", "C4").degrees, []);
+  assert.equal(scale.raw.tonic_name, scale.tonicName);
+  assert.equal(scale.toString(), "C major");
+});

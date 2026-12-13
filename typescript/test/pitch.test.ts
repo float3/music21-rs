@@ -42,3 +42,25 @@ test("a bad pitch name throws", () => {
       error.includes("cannot make StepName out of H"),
   );
 });
+
+test("a pitch is found from its MIDI number and its frequency", () => {
+  assert.equal(Pitch.fromMidi(61).nameWithOctave, "C#4");
+  const a4 = Pitch.fromFrequency(440);
+  assert.equal(a4.nameWithOctave, "A4");
+  assert.equal(a4.pitchSpace, 69);
+  assert.equal(Pitch.fromName("C#4").alter, 1);
+});
+
+test("a pitch between two keys is tuned from where it sounds", () => {
+  const tuning = Pitch.fromFrequency(450).tuningFrequencies.find(
+    (system) => system.id === "WholeTone",
+  );
+  assert.ok(Math.abs((tuning?.frequency_hz ?? 0) - 466.1637615) < 1e-6);
+});
+
+test("a pitch has a frequency in every tuning system", () => {
+  const equal = Pitch.fromName("A4").tuningFrequencies.find(
+    (tuning) => tuning.cents_from_equal_temperament === 0,
+  );
+  assert.equal(equal?.frequency_hz, 440);
+});

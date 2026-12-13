@@ -97,7 +97,16 @@ struct PitchInfo {
     pitch_class: u8,
     alter: f64,
     frequency_hz: f64,
-    tuning_frequencies: Vec<TuningFrequencyInfo>,
+    /// Left out where it was not asked for: it is most of the work.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tuning_frequencies: Option<Vec<TuningFrequencyInfo>>,
+}
+
+/// Whether a pitch is described with its frequency in every tuning system.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Tunings {
+    Every,
+    Omitted,
 }
 
 #[derive(Serialize)]
@@ -112,6 +121,25 @@ struct ResolutionChordInfo {
 struct RomanNumeralInfo {
     figure: String,
     key_context: String,
+}
+
+/// What a chord is, without what [`ChordAnalysis`] goes on to suggest.
+#[derive(Serialize)]
+struct ChordInfo {
+    input: String,
+    common_name: String,
+    common_names: Vec<String>,
+    pitched_common_name: String,
+    chord_symbols: Vec<String>,
+    pitch_classes: Vec<u8>,
+    root_pitch_name: Option<String>,
+    bass_pitch_name: Option<String>,
+    forte_class: Option<String>,
+    normal_form: Option<Vec<u8>>,
+    interval_class_vector: Option<Vec<u8>>,
+    inversion: Option<u8>,
+    inversion_text: Option<String>,
+    pitches: Vec<PitchInfo>,
 }
 
 #[derive(Serialize)]
@@ -130,7 +158,7 @@ struct ChordAnalysis {
     normal_form: Option<Vec<u8>>,
     interval_class_vector: Option<Vec<u8>>,
     inversion: Option<u8>,
-    inversion_name: Option<String>,
+    inversion_text: Option<String>,
     key_context: Option<String>,
     key_estimate: Option<String>,
     roman_numeral_context: Option<RomanNumeralInfo>,
@@ -378,6 +406,31 @@ pub fn analyze_chord(input: &str) -> Result<JsValue, JsValue> {
 }
 
 #[wasm_bindgen]
+/// Names a chord and its pitches, with no key, fingering or resolutions.
+pub fn describe_chord(input: &str) -> Result<JsValue, JsValue> {
+    let chord = chord_from_input(input).map_err(|err| JsValue::from_str(&err.to_string()))?;
+    let pitches = display_pitches_for_sequence(chord.pitches())
+        .map_err(|err| JsValue::from_str(&err.to_string()))?;
+    serde_wasm_bindgen::to_value(&ChordInfo {
+        input: input.to_string(),
+        common_name: chord.common_name(),
+        common_names: chord.common_names(),
+        pitched_common_name: chord.pitched_common_name(),
+        chord_symbols: chord.chord_symbols(),
+        pitch_classes: chord.pitch_classes(),
+        root_pitch_name: chord.root_pitch_name(),
+        bass_pitch_name: chord.bass_pitch_name(),
+        forte_class: chord.forte_class(),
+        normal_form: chord.normal_form(),
+        interval_class_vector: chord.interval_class_vector(),
+        inversion: chord.inversion(),
+        inversion_text: chord.inversion().map(|_| chord.inversion_text()),
+        pitches: pitch_infos(&pitches, Tunings::Omitted),
+    })
+    .map_err(|err| JsValue::from_str(&err.to_string()))
+}
+
+#[wasm_bindgen]
 /// Analyzes a chord input string with an optional key context for resolution suggestions.
 pub fn analyze_chord_with_key(input: &str, key_context: &str) -> Result<JsValue, JsValue> {
     analyze_chord_inner(input, Some(key_context), None)
@@ -428,7 +481,7 @@ fn analyze_chord_inner(
         .map_err(|err| JsValue::from_str(&err.to_string()))?;
     let abc_notation =
         abc_chord_document(&display_pitches).map_err(|err| JsValue::from_str(&err.to_string()))?;
-    let pitches = pitch_infos(&display_pitches);
+    let pitches = pitch_infos(&display_pitches, Tunings::Every);
     let guitar_fingering = match guitar_tuning.as_ref() {
         Some(tuning) => chord.guitar_fingering_with_tuning(tuning),
         None => chord.guitar_fingering(),
@@ -449,9 +502,7 @@ fn analyze_chord_inner(
         normal_form: chord.normal_form(),
         interval_class_vector: chord.interval_class_vector(),
         inversion: chord.inversion(),
-        inversion_name: chord
-            .inversion()
-            .map(|_| chord.inversion_text().to_lowercase()),
+        inversion_text: chord.inversion().map(|_| chord.inversion_text()),
         key_context: key_context_display,
         key_estimate,
         roman_numeral_context,
@@ -1089,24 +1140,29 @@ fn display_pitches_for_sequence(pitches: Vec<Pitch>) -> Result<Vec<Pitch>> {
         .collect()
 }
 
-fn pitch_infos(pitches: &[Pitch]) -> Vec<PitchInfo> {
+/// A pitch's frequency in every tuning system.
+fn tuning_frequencies(pitch: &Pitch) -> Vec<TuningFrequencyInfo> {
+    all_playable()
+        .map(|tuning_system| {
+            let frequency_hz = pitch.frequency_hz_in(tuning_system);
+            TuningFrequencyInfo {
+                id: tuning_id(tuning_system),
+                name: tuning_label(tuning_system),
+                frequency_hz,
+                cents_from_equal_temperament: 1200.0 * (frequency_hz / pitch.frequency_hz()).log2(),
+            }
+        })
+        .collect()
+}
+
+fn pitch_infos(pitches: &[Pitch], tunings: Tunings) -> Vec<PitchInfo> {
     pitches
         .iter()
         .enumerate()
         .map(|(index, display_pitch)| {
             let pitch_space = display_pitch.ps();
-            let tuning_frequencies = all_playable()
-                .map(|tuning_system| {
-                    let frequency_hz = display_pitch.frequency_hz_in(tuning_system);
-                    TuningFrequencyInfo {
-                        id: tuning_id(tuning_system),
-                        name: tuning_label(tuning_system),
-                        frequency_hz,
-                        cents_from_equal_temperament: 1200.0
-                            * (frequency_hz / display_pitch.frequency_hz()).log2(),
-                    }
-                })
-                .collect::<Vec<_>>();
+            let tuning_frequencies =
+                (tunings == Tunings::Every).then(|| tuning_frequencies(display_pitch));
 
             PitchInfo {
                 index,
@@ -1687,7 +1743,7 @@ fn display_pitch_for_sequence(pitch: Pitch, last_pitch_space: &mut Option<i32>) 
 #[cfg(test)]
 mod tests {
     use super::{
-        chord_from_input, display_key_context, display_pitches_for_sequence,
+        Tunings, chord_from_input, display_key_context, display_pitches_for_sequence,
         estimated_key_for_chord, known_chord_info, parse_guitar_tuning, parse_midi_input,
         parse_pitch_midi_number, pitch_infos,
     };
@@ -1766,9 +1822,9 @@ mod tests {
     #[test]
     fn pitch_infos_include_every_tuning_system() {
         let pitch: Pitch = "C4".parse().unwrap();
-        let infos = pitch_infos(&[pitch]);
-        let ids = infos[0]
-            .tuning_frequencies
+        let infos = pitch_infos(&[pitch], Tunings::Every);
+        let tunings = infos[0].tuning_frequencies.as_ref().expect("asked for");
+        let ids = tunings
             .iter()
             .map(|tuning| tuning.id.clone())
             .collect::<Vec<_>>();
@@ -1778,8 +1834,7 @@ mod tests {
         assert_eq!(ids, expected_ids);
         // A system with more than twelve degrees sounds the nearest one: a
         // major third in 19-EDO is six steps, 378.9 cents.
-        let nineteen = infos[0]
-            .tuning_frequencies
+        let nineteen = tunings
             .iter()
             .find(|tuning| tuning.id == "EqualTemperament19")
             .expect("19-EDO is a tuning system");

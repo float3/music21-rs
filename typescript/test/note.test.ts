@@ -21,3 +21,9 @@ test("a quarter length names the duration", () => {
   assert.equal(note.quarterLength, 0.5);
   assert.equal(note.fullName, "C in octave 4 Eighth Note");
 });
+
+test("a note sounds and prints as its pitch", () => {
+  const note = Note.fromName("A4");
+  assert.equal(note.frequency, 440);
+  assert.equal(note.toString(), "A4");
+});

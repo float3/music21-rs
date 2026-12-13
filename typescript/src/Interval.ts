@@ -28,8 +28,19 @@ export class Interval {
     return new Interval(intervalBetween(from, to));
   }
 
+  /** The short name without direction: `m6`. */
   get name(): string {
     return this.info.name;
+  }
+
+  /** The spelled-out name: `Minor Sixth`. */
+  get niceName(): string {
+    return this.info.niceName;
+  }
+
+  /** The short name with its direction, where music21 puts it: `m-6`. */
+  get directedName(): string {
+    return this.info.directedName;
   }
 
   get specifier(): string {

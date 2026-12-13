@@ -36,7 +36,7 @@
     "build:wasm": "node scripts/build-wasm.ts",
     "build:ts": "node scripts/clean-dist.ts && tsc && node scripts/copy-wasm.ts",
     "build": "npm run build:wasm && npm run build:ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --project tsconfig.check.json",
     "test": "node --test \"test/*.test.ts\"",
     "prepack": "npm run build"
   },
