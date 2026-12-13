@@ -27,7 +27,7 @@ pub enum ChordKind {
     Tonic,
 }
 
-fn read_pitch(text: &str) -> Result<Pitch, Error> {
+pub(crate) fn read_pitch(text: &str) -> Result<Pitch, Error> {
     let Some((name, octave)) = text.split_once(OCTAVE_MARK) else {
         return Pitch::from_name(text);
     };
@@ -37,7 +37,11 @@ fn read_pitch(text: &str) -> Result<Pitch, Error> {
     Pitch::from_name_and_octave(name, octave)
 }
 
-fn read_chord(pitches: &str, root: Option<String>, bass: Option<String>) -> Result<Chord, Error> {
+pub(crate) fn read_chord(
+    pitches: &str,
+    root: Option<String>,
+    bass: Option<String>,
+) -> Result<Chord, Error> {
     let pitches = pitches
         .split_whitespace()
         .map(read_pitch)

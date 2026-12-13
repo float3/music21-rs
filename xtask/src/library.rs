@@ -1,6 +1,7 @@
 //! What music21ts has of music21, read from its TypeScript source: music21j's,
-//! with the modules in `typescript/src` in place of its own and the members in
-//! `typescript/src/members` added to its classes.
+//! with the modules in `typescript/src` in place of its own, the members in
+//! `typescript/src/members` added to its classes and the functions in
+//! `typescript/src/functions` added to its modules.
 //!
 //! Its modules, classes and members are named as music21's are, so each is
 //! looked for as written: `chord.Chord.commonName`, in `chord.ts`.
@@ -55,10 +56,12 @@ impl Library {
         let own = workspace_root.join(LIBRARY).join("src");
         let mut modules = read_modules(&workspace_root.join(MUSIC21J))?;
         let members = read_modules(&own.join("members"))?;
+        let functions = read_modules(&own.join("functions"))?;
         modules.extend(read_modules(&own)?);
 
         let mut library = Self { modules };
         library.add_members(members);
+        library.add_functions(functions);
         if !library.has_member("chord", "Chord", "commonName") {
             return Err(format!("no Chord.commonName was read from {MUSIC21J}").into());
         }
@@ -76,6 +79,17 @@ impl Library {
                     class.members.extend(added.members);
                 }
             }
+        }
+    }
+
+    /// Adds the functions of `functions/roman.ts` to `roman.ts`'s.
+    fn add_functions(&mut self, functions: BTreeMap<String, Module>) {
+        for (name, module) in functions {
+            self.modules
+                .entry(name)
+                .or_default()
+                .functions
+                .extend(module.functions);
         }
     }
 
@@ -266,6 +280,22 @@ export class Note extends note.Note {
         assert!(library.has_member("note", "Note", "fullName"));
         assert!(library.has_member("note", "Note", "volume"));
         assert!(!library.has_member("note", "NotRest", "fullName"));
+    }
+
+    #[test]
+    fn added_functions_join_the_module_they_are_for() {
+        const FUNCTIONS: &str = "\
+export function noteFromName(name: string): Note {
+    return new Note(name);
+}
+";
+        let mut library = library();
+        library.add_functions(BTreeMap::from([(
+            "note".to_string(),
+            Module::read(FUNCTIONS),
+        )]));
+        assert!(library.has_function("note", "noteFromName"));
+        assert!(library.has_class("note", "Note"));
     }
 
     #[test]

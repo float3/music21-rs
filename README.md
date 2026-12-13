@@ -258,7 +258,7 @@ the tuning code has no counterpart in music21:
 drop-in replacement for [music21j](https://github.com/cuthbertLab/music21j),
 with notation and playback. it is built from
 [our fork](https://github.com/float3/music21j) of music21j, whose theory code is
-being replaced by the crate, compiled to wasm; `Chord` is so far.
+being replaced by the crate, compiled to wasm; `Chord` and `RomanNumeral` are so far.
 music21j's own tests run on it. the browser demos use its engine, `music21ts/engine`. its
 [report](https://hilll.dev/music21-rs/reports/typescript/) has its tests,
 their coverage, and its speed beside music21's.

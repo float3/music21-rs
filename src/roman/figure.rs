@@ -113,12 +113,32 @@ pub fn split_roman_accidental_prefix(value: &str) -> (i8, &str) {
 /// six-four is the tonic triad in second inversion, and takes the case of
 /// the key it stands in.
 pub(super) fn named_figure(figure: &str, key: &Key) -> String {
-    let tonic = if key.mode() == "minor" { "i" } else { "I" };
-    match figure {
-        "N" | "N6" => "bII6".to_string(),
-        "N53" => "bII".to_string(),
-        "Cad64" => format!("{tonic}64"),
-        other => other.to_string(),
+    neapolitan_figure(&cadential_figure(figure, key))
+}
+
+/// `Cad64` as the tonic six-four it stands for. music21 reads it only with
+/// nothing after it, so brackets are still on the figure here.
+pub(super) fn cadential_figure(figure: &str, key: &Key) -> String {
+    match (figure, key.mode()) {
+        ("Cad64", "minor") => "i64".to_string(),
+        ("Cad64", _) => "I64".to_string(),
+        _ => figure.to_string(),
+    }
+}
+
+/// A figure opening with `N` as one on `bII`, as music21 substitutes it: in
+/// first inversion, unless the figure opens with its own `6` or is an
+/// explicit `53`. `N7` is therefore `bII67`.
+pub(super) fn neapolitan_figure(figure: &str) -> String {
+    let Some(rest) = figure.strip_prefix('N') else {
+        return figure.to_string();
+    };
+    if rest.starts_with('6') {
+        return format!("bII{rest}");
+    }
+    match rest.strip_prefix("53") {
+        Some(rest) => format!("bII{rest}"),
+        None => format!("bII6{rest}"),
     }
 }
 
