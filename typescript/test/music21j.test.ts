@@ -34,9 +34,10 @@ function music21jIsMusic21ts(): Plugin {
             if (importer === undefined || !importer.includes('/music21j/tests/')) {
                 return null;
             }
-            const source = /^(?:\.\.\/)+(src\/.*)$/.exec(id);
+            const source = /^(?:\.\.\/)+src\/(.*)$/.exec(id);
             if (source !== null) {
-                return this.resolve(`./${source[1]}`, `${LIBRARY}package.json`);
+                const module = source[1] === 'main' ? 'index' : source[1];
+                return this.resolve(`./assembled/${module}`, `${LIBRARY}package.json`);
             }
             // The submodule's own dependencies are not installed.
             return id.startsWith('.')
@@ -83,7 +84,7 @@ async function writeCoverage(page: Page, directory: string): Promise<void> {
         outputDir: directory,
         reports: ['lcovonly'],
         logging: 'error',
-        entryFilter: entry => entry.url.includes('/typescript/src/'),
+        entryFilter: entry => entry.url.includes('/typescript/assembled/'),
         sourceFilter: source => !source.includes('/generated/'),
     });
     await report.add(entries);

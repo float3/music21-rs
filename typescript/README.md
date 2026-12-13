@@ -67,7 +67,7 @@ The [reports page](https://hilll.dev/music21-rs/reports/typescript/) has the tes
 
 ## Building
 
-The tests need Chrome and the `music21j` submodule (`git submodule update --init music21j`). The build needs Rust with the `wasm32-unknown-unknown` target, [wasm-pack](https://rustwasm.github.io/wasm-pack/) and Node 22.18 or later.
+The source is the `music21j` submodule (`git submodule update --init music21j`), with the modules in `src/` in place of music21j's own. The build puts the two together in `assembled/`. It needs Rust with the `wasm32-unknown-unknown` target, [wasm-pack](https://rustwasm.github.io/wasm-pack/) and Node 22.18 or later. The tests need Chrome.
 
 ```sh
 npm ci

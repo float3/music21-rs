@@ -5,10 +5,10 @@
   "license": "AGPL-3.0-only AND BSD-3-Clause",
   "type": "module",
   "main": "./dist/music21ts.js",
-  "types": "./dist/main.d.ts",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/main.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/music21ts.js"
     },
     "./engine": {
@@ -49,7 +49,7 @@
   },
   "scripts": {
     "build:wasm": "node scripts/build-wasm.ts",
-    "build:ts": "node scripts/clean-dist.ts && tsc && tsc --project tsconfig.engine.json && node scripts/copy-wasm.ts && vite build && vite build --mode script",
+    "build:ts": "node scripts/clean-dist.ts && node scripts/assemble.ts && tsc && tsc --project tsconfig.engine.json && node scripts/copy-wasm.ts && vite build && vite build --mode script",
     "build": "npm run build:wasm && npm run build:ts",
     "typecheck": "tsc --noEmit && tsc --project tsconfig.check.json",
     "test": "node --test \"test/*.test.ts\"",

@@ -9,6 +9,6 @@
 	branch = main
 [submodule "music21j"]
 	path = music21j
-	url = https://github.com/cuthbertLab/music21j.git
+	url = https://github.com/float3/music21j.git
 	branch = master
 	shallow = true
