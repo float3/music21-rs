@@ -94,42 +94,26 @@ pub fn run(workspace_root: &Path, directory: Option<PathBuf>) -> Result<i32, Box
     Ok(1)
 }
 
-/// Clones the project at its pinned commit, or reuses what is there.
 /// Clones harte-library at the pinned commit into `into`, or brings an
 /// earlier clone there up to it, and answers the worktree.
 pub(crate) fn checkout(into: &Path) -> Result<PathBuf, Box<dyn Error>> {
     let worktree = into.join(PROJECT);
-    if !worktree.join(".git").is_dir() {
-        fs::create_dir_all(&worktree)?;
-        git(&["init", "--quiet", &worktree.to_string_lossy()])?;
-        git(&[
-            "-C",
-            &worktree.to_string_lossy(),
-            "remote",
-            "add",
-            "origin",
-            REPOSITORY,
-        ])?;
-    }
-    git(&[
-        "-C",
-        &worktree.to_string_lossy(),
-        "fetch",
-        "--quiet",
-        "--depth",
-        "1",
-        "origin",
-        COMMIT,
-    ])?;
-    git(&[
-        "-C",
-        &worktree.to_string_lossy(),
-        "checkout",
-        "--quiet",
-        COMMIT,
-    ])?;
+    fetch_commit(&worktree, REPOSITORY, COMMIT)?;
     fs::write(worktree.join("conftest.py"), CONFTEST)?;
     Ok(worktree)
+}
+
+/// Puts a repository's commit in `worktree`, whatever an earlier run or a
+/// build cache left there.
+fn fetch_commit(worktree: &Path, repository: &str, commit: &str) -> Result<(), Box<dyn Error>> {
+    let at = worktree.to_string_lossy();
+    // Also repairs a clone that lost part of its `.git`. Without that git
+    // would use the repository around it.
+    git(&["init", "--quiet", &at])?;
+    git(&[
+        "-C", &at, "fetch", "--quiet", "--depth", "1", repository, commit,
+    ])?;
+    git(&["-C", &at, "checkout", "--quiet", "--force", commit])
 }
 
 fn git(args: &[&str]) -> Result<(), Box<dyn Error>> {
@@ -265,5 +249,36 @@ FAILEDnot-a-line
         // A cut that would land inside a character moves past it.
         assert_eq!(last_bytes(&text, 1), "");
         assert_eq!(last_bytes("short", 4000), "short");
+    }
+
+    /// A build cache can bring back a clone whose `.git` is an empty folder.
+    /// Git then takes the repository around it, which has no such commit.
+    #[test]
+    fn a_clone_with_an_emptied_git_folder_is_repaired() {
+        let root = std::env::temp_dir().join(format!("music21-downstream-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let source = root.join("source");
+        fs::create_dir_all(&source).unwrap();
+        let source_path = source.to_string_lossy().into_owned();
+        git(&["init", "--quiet", &source_path]).unwrap();
+        fs::write(source.join("suite.py"), "pinned").unwrap();
+        git(&["-C", &source_path, "add", "suite.py"]).unwrap();
+        let identity = ["-c", "user.name=test", "-c", "user.email=test@example.com"];
+        let commit = ["-C", &source_path, "commit", "--quiet", "--message", "one"];
+        git(&[&identity[..], &commit[..]].concat()).unwrap();
+        let head = fs::read_to_string(source.join(".git/HEAD")).unwrap();
+        let reference = head.trim().trim_start_matches("ref: ");
+        let pinned = fs::read_to_string(source.join(".git").join(reference)).unwrap();
+
+        let outer = root.join("outer");
+        let worktree = outer.join("clone");
+        fs::create_dir_all(worktree.join(".git")).unwrap();
+        fs::write(worktree.join("suite.py"), "left by the cache").unwrap();
+        git(&["init", "--quiet", &outer.to_string_lossy()]).unwrap();
+
+        fetch_commit(&worktree, &source_path, pinned.trim()).unwrap();
+        let suite = fs::read_to_string(worktree.join("suite.py")).unwrap();
+        fs::remove_dir_all(&root).unwrap();
+        assert_eq!(suite, "pinned");
     }
 }

@@ -73,7 +73,7 @@ fn metrics(report: &Report) -> Vec<Metric> {
     }
     if let Some(coverage) = &report.typescript_coverage {
         found.push(Metric {
-            name: "Music21TS coverage: lines".to_string(),
+            name: "music21ts coverage: lines".to_string(),
             value: Value::Share {
                 part: coverage.lines.covered,
                 whole: coverage.lines.count,
@@ -88,10 +88,10 @@ fn metrics(report: &Report) -> Vec<Metric> {
     let in_typescript: usize = report.features.iter().map(|c| c.in_typescript).sum();
     found.push(share_of("music21 members in the crate", ported, members));
     found.push(share_of("music21 members in the wheel", in_wheel, members));
-    // A report from before Music21TS was counted has none, not nought.
+    // A report from before music21ts was counted has none, not nought.
     if in_typescript > 0 {
         found.push(share_of(
-            "music21 members in Music21TS",
+            "music21 members in music21ts",
             in_typescript,
             members,
         ));
@@ -165,7 +165,7 @@ fn metrics(report: &Report) -> Vec<Metric> {
             .collect();
         if !library.is_empty() {
             found.push(Metric {
-                name: "Geometric mean speedup over music21, Music21TS".to_string(),
+                name: "Geometric mean speedup over music21, music21ts".to_string(),
                 value: Value::Factor(geometric_mean(library)),
             });
         }

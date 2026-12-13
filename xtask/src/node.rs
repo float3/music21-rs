@@ -3,7 +3,7 @@
 use std::io;
 use std::process::{Command, Output};
 
-/// Where Music21TS lives, from the workspace root.
+/// Where music21ts lives, from the workspace root.
 pub const LIBRARY: &str = "typescript";
 
 /// Runs `npm`, `npx` or `node` and answers what it wrote. Windows installs

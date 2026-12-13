@@ -1,18 +1,19 @@
 {
   "compilerOptions": {
     "target": "es2022",
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "lib": ["es2022", "dom"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom", "dom.iterable"],
     "types": ["node"],
-    "strict": true,
     "declaration": true,
+    "emitDeclarationOnly": true,
     "outDir": "dist",
-    "rootDir": "src",
-    "allowJs": true,
+    "rootDir": "assembled",
+    "strict": false,
+    "useDefineForClassFields": false,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src"]
+  "include": ["assembled"]
 }

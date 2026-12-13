@@ -1,4 +1,4 @@
-//! Music21TS's half of the report: its tests, how much of it they reach, and
+//! music21ts's half of the report: its tests, how much of it they reach, and
 //! how big it is to install.
 
 use std::fs;
@@ -12,9 +12,9 @@ use super::{Percent, Subject, Suite, SuiteStatus};
 use crate::node::{self, LIBRARY};
 
 /// Where the test run leaves its coverage, from the workspace root.
-const LCOV: &str = "target/music21ts.lcov";
+const COVERAGE: &str = "target/music21ts-coverage";
 
-/// What the tests reach of the library as compiled, the wasm glue left out.
+/// What music21j's tests reach of the library's source, the wasm glue left out.
 #[derive(Debug, Serialize, Deserialize, Clone, Copy)]
 pub(super) struct LibraryCoverage {
     pub lines: Percent,
@@ -22,7 +22,7 @@ pub(super) struct LibraryCoverage {
     pub branches: Percent,
 }
 
-/// Builds Music21TS and runs its tests.
+/// Builds music21ts and runs its tests.
 pub(super) fn library_suite(workspace_root: &Path) -> (Suite, Option<LibraryCoverage>) {
     let (mut suite, coverage) = build_and_test(workspace_root);
     suite.subject = Subject::Typescript;
@@ -33,7 +33,7 @@ fn build_and_test(workspace_root: &Path) -> (Suite, Option<LibraryCoverage>) {
     let suite = |status, detail: Option<String>| Suite {
         detail,
         ..Suite::new(
-            "Music21TS tests",
+            "music21ts tests",
             format!("npm --prefix {LIBRARY} test"),
             status,
         )
@@ -68,10 +68,10 @@ fn build_and_test(workspace_root: &Path) -> (Suite, Option<LibraryCoverage>) {
         Ok(_) => {}
     }
 
-    // A coverage file an earlier run left must not be read as this one's.
-    let lcov = workspace_root.join(LCOV);
-    let _ = fs::remove_file(&lcov);
-    let tested = match run_tests(&directory, &lcov) {
+    // Coverage an earlier run left must not be read as this one's.
+    let coverage = workspace_root.join(COVERAGE);
+    let _ = fs::remove_dir_all(&coverage);
+    let tested = match run_tests(&directory, &coverage) {
         Ok(output) => output,
         Err(err) => {
             let reason = format!("node is not installed ({err})");
@@ -86,26 +86,19 @@ fn build_and_test(workspace_root: &Path) -> (Suite, Option<LibraryCoverage>) {
         failures: tap_failures(&text),
         ..suite(SuiteStatus::from_success(tested.status.success()), None)
     };
-    let coverage = fs::read_to_string(&lcov)
+    let coverage = fs::read_to_string(coverage.join("lcov.info"))
         .ok()
         .and_then(|text| read_lcov(&text));
     (answer, coverage)
 }
 
-/// The library's tests, as TAP on stdout and coverage in `lcov`.
-fn run_tests(directory: &Path, lcov: &Path) -> std::io::Result<Output> {
+/// The library's tests, as TAP on stdout, with what music21j's reach written
+/// to `coverage` as lcov.
+fn run_tests(directory: &Path, coverage: &Path) -> std::io::Result<Output> {
     node::output("node", |command| {
         command
-            .args([
-                "--test",
-                "--experimental-test-coverage",
-                "--test-coverage-include=dist/*.js",
-                "--test-reporter=tap",
-                "--test-reporter-destination=stdout",
-                "--test-reporter=lcov",
-            ])
-            .arg(format!("--test-reporter-destination={}", lcov.display()))
-            .arg("test/*.test.ts")
+            .args(["--test", "--test-reporter=tap", "test/*.test.ts"])
+            .env("COVERAGE", coverage)
             .current_dir(directory);
     })
 }
@@ -121,13 +114,29 @@ fn tap_counts(text: &str) -> (usize, usize) {
     (count("# pass "), count("# fail "))
 }
 
-/// The names of the top-level tests that failed, `not ok 3 - the name`.
+/// The names of the tests that failed, `not ok 3 - the name`. A test made of
+/// others is named only where none of those failed; TAP has them before it.
 fn tap_failures(text: &str) -> Vec<String> {
-    text.lines()
-        .filter_map(|line| line.strip_prefix("not ok "))
-        .filter_map(|rest| rest.split_once(" - "))
-        .map(|(_, name)| name.trim().to_string())
-        .collect()
+    let mut failures = Vec::new();
+    let mut inner_failed = false;
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        let is_inner = trimmed.len() < line.len();
+        let failed = trimmed
+            .strip_prefix("not ok ")
+            .and_then(|rest| rest.split_once(" - "));
+        if let Some((_, name)) = failed
+            && (is_inner || !inner_failed)
+        {
+            failures.push(name.trim().to_string());
+        }
+        if is_inner {
+            inner_failed |= failed.is_some();
+        } else if failed.is_some() || line.starts_with("ok ") {
+            inner_failed = false;
+        }
+    }
+    failures
 }
 
 /// Sums an lcov file's counts over its files. None where it has no line.
@@ -182,9 +191,9 @@ mod tests {
 
     #[test]
     fn tap_is_counted_and_its_failures_named() {
-        let text = "TAP version 13\nok 1 - a chord\nnot ok 2 - a scale\n    not ok 1 - inner\n# tests 2\n# pass 1\n# fail 1\n";
+        let text = "TAP version 13\nok 1 - a chord\nnot ok 2 - a scale\n    ok 1 - a note\n    not ok 2 - a rest\nnot ok 3 - music21j\n# tests 2\n# pass 1\n# fail 1\n";
         assert_eq!(tap_counts(text), (1, 1));
-        assert_eq!(tap_failures(text), ["a scale"]);
+        assert_eq!(tap_failures(text), ["a scale", "a rest"]);
     }
 
     #[test]

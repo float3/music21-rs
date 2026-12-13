@@ -595,7 +595,7 @@ function renderEvents(data) {
 async function loadAnalyzer() {
     if (initializedAnalyzer) return;
     initializedAnalyzer = true;
-    const candidates = ["../music21ts/index.js"];
+    const candidates = ["../music21ts/engine/index.js"];
 
     for (const candidate of candidates) {
         try {

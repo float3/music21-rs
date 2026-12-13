@@ -1,12 +1,16 @@
-/** Copies the built .wasm next to the compiled library in dist/generated. */
+/**
+ * Copies what wasm-pack built beside the compiled engine module. The .wasm
+ * and its glue are used as they are; tsc reads their types but copies none.
+ */
 
-import { cpSync, mkdirSync } from "node:fs";
+import { cpSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const src = resolve(here, "../src/generated/music21_wasm_bg.wasm");
-const dest = resolve(here, "../dist/generated");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-mkdirSync(dest, { recursive: true });
-cpSync(src, `${dest}/music21_wasm_bg.wasm`);
+cpSync(
+    resolve(root, "src/engine/generated"),
+    resolve(root, "dist/engine/generated"),
+    { recursive: true },
+);

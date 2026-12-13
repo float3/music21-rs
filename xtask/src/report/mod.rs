@@ -190,7 +190,7 @@ struct Report {
     #[serde(default)]
     music21_repository: String,
     coverage: Option<Coverage>,
-    /// How much of Music21TS its own tests reach.
+    /// How much of music21ts its own tests reach.
     #[serde(default)]
     typescript_coverage: Option<LibraryCoverage>,
     #[serde(default)]
@@ -248,7 +248,7 @@ struct BenchCase {
     /// this and the wheel is what the binding costs.
     #[serde(default)]
     music21_rs_native_ns: Option<f64>,
-    /// Music21TS in Node, where the case has a counterpart there.
+    /// music21ts in Node, where the case has a counterpart there.
     #[serde(default)]
     music21_ts_ns: Option<f64>,
     speedup: f64,
@@ -547,7 +547,7 @@ impl Suite {
 /// The instrumented suites that did not pass, and so left the coverage
 /// figure short of what they reach: a suite that failed to build, stopped
 /// at its first failing binary or never ran wrote no profile, or only part
-/// of one. The wheel and Music21TS are built uninstrumented and never count. A comparison
+/// of one. The wheel and music21ts are built uninstrumented and never count. A comparison
 /// against music21 that ran measured what it reached, whatever it found.
 fn unmeasured(suites: &[Suite]) -> Vec<&str> {
     suites
@@ -615,7 +615,7 @@ struct ClassReport {
     /// an existing program loses when it installs over music21.
     #[serde(default)]
     in_wheel: usize,
-    /// And for Music21TS.
+    /// And for music21ts.
     #[serde(default)]
     in_typescript: usize,
     members: Vec<MemberReport>,
@@ -630,7 +630,7 @@ struct MemberReport {
     /// Whether the Python wheel carries it, which is asked separately.
     #[serde(default)]
     in_wheel: bool,
-    /// Whether Music21TS carries it.
+    /// Whether music21ts carries it.
     #[serde(default)]
     in_typescript: bool,
 }
@@ -703,7 +703,7 @@ pub(crate) fn parse_options(workspace_root: &Path, args: &[String]) -> Result<Op
 }
 
 /// Writes the report's pages — the overview, then the crate's, the wheel's
-/// and Music21TS's — and whatever hangs off them.
+/// and music21ts's — and whatever hangs off them.
 ///
 /// The timings page is written only where there are timings, and removed
 /// where there are not: a stale copy left beside a report that no longer
@@ -738,7 +738,7 @@ fn write_pages(out: &Path, report: &Report) -> Result<(), Box<dyn Error>> {
 
 /// The shares the READMEs show as badges: the music21 members the crate and the
 /// wheel have, the docstrings that pass, and the lines of
-/// Music21TS its tests reach, where they ran. Each is a file name, a label and
+/// music21ts its tests reach, where they ran. Each is a file name, a label and
 /// the fraction behind it.
 fn badges(report: &Report) -> Vec<(&'static str, String, usize, usize)> {
     let members: usize = report
@@ -779,7 +779,7 @@ fn badges(report: &Report) -> Vec<(&'static str, String, usize, usize)> {
     if let Some(coverage) = &report.typescript_coverage {
         badges.push((
             "badge-typescript.json",
-            "Music21TS coverage".to_string(),
+            "music21ts coverage".to_string(),
             coverage.lines.covered as usize,
             coverage.lines.count as usize,
         ));
@@ -852,7 +852,7 @@ pub(crate) fn report(workspace_root: &Path, options: &Options) -> Result<(), Box
         None => None,
     };
 
-    // Music21TS is neither instrumented nor part of the coverage above, so it
+    // music21ts is neither instrumented nor part of the coverage above, so it
     // runs only where its own section is wanted.
     let mut typescript_coverage = None;
     let suites = if options.suites {

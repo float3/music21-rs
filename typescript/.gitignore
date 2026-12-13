@@ -1,3 +1,9 @@
 node_modules/
 dist/
-/src/generated/
+/src/engine/generated/
+
+# What scripts/assemble.ts makes out of music21j.
+/assembled/
+/css/
+/webResources/
+/LICENSE-music21j
