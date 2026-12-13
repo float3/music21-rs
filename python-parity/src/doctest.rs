@@ -336,6 +336,10 @@ fn claim_the_wheels_name(py: Python<'_>) -> PyResult<()> {
 
 /// Puts the dependency virtualenv on `sys.path`, the way `xtask`'s fixture
 /// generator does, so the full music21 imports.
+///
+/// Its `.pth` files are not read: the one `maturin develop` writes puts the
+/// installed wheel on the path, and this harness answers `music21_rs` from
+/// the crate linked into it.
 pub fn add_dependency_venv(py: Python<'_>, root: &Path) -> PyResult<()> {
     claim_the_wheels_name(py)?;
     utils::add_venv_sites(py, root, utils::PthFiles::Skip)?;

@@ -1,11 +1,14 @@
 # Docstrings of music21.key whose every example passes against the
 # music21-rs facades. Written by `UPDATE_DOCTEST_EXPECTATIONS=1 cargo test
 # --manifest-path python-parity/Cargo.toml --test parity doctest_key::`; the test
-# fails when one of these stops passing.
+# fails when one of these stops passing or one passes that is not listed.
+# `[not_passing]`, kept by the rewrite, names deliberate failures and why;
+# `[optional]` names those that need a package the harness may lack.
 
 passing = [
     "music21.key.Key",
     "music21.key.Key.deriveByDegree",
+    "music21.key.Key.mode",
     "music21.key.Key.parallel",
     "music21.key.Key.relative",
     "music21.key.Key.tonalCertainty",

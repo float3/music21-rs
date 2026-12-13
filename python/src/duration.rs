@@ -805,10 +805,10 @@ fn not_finite(value: f64, linked: bool) -> PyErr {
             "quarterLength must be a finite number, not {written}"
         ));
     }
-    if value.is_nan() {
-        return PyValueError::new_err("cannot convert NaN to integer ratio");
+    match crate::common::finite(value) {
+        Err(error) => error,
+        Ok(_) => PyValueError::new_err(format!("{value} is finite")),
     }
-    pyo3::exceptions::PyOverflowError::new_err("cannot convert Infinity to integer ratio")
 }
 
 /// music21's `duration.Duration`: how long something lasts, and how that

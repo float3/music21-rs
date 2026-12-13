@@ -595,17 +595,17 @@ function renderEvents(data) {
 async function loadAnalyzer() {
     if (initializedAnalyzer) return;
     initializedAnalyzer = true;
-    const candidates = ["../pkg/music21_rs_web.js"];
+    const candidates = ["../music21ts/index.js"];
 
     for (const candidate of candidates) {
         try {
             const module = await import(
                 new URL(candidate, window.location.href).href
             );
-            await module.default();
-            populateRootSelector(module);
-            analyzeChord = module.analyze_chord;
-            analyzePolyrhythm = module.analyze_polyrhythm;
+            await module.init();
+            populateRootSelector(module.raw);
+            analyzeChord = module.raw.analyze_chord;
+            analyzePolyrhythm = module.raw.analyze_polyrhythm;
             return;
         } catch {
             // Try the next local/deployed package path.

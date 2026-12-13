@@ -755,6 +755,18 @@ pub fn dot_multiplier(dots: u32) -> FloatType {
     (2.0f64.powf(dots + 1.0) - 1.0) / 2.0f64.powf(dots)
 }
 
+/// What Python's `int` makes of a string: spaces around it, an optional
+/// sign and at least one digit; `None` for anything else, a point
+/// included, where `int` raises.
+pub(crate) fn python_int(text: &str) -> Option<i64> {
+    let text = text.trim();
+    let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
+    if digits.is_empty() || !digits.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    text.parse().ok()
+}
+
 /// The tuplet ratio, in lowest terms, that a simple decimal stands for:
 /// music21's `decimalToTuplet`. Below one, the denominator is the larger.
 /// Each integer is a float's exact value, as Python's `int` gives it.

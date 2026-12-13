@@ -187,9 +187,9 @@ function systemFor(id) {
 
 async function loadLibraries() {
     if (!wasm) {
-        const module = await import(new URL("../pkg/music21_rs_web.js", window.location.href).href);
-        await module.default();
-        wasm = module;
+        const module = await import(new URL("../music21ts/index.js", window.location.href).href);
+        await module.init();
+        wasm = module.raw;
     }
     systems = wasm.tuning_systems(rootHz);
     temperaments = typeof wasm.regular_temperaments === "function" ? wasm.regular_temperaments() : [];

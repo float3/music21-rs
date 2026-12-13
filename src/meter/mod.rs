@@ -1527,11 +1527,14 @@ impl TimeSignature {
 
         let archetype = self.beam_sequence.level(depth, true)?;
         let (span_start, span_end) = archetype.offset_to_span(start, false)?;
-        let span_next_start = if next_is_none {
-            0.0
-        } else {
-            archetype.offset_to_span(start_next, false)?.0
-        };
+        // A note that ends the bar but is not the last, as when notes
+        // overlap, has no span after it, so it stops.
+        let span_next_start =
+            if next_is_none || start_next >= archetype.quarter_length() - OFFSET_TOLERANCE {
+                0.0
+            } else {
+                archetype.offset_to_span(start_next, false)?.0
+            };
 
         let same = |a: FloatType, b: FloatType| (a - b).abs() < OFFSET_TOLERANCE;
 
@@ -2016,6 +2019,27 @@ mod tests {
         assert!(TimeSignature::parts("3+2+5").is_err());
         assert!(TimeSignature::from_ratio_string("").is_err());
         assert!(TimeSignature::from_ratio_string("3.0/4.0").is_err());
+    }
+
+    /// Overlapping notes: one that ends the bar is not the last, so there
+    /// is no span after it to look up. music21's
+    /// `testGetBeamsNoteEndingTheBarBeforeAnother`.
+    #[test]
+    fn a_note_ending_the_bar_before_another_is_beamed() {
+        let note = |offset, quarter_length, duration_type| BeamedNote {
+            offset,
+            quarter_length,
+            duration_type,
+            sounds: true,
+        };
+        let notes = [
+            note(2.5, 0.5, DurationType::Eighth),
+            note(2.75, 0.25, DurationType::Sixteenth),
+        ];
+        let beams = TimeSignature::new(3, 4)
+            .unwrap()
+            .beams_for(&notes, 0.0, None);
+        assert_eq!(beams.unwrap().len(), 2);
     }
 
     #[test]

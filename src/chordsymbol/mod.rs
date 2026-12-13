@@ -3,6 +3,7 @@ use std::str::FromStr;
 use crate::{
     chord::Chord,
     chord::root::{pitch_class, step_num},
+    common::numbertools::python_int,
     defaults::{FloatType, IntegerType},
     duration::{Duration, DurationType},
     error::{Error, Result},
@@ -233,16 +234,6 @@ fn music21_kind(shorthand: &str) -> Option<(&'static Music21ChordType, usize)> {
 /// the `add`, `alter`, `omit` and `subtract` tokens in the order written,
 /// then every sharpened or flattened degree left over, each as an addition.
 /// `None` where the leftover is not degrees at all, which music21 refuses.
-/// What Python's `int` makes of a string of digits: an optional sign and
-/// at least one digit, and nothing for anything else.
-fn python_int(text: &str) -> Option<i64> {
-    let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
-    if digits.is_empty() || !digits.chars().all(|c| c.is_ascii_digit()) {
-        return None;
-    }
-    text.parse().ok()
-}
-
 fn music21_modifications(remaining: &str) -> Option<Vec<ChordStepModification>> {
     const MARKERS: [(&str, ChordStepModificationType); 4] = [
         ("add", ChordStepModificationType::Add),

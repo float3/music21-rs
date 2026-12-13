@@ -4,9 +4,7 @@
 /venv/
 /.venv/
 __pycache__/
-/examples/web/pkg/
-/examples/web/pkg-*/
-/examples/web/chord/pkg/
+/examples/web/music21ts/
 /examples/web/*.js
 /examples/web/chord/*.js
 /examples/web/chords/*.js

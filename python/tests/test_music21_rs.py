@@ -249,20 +249,36 @@ def test_a_tonic_set_on_a_key_leaves_its_signature():
 
 
 def test_a_mode_set_on_a_key_leaves_its_signature():
-    """music21's mode is a plain attribute: setting it renames the key and
-    leaves the sharps and the scale type it was made with."""
+    """music21's mode setter rebuilds the key's scale and type, and leaves
+    the sharps it was made with."""
     key = m.Key("B")
-    key.mode = "minor"
+    key.mode = "Minor"
     assert str(key) == "b minor"
+    assert key.mode == "minor"
     assert key.sharps == 5
-    assert key.type == "major"
-    assert key.name == "B major"
+    assert key.type == "minor"
+    assert key.name == "B minor"
+    assert [p.name for p in key.pitches] == ["B", "C#", "D", "E", "F#", "G", "A", "B"]
     assert key.tonicPitchNameWithCase == "b"
     assert repr(key.relative) == "<music21.key.Key of B major>"
     assert repr(key.parallel) == "<music21.key.Key of B major>"
     assert key != m.Key("b")
     assert key != m.Key("B")
-    assert copy.deepcopy(key).type == "major"
+    assert copy.deepcopy(key).type == "minor"
+
+
+def test_a_key_state_holds_what_music21s_holds():
+    """music21's `__getstate__` holds a key's tonic, sharps and mode, and
+    a state from before `mode` was a property holds `mode`."""
+    state = m.Key("e").__getstate__()
+    assert state["_mode"] == "minor"
+    assert state["_sharps"] == 1
+    state["mode"] = state.pop("_mode")
+    key = m.Key.__new__(m.Key)
+    key.__setstate__(state)
+    assert key.mode == "minor"
+    assert str(key) == "e minor"
+    assert key.sharps == 1
 
 
 def test_a_numeral_and_a_score_read_a_key_edited_in_place():
@@ -1196,6 +1212,32 @@ def test_a_shallow_copy_shares_its_groups(make):
     untouched = make()
     copied = copy.copy(untouched)
     assert copied.groups is untouched.groups
+
+
+@pytest.mark.parametrize(
+    "value, error, message",
+    [
+        (float("inf"), OverflowError, "cannot convert Infinity to integer ratio"),
+        (float("-inf"), OverflowError, "cannot convert Infinity to integer ratio"),
+        (float("nan"), ValueError, "cannot convert NaN to integer ratio"),
+    ],
+)
+@pytest.mark.parametrize(
+    "place",
+    [
+        lambda value: m.Stream().insert(value, m.Note("C4")),
+        lambda value: m.Stream().insert([value, m.Note("C4")]),
+        lambda value: setattr(m.Note("C4"), "offset", value),
+        lambda value: setattr(m.Stream([m.Note("C4")]).notes[0], "offset", value),
+        lambda value: setattr(m.Note("C4"), "quarterLength", value),
+    ],
+    ids=["insert", "insert list", "offset", "offset in a stream", "quarterLength"],
+)
+def test_an_offset_or_length_that_is_not_finite_is_refused(place, value, error, message):
+    """music21 runs offsets and linked lengths through `opFrac`, whose
+    ratio of a value that is not finite raises."""
+    with pytest.raises(error, match=re.escape(message)):
+        place(value)
 
 
 
@@ -2988,7 +3030,7 @@ def test_abc_is_read_into_a_score_of_parts_and_measures():
     assert type(score).__name__ == "Score"
     (part,) = score.parts
     measures = measures_of(part)
-    assert [measure.number for measure in measures] == [0, 1, 2]
+    assert [measure.number for measure in measures] == [1, 2, 3]
     assert [type(element).__name__ for element in measures[0]] == [
         "TrebleClef",
         "Key",
@@ -10164,7 +10206,7 @@ print(len(part[spanner.RepeatBracket]))
 """
     done = _run_without_music21(code, tmp_path)
     assert done.returncode == 0, done.stderr
-    assert done.stdout.splitlines() == ["[('1', False, [2])]", "0"]
+    assert done.stdout.splitlines() == ["[('1', False, [3])]", "0"]
 
 
 def test_provided_rebar_keeps_the_notes_a_spanner_holds(tmp_path):

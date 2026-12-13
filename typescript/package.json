@@ -1,0 +1,48 @@
+{
+  "name": "music21ts",
+  "version": "0.22.0",
+  "description": "Music theory for TypeScript, powered by music21-rs in WebAssembly",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "homepage": "https://hilll.dev/music21-rs/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/float3/music21-rs.git",
+    "directory": "typescript"
+  },
+  "keywords": [
+    "music",
+    "music21",
+    "music-theory",
+    "webassembly",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.ts",
+    "build:ts": "node scripts/clean-dist.ts && tsc && node scripts/copy-wasm.ts",
+    "build": "npm run build:wasm && npm run build:ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "prepack": "npm run build"
+  },
+  "packageManager": "npm@10.9.4",
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^7.0.2"
+  }
+}

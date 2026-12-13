@@ -14,6 +14,7 @@ use crate::bar::{Barline, BarlineType, Ending, RepeatDirection};
 use crate::chord::Chord;
 use crate::chordsymbol::{ChordStepModification, ChordSymbol};
 use crate::clef::Clef;
+use crate::common::numbertools::python_int;
 use crate::defaults::{FloatType, IntegerType};
 use crate::duration::{
     Duration, DurationType, Grace, Tuplet, TupletBracket, TupletShow, TupletType,
@@ -1911,7 +1912,8 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         let Some(multiple) = style.find("multiple-rest") else {
             return Ok(());
         };
-        let count = parse_int(multiple.stripped()).ok_or_else(|| {
+        // music21 reads the count with Python's `int`, which refuses `3.0`.
+        let count = python_int(multiple.stripped()).ok_or_else(|| {
             import_error(format!(
                 "invalid literal for int() with base 10: '{}'",
                 multiple.stripped()
@@ -1922,7 +1924,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         building.use_symbols = multiple.get("use-symbols") == Some("yes");
         self.part.importer.state.spanners.push(building);
         self.part.multi_rest = Some(self.part.importer.state.spanners.len() - 1);
-        self.part.multi_rests_left = i64::from(count);
+        self.part.multi_rests_left = count;
         Ok(())
     }
 
@@ -5004,6 +5006,25 @@ mod tests {
         assert_eq!(written.matches("<multiple-rest").count(), 2);
         assert!(written.contains("<multiple-rest use-symbols=\"no\">2</multiple-rest>"));
         assert!(written.contains("<multiple-rest use-symbols=\"no\">1</multiple-rest>"));
+    }
+
+    /// music21 reads the count with Python's `int`, which takes spaces
+    /// around the digits and refuses a point.
+    #[test]
+    fn a_multiple_rest_count_is_read_as_python_reads_it() {
+        let read = |count: &str| {
+            from_musicxml(&score(&format!(
+                "<measure number=\"1\"><attributes><divisions>1</divisions>\
+                 <measure-style><multiple-rest>{count}</multiple-rest></measure-style>\
+                 </attributes><note><rest/><duration>4</duration></note></measure>"
+            )))
+        };
+        assert!(read(" 1 ").is_ok());
+        let error = read("3.0").unwrap_err().to_string();
+        assert!(
+            error.contains("invalid literal for int() with base 10: '3.0'"),
+            "{error}"
+        );
     }
 
     fn pedal(attributes: &str) -> String {

@@ -1,5 +1,5 @@
-//! Just enough of the zip format to open what Guitar Pro 7 and compressed
-//! MusicXML pack their scores in: the central directory, and files stored or
+//! Just enough of the zip format to open what Guitar Pro 7, MuseScore,
+//! Capella and compressed MusicXML pack their scores in: the central directory, and files stored or
 //! deflated.
 
 const DAMAGED: &str = "the zip archive is damaged";

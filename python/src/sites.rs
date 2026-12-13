@@ -950,6 +950,7 @@ fn write_member(element: &Bound<'_, PyAny>, name: &str, value: &Bound<'_, PyAny>
                         .unwrap_or_default()
                 ))
             })?;
+            let offset = crate::common::finite(offset)?;
             match active_site(element) {
                 Some(site) => {
                     site.call_method1("setElementOffset", (element, offset))?;

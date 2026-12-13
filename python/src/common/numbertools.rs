@@ -111,15 +111,24 @@ fn floats(values: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
         .collect()
 }
 
-/// music21's `opFrac` of a float, which refuses an infinity as music21's
-/// `Fraction` does.
-pub(crate) fn op_frac_float(py: Python<'_>, value: f64) -> PyResult<Bound<'_, PyAny>> {
+/// An offset or length music21 runs through `opFrac`, refused as that
+/// refuses one that is not finite: `float.as_integer_ratio` raises
+/// `OverflowError` for an infinity and `ValueError` for NaN.
+pub(crate) fn finite(value: f64) -> PyResult<f64> {
+    if value.is_nan() {
+        return Err(PyValueError::new_err("cannot convert NaN to integer ratio"));
+    }
     if value.is_infinite() {
         return Err(PyOverflowError::new_err(
             "cannot convert Infinity to integer ratio",
         ));
     }
-    let snapped = tools::op_frac(value).map_err(|error| value_error(&error))?;
+    Ok(value)
+}
+
+/// music21's `opFrac` of a float.
+pub(crate) fn op_frac_float(py: Python<'_>, value: f64) -> PyResult<Bound<'_, PyAny>> {
+    let snapped = tools::op_frac(finite(value)?).map_err(|error| value_error(&error))?;
     offset_ql(py, snapped)
 }
 
