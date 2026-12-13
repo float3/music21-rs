@@ -652,15 +652,11 @@ fn a_noteworthy_file_reads_as_text_or_compressed() {
     assert_eq!(music(&abc_of("tune.nwctxt", text.as_bytes())), "C2 E2 |]");
 
     // music21's own example, as NoteWorthy saves it compressed and not
-    let root = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../music21/music21/noteworthy/"
-    );
-    let compressed = std::fs::read(format!("{root}cuthbert_test1.nwc")).unwrap();
-    let uncompressed = std::fs::read(format!("{root}cuthbert_test1_uncompressed.nwc")).unwrap();
+    let compressed = include_bytes!("../../../tests/fixtures/cuthbert_test1.nwc");
+    let uncompressed = include_bytes!("../../../tests/fixtures/cuthbert_test1_uncompressed.nwc");
     assert_eq!(
-        abc_of("cuthbert_test1.nwc", &compressed),
-        abc_of("cuthbert_test1_uncompressed.nwc", &uncompressed)
+        abc_of("cuthbert_test1.nwc", compressed),
+        abc_of("cuthbert_test1_uncompressed.nwc", uncompressed)
     );
 }
 
@@ -676,11 +672,8 @@ fn a_capella_file_reads_from_its_zip() {
     assert_eq!(music(&abc_of("tune.capx", &zipped)), "C2 E2 |]");
 
     // music21's own example, a deflated zip as Capella saves it
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../music21/music21/capella/Nu_rue_mit_sorgen.capx"
-    );
-    let abc = abc_of("Nu_rue_mit_sorgen.capx", &std::fs::read(path).unwrap());
+    let saved = include_bytes!("../../../tests/fixtures/Nu_rue_mit_sorgen.capx");
+    let abc = abc_of("Nu_rue_mit_sorgen.capx", saved);
     assert!(music(&abc).contains('|'), "{abc}");
 }
 
