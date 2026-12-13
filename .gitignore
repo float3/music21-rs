@@ -2,6 +2,7 @@
 /python-parity/target/
 /python/target/
 /venv/
+/.m21venv/
 /.venv/
 __pycache__/
 /examples/web/pkg/
