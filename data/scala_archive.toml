@@ -11,7 +11,7 @@
 # than Scala's.
 music21_version = "11.0.0b20"
 music21_commit = "5a841647f97f4e5a41e7839185c6a2cae38bab89"
-hexatone_commit = "bb10c7891ef6dfefae22d3a29564fc8a6267065b"
+hexatone_commit = "ed128b532393e2ca59fde3b367f47b33738690b2"
 
 [[scale]]
 file = "05-19.scl"
