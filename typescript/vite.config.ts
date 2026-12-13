@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 
 const WASM = fileURLToPath(
-    new URL('./src/engine/generated/music21_wasm_bg.wasm', import.meta.url),
+    new URL('./assembled/engine/generated/music21_wasm_bg.wasm', import.meta.url),
 );
 
 const SCRIPT_MODE = 'script';
@@ -94,7 +94,7 @@ export default defineConfig(({ mode }) => {
             outDir: 'dist',
             emptyOutDir: false,
             lib: {
-                entry: 'src/main.ts',
+                entry: 'assembled/index.ts',
                 name: 'music21',
                 formats: [script ? 'umd' : 'es'],
                 fileName: () => (script ? 'music21ts.script.js' : 'music21ts.js'),

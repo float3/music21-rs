@@ -11,7 +11,7 @@ import QUnit from 'qunit';
 // Also makes the global `music21` and `QUnit` some tests use.
 import suites from 'music21j-tests';
 
-import * as music21 from '../../src/main.js';
+import * as music21 from '../../assembled/index.js';
 
 export interface TestOutcome {
     name: string;

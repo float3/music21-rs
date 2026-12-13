@@ -149,7 +149,7 @@ pub(super) fn scan_features(
     let mut classes = Vec::new();
     let mut problems = Vec::new();
     let facade = Facade::read(workspace_root);
-    let library = Library::read(workspace_root);
+    let library = Library::read(workspace_root)?;
 
     for class in &map.class {
         let python_path = workspace_root.join("music21/music21").join(&class.python);

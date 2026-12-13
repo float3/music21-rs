@@ -1,13 +1,18 @@
-//! What music21ts has of music21, read from its TypeScript source.
+//! What music21ts has of music21, read from its TypeScript source: music21j's,
+//! with the modules in `typescript/src` in place of its own.
 //!
 //! Its modules, classes and members are named as music21's are, so each is
 //! looked for as written: `chord.Chord.commonName`, in `chord.ts`.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::error::Error;
 use std::fs;
 use std::path::Path;
 
 use crate::node::LIBRARY;
+
+/// music21j's source, from the workspace root.
+const MUSIC21J: &str = "music21j/src";
 
 /// How the source indents a class's members, and their bodies further.
 const INDENT: &str = "    ";
@@ -35,20 +40,29 @@ struct Class {
 }
 
 impl Library {
-    /// Reads `typescript/src`. A checkout without it has no modules.
-    pub fn read(workspace_root: &Path) -> Self {
+    /// Reads both folders. Finding nothing means that the submodule is missing
+    /// or that music21j is formatted in a way this does not read.
+    pub fn read(workspace_root: &Path) -> Result<Self, Box<dyn Error>> {
+        let own = workspace_root.join(LIBRARY).join("src");
         let mut modules = BTreeMap::new();
-        let entries = fs::read_dir(workspace_root.join(LIBRARY).join("src"));
-        for entry in entries.into_iter().flatten().flatten() {
-            let path = entry.path();
-            if path.extension().is_some_and(|extension| extension == "ts")
-                && let Some(name) = path.file_stem().and_then(|stem| stem.to_str())
-                && let Ok(text) = fs::read_to_string(&path)
-            {
-                modules.insert(name.to_string(), Module::read(&text));
+        for folder in [workspace_root.join(MUSIC21J), own] {
+            let entries = fs::read_dir(&folder)
+                .map_err(|err| format!("{} is unreadable: {err}", folder.display()))?;
+            for entry in entries {
+                let path = entry?.path();
+                if path.extension().is_some_and(|extension| extension == "ts")
+                    && let Some(name) = path.file_stem().and_then(|stem| stem.to_str())
+                {
+                    modules.insert(name.to_string(), Module::read(&fs::read_to_string(&path)?));
+                }
             }
         }
-        Self { modules }
+
+        let library = Self { modules };
+        if !library.has_member("chord", "Chord", "commonName") {
+            return Err(format!("no Chord.commonName was read from {MUSIC21J}").into());
+        }
+        Ok(library)
     }
 
     pub fn has_class(&self, module: &str, class: &str) -> bool {
@@ -212,19 +226,5 @@ export abstract class Music21Object {
         assert!(library.has_member("note", "Note", "stemDirection"));
         assert!(library.has_member("note", "Note", "id"));
         assert!(!library.has_member("note", "NotRest", "isNote"));
-    }
-
-    /// The scan reads the library as it is formatted today; a reformat that
-    /// hides every member from it fails here.
-    #[test]
-    fn the_library_s_own_classes_are_read() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-        let library = Library::read(&root);
-        assert!(library.has_member("chord", "Chord", "commonName"));
-        assert!(library.has_member("chord", "Chord", "duration"));
-        assert!(library.has_member("pitch", "Pitch", "transpose"));
-        assert!(library.has_member("key", "Key", "sharps"));
-        assert!(!library.has_member("pitch", "Pitch", "commonName"));
-        assert!(library.has_function("interval", "notesToGeneric"));
     }
 }

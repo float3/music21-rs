@@ -4,5 +4,5 @@
     "emitDeclarationOnly": false,
     "strict": true
   },
-  "include": ["src/engine/index.ts", "src/engine/ready.ts"]
+  "include": ["assembled/engine/index.ts", "assembled/engine/ready.ts"]
 }

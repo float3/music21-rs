@@ -714,8 +714,8 @@ jobs:
     needs: proven
     if: needs.proven.outputs.skip != 'true'
     steps:
-      # The tests are music21j's, in its submodule; they run in the image's
-      # Chrome.
+      # music21ts is built from music21j, and its tests are music21j's. They
+      # run in the image's Chrome.
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -1875,6 +1875,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Check out music21j
+        run: git submodule update --init music21j
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
