@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
 
       # The checkout is shallow, so the history is fetched before asking
-      # whether the pinned commit is in the branch. Commits only: no files.
+      # whether the pinned commit is in the branch.
       - name: Move the submodule to its branch's head
         id: move
         shell: bash
@@ -60,7 +60,7 @@ jobs:
           if [ "$(git -C "$SUBMODULE" rev-parse --is-shallow-repository)" = true ]; then
             shallow=(--unshallow)
           fi
-          git -C "$SUBMODULE" fetch "${shallow[@]}" --filter=tree:0 origin "$branch"
+          git -C "$SUBMODULE" fetch "${shallow[@]}" origin "$branch"
           new="$(git -C "$SUBMODULE" rev-parse FETCH_HEAD)"
 
           if [ "$old" = "$new" ]; then
