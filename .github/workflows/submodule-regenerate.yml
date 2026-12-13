@@ -1,0 +1,143 @@
+name: Submodule Regenerate
+
+# Dependabot opens a pull request for each submodule that is behind the branch
+# `.gitmodules` names. Files here are generated from the submodules, so once a
+# day this rebuilds them on each of those pull requests that lacks them.
+#
+# Needs the secret SYNC_TOKEN: a fine-grained token for this repository with
+# Contents set to read and write. CI does not run on what GITHUB_TOKEN pushes.
+# Not triggered by the pull requests themselves, where Dependabot's runs do
+# not get the repository's secrets.
+#
+# A pull request that changes this file rebuilds its own tree and pushes
+# nothing.
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/submodule-regenerate.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: submodule-regenerate-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  BOT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
+jobs:
+  find:
+    name: Find the pull requests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      branches: ${{ steps.find.outputs.branches }}
+    steps:
+      # Only those whose every commit is Dependabot's: one with a commit of
+      # ours is done, and one with someone else's is left alone. Nothing is
+      # generated from music21j.
+      - name: Find the pull requests
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWN_BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            branches="$(jq --compact-output --null-input '[env.OWN_BRANCH]')"
+          else
+            branches="$(gh pr list --app dependabot --state open --limit 100 --json headRefName,commits --jq '
+              [.[]
+                | select(.headRefName | startswith("dependabot/submodules/"))
+                | select(.headRefName | startswith("dependabot/submodules/music21j") | not)
+                | select([.commits[].authors[].login] | all(. == "dependabot[bot]"))
+                | .headRefName]')"
+          fi
+          echo "branches=$branches" >> "$GITHUB_OUTPUT"
+          echo "To regenerate: $branches" >> "$GITHUB_STEP_SUMMARY"
+
+  regenerate:
+    name: Regenerate ${{ matrix.branch }}
+    needs: find
+    if: needs.find.outputs.branches != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(needs.find.outputs.branches) }}
+    env:
+      BRANCH: ${{ matrix.branch }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.branch }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: submodule-sync
+
+      - name: Rebuild the generated files
+        run: |
+          set -euo pipefail
+
+          python -m venv .m21venv
+          .m21venv/bin/python -m pip install chardet joblib jsonpickle lark more_itertools numpy requests webcolors
+          PYO3_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          export PYO3_PYTHON
+          cargo run --release -p xtask --features python -- regenerate-all
+
+      # `[dependabot skip]` lets Dependabot replace this commit when the
+      # submodule moves again; without it, it would leave the branch alone.
+      - name: Commit
+        id: commit
+        run: |
+          set -euo pipefail
+
+          git add --all
+          if git diff --cached --quiet; then
+            echo "Nothing to regenerate on $BRANCH" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "$BOT_EMAIL"
+          git commit --message "Regenerate for the new submodule [dependabot skip]"
+          git show --stat --format=%s | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "made=true" >> "$GITHUB_OUTPUT"
+
+      # The token is given to this step only, after everything that runs code
+      # from the submodules. A branch that moved meanwhile refuses the push and
+      # waits for the next run.
+      - name: Push
+        if: steps.commit.outputs.made && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::the secret SYNC_TOKEN is not set; see the top of submodule-regenerate.yml"
+            exit 1
+          fi
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$BRANCH"
