@@ -1,0 +1,167 @@
+name: Submodule Sync
+
+# Once a week, opens one pull request per submodule that is behind the branch
+# `.gitmodules` names, with the generated files rebuilt for it. A submodule
+# whose branch no longer contains the pinned commit is left for a person.
+#
+# Needs the secret SYNC_TOKEN: a fine-grained token for this repository with
+# Contents and Pull requests set to read and write. GITHUB_TOKEN cannot open
+# pull requests here, and CI does not run on the ones it opens.
+#
+# A pull request that changes this file runs everything but the push.
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/submodule-sync.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: submodule-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  BOT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
+jobs:
+  sync:
+    name: Sync ${{ matrix.submodule }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        submodule: [music21, hexatone]
+    env:
+      SUBMODULE: ${{ matrix.submodule }}
+      SYNC_BRANCH: submodule-sync/${{ matrix.submodule }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      # The checkout is shallow, so the history is fetched before asking
+      # whether the pinned commit is in the branch.
+      - name: Move the submodule to its branch's head
+        id: move
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          branch="$(git config -f .gitmodules "submodule.$SUBMODULE.branch")"
+          old="$(git -C "$SUBMODULE" rev-parse HEAD)"
+          shallow=()
+          if [ "$(git -C "$SUBMODULE" rev-parse --is-shallow-repository)" = true ]; then
+            shallow=(--unshallow)
+          fi
+          git -C "$SUBMODULE" fetch "${shallow[@]}" origin "$branch"
+          new="$(git -C "$SUBMODULE" rev-parse FETCH_HEAD)"
+
+          if [ "$old" = "$new" ]; then
+            echo "$SUBMODULE is at $branch's head" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if ! git -C "$SUBMODULE" merge-base --is-ancestor "$old" "$new"; then
+            echo "::warning::$branch no longer contains $SUBMODULE's pinned ${old:0:10}; left alone"
+            exit 0
+          fi
+
+          count="$(git -C "$SUBMODULE" rev-list --count "$old..$new")"
+          {
+            echo "Moves \`$SUBMODULE\` from \`${old:0:10}\` to \`${new:0:10}\`, $count commits on \`$branch\`, and runs \`regenerate-all\`. The newest 20:"
+            echo
+            echo '```'
+            git -C "$SUBMODULE" log --format='%h %s' --max-count=20 "$old..$new"
+            echo '```'
+            echo
+            echo "Opened by \`submodule-sync.yml\`."
+          } > "$RUNNER_TEMP/body.md"
+
+          git -C "$SUBMODULE" checkout --quiet --detach "$new"
+          git -C "$SUBMODULE" submodule update --init --recursive
+          echo "new=${new:0:10}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust toolchain
+        if: steps.move.outputs.new
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Python
+        if: steps.move.outputs.new
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Cache cargo artifacts
+        if: steps.move.outputs.new
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: submodule-sync
+
+      - name: Rebuild the generated files
+        if: steps.move.outputs.new
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m venv .m21venv
+          .m21venv/bin/python -m pip install chardet joblib jsonpickle lark more_itertools numpy requests webcolors
+          PYO3_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          export PYO3_PYTHON
+          cargo run --release -p xtask --features python -- regenerate-all
+
+      - name: Commit
+        if: steps.move.outputs.new
+        shell: bash
+        env:
+          NEW: ${{ steps.move.outputs.new }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "$BOT_EMAIL"
+          git checkout -B "$SYNC_BRANCH"
+          git add --all
+          git commit --message "Move the $SUBMODULE submodule to $NEW"
+          git show --stat --format=%s | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # The token is given to this step only, after everything that runs code
+      # from the submodules. A sync branch that holds someone else's commit is
+      # left alone.
+      - name: Push and open the pull request
+        if: steps.move.outputs.new && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          NEW: ${{ steps.move.outputs.new }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::the secret SYNC_TOKEN is not set; see the top of submodule-sync.yml"
+            exit 1
+          fi
+          gh auth setup-git
+
+          number="$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            others="$(gh pr view "$number" --json commits \
+              --jq '[.commits[].authors[].email | select(. != env.BOT_EMAIL)] | length')"
+            if [ "$others" != 0 ]; then
+              echo "::warning::#$number has commits by someone else; left alone"
+              exit 0
+            fi
+          fi
+
+          title="Move the $SUBMODULE submodule to $NEW"
+          git push --force origin "HEAD:refs/heads/$SYNC_BRANCH"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base master --head "$SYNC_BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
