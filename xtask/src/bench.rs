@@ -51,7 +51,9 @@ use music21::{
 };
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyString};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+
+use crate::node::{self, LIBRARY};
 
 /// The chords every chord-analysis case is asked about.
 const CHORDS: [&str; 5] = [
@@ -95,7 +97,39 @@ struct Timing {
     /// The crate with no Python in the way, where the case has a counterpart.
     #[serde(skip_serializing_if = "Option::is_none")]
     music21_rs_native_ns: Option<f64>,
+    /// Music21TS in Node, where the case has a counterpart there.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    music21_ts_ns: Option<f64>,
     speedup: f64,
+}
+
+/// One row `typescript/bench/bench.ts` writes.
+#[derive(Debug, Deserialize)]
+struct LibraryTiming {
+    case: String,
+    /// What it answered, as Python's `str()` would write it.
+    answer: String,
+    ns: f64,
+}
+
+/// Times Music21TS on the cases it has, against the library as last built.
+/// Where that cannot be done the column is left out, and the reason printed.
+fn time_library(workspace_root: &Path) -> Vec<LibraryTiming> {
+    let directory = workspace_root.join(LIBRARY);
+    let problem = match node::output("node", |command| {
+        command.arg("bench/bench.ts").current_dir(&directory);
+    }) {
+        Err(err) => format!("could not run node ({err})"),
+        Ok(output) if !output.status.success() => {
+            String::from_utf8_lossy(&output.stderr).trim().to_string()
+        }
+        Ok(output) => match serde_json::from_slice(&output.stdout) {
+            Ok(rows) => return rows,
+            Err(err) => format!("its output does not parse ({err})"),
+        },
+    };
+    println!("Music21TS is not timed: {problem}\n");
+    Vec::new()
 }
 
 #[derive(Debug, Serialize)]
@@ -249,6 +283,8 @@ pub fn run(workspace_root: &Path, json: Option<PathBuf>) -> Result<i32, Box<dyn 
         let mut results: Vec<Timing> = Vec::new();
         let mut disagreed: Vec<(String, String, String)> = Vec::new();
         let mut native_disagreed: Vec<(String, String, String)> = Vec::new();
+        let mut library_disagreed: Vec<(String, String, String)> = Vec::new();
+        let library = time_library(workspace_root);
         let mut group: Option<&str> = None;
 
         for case in cases() {
@@ -282,23 +318,38 @@ pub fn run(workspace_root: &Path, json: Option<PathBuf>) -> Result<i32, Box<dyn 
                 }
                 Some(measure_native(native, seconds, repeats))
             });
+            let in_library = library.iter().find(|row| row.case == case.name);
+            let in_library = match in_library {
+                None => None,
+                Some(row) => {
+                    let expected: String = left.bind(py).str()?.extract()?;
+                    if row.answer == expected {
+                        Some(row.ns)
+                    } else {
+                        library_disagreed.push((case.name.clone(), expected, row.answer.clone()));
+                        None
+                    }
+                }
+            };
             if group != Some(case.group) {
                 group = Some(case.group);
                 println!(
-                    "{:<38} {:>11} {:>11} {:>11} {:>9}",
+                    "{:<38} {:>11} {:>11} {:>11} {:>11} {:>9}",
                     case.group.to_uppercase(),
                     "music21",
                     "crate",
                     "wheel",
+                    "Music21TS",
                     "speedup"
                 );
             }
             println!(
-                "  {:<36} {:>11} {:>11} {:>11} {:>8.1}x",
+                "  {:<36} {:>11} {:>11} {:>11} {:>11} {:>8.1}x",
                 case.name,
                 humanise(slow),
                 native.map_or_else(|| "—".to_string(), humanise),
                 humanise(fast),
+                in_library.map_or_else(|| "—".to_string(), humanise),
                 slow / fast
             );
             results.push(Timing {
@@ -308,6 +359,7 @@ pub fn run(workspace_root: &Path, json: Option<PathBuf>) -> Result<i32, Box<dyn 
                 music21_ns: slow,
                 music21_rs_ns: fast,
                 music21_rs_native_ns: native,
+                music21_ts_ns: in_library,
                 speedup: slow / fast,
             });
         }
@@ -332,6 +384,18 @@ pub fn run(workspace_root: &Path, json: Option<PathBuf>) -> Result<i32, Box<dyn 
             for (name, expected, answer) in &native_disagreed {
                 println!("  {name}: music21 {expected} vs the crate {answer}");
             }
+        }
+
+        // A case the library has under a name no case here carries would
+        // otherwise drop out of the report without a word.
+        let unpaired = library
+            .iter()
+            .filter(|row| !results.iter().any(|timing| timing.case == row.case));
+        for row in unpaired {
+            println!("\nMusic21TS's case {} pairs with none timed here", row.case);
+        }
+        for (name, expected, answer) in &library_disagreed {
+            println!("\n{name}: not timed on Music21TS: music21 {expected} vs {answer}");
         }
 
         if !disagreed.is_empty() {

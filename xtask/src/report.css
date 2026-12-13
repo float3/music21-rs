@@ -10,17 +10,20 @@ body.page-reports {
        Neither is ever the only thing saying whose a figure is. */
     --crate: var(--accent);
     --wheel: #b45309;
+    --typescript: #7c3aed;
     --reference: var(--muted);
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) body.page-reports {
         --wheel: #5b9bd5;
+        --typescript: #b794f6;
     }
 }
 
 :root[data-theme="dark"] body.page-reports {
     --wheel: #5b9bd5;
+    --typescript: #b794f6;
 }
 
 .page-reports code {
@@ -48,17 +51,21 @@ body.page-reports {
     background: var(--wheel);
 }
 
+.swatch.is-typescript {
+    background: var(--typescript);
+}
+
 /* ---- masthead ---------------------------------------------------------- */
 
 .page-reports header {
     margin-bottom: 16px;
 }
 
-/* The three reports. A tab says what it opens as well as what it is called,
+/* The reports. A tab says what it opens as well as what it is called,
    since "crate" and "wheel" mean nothing to a first-time reader. */
 .view-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
     margin: 0 0 14px;
 }
@@ -123,12 +130,17 @@ body.page-reports {
 
 /* ---- headline figures -------------------------------------------------- */
 
-/* The overview's opening: the crate beside the wheel. */
+/* The overview's opening: a card for each thing shipped. An odd one out takes
+   the full row. */
 .subjects {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
     gap: 16px;
     margin-bottom: 16px;
+}
+
+.subject:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
 }
 
 .subject,
@@ -294,6 +306,10 @@ a.fact:hover {
     background: var(--wheel);
 }
 
+.meter.is-typescript > span {
+    background: var(--typescript);
+}
+
 .meter.is-reference > span {
     background: var(--reference);
 }
@@ -320,7 +336,7 @@ a.fact:hover {
     align-items: center;
 }
 
-/* Which of the two a suite tests. */
+/* What a suite tests. */
 .tags {
     display: inline-flex;
     gap: 5px;
@@ -339,6 +355,10 @@ a.fact:hover {
 
 .tag.is-wheel {
     color: var(--wheel);
+}
+
+.tag.is-typescript {
+    color: var(--typescript);
 }
 
 /* ---- section navigation ------------------------------------------------ */

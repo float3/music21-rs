@@ -18,7 +18,8 @@
 use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+
+use crate::node;
 
 /// The TypeScript the whole repository compiles with. `examples/web`'s
 /// `package.json` pins the same one; the two are meant to match, so that the
@@ -111,39 +112,24 @@ fn normalised(text: &str) -> String {
 /// Runs the pinned TypeScript compiler over `xtask/tsconfig.json`.
 fn run_tsc(workspace_root: &Path, out_dir: &Path) -> Result<(), Box<dyn Error>> {
     let project = workspace_root.join("xtask/tsconfig.json");
-    let mut last: Option<String> = None;
-    // Windows resolves `npx` to `npx.cmd`, which `Command` will not find
-    // under the bare name, so the names are tried in turn.
-    for program in npx_names() {
-        let output = Command::new(program)
+    let output = node::output("npx", |command| {
+        command
             .current_dir(workspace_root)
             .args(["--yes", "--package", TYPESCRIPT, "tsc", "--project"])
             .arg(&project)
             .arg("--outDir")
-            .arg(out_dir)
-            .output();
-        match output {
-            Err(err) => last = Some(format!("could not run {program} ({err})")),
-            Ok(output) if output.status.success() => return Ok(()),
-            Ok(output) => {
-                let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
-                text.push_str(&String::from_utf8_lossy(&output.stderr));
-                return Err(format!("tsc failed:\n{}", text.trim()).into());
-            }
-        }
+            .arg(out_dir);
+    })
+    .map_err(|err| {
+        format!(
+            "could not run npx ({err}); Node.js and npx are needed to compile {}",
+            source_path(workspace_root).display()
+        )
+    })?;
+    if output.status.success() {
+        return Ok(());
     }
-    Err(format!(
-        "{}; Node.js and npx are needed to compile {}",
-        last.unwrap_or_else(|| "npx is not installed".to_string()),
-        source_path(workspace_root).display()
-    )
-    .into())
-}
-
-fn npx_names() -> &'static [&'static str] {
-    if cfg!(windows) {
-        &["npx.cmd", "npx"]
-    } else {
-        &["npx"]
-    }
+    let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
+    text.push_str(&String::from_utf8_lossy(&output.stderr));
+    Err(format!("tsc failed:\n{}", text.trim()).into())
 }

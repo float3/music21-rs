@@ -149,6 +149,7 @@ pub(super) fn scan_features(
     let mut classes = Vec::new();
     let mut problems = Vec::new();
     let facade = Facade::read(workspace_root);
+    let library = Library::read(workspace_root);
 
     for class in &map.class {
         let python_path = workspace_root.join("music21/music21").join(&class.python);
@@ -223,6 +224,14 @@ pub(super) fn scan_features(
                 (None, Members::Classes) => facade.has_class(member),
                 (None, _) => false,
             };
+            // Music21TS has classes only, under the same names.
+            let in_typescript = match (&class.name, class.members) {
+                (Some(name), _) => {
+                    library.has_member(class.facade.as_deref().unwrap_or(name), member)
+                }
+                (None, Members::Classes) => library.has_class(member),
+                (None, _) => false,
+            };
             let report = if let Some(reason) = class.excluded.get(member) {
                 // Left out on purpose is still left out. The reason is worth
                 // showing; carving it out of the total is not.
@@ -231,6 +240,7 @@ pub(super) fn scan_features(
                     status: Status::Missing,
                     detail: Some(reason.clone()),
                     in_wheel,
+                    in_typescript,
                 }
             } else if let Some(found) = candidates(member, &class.renames, class.members)
                 .into_iter()
@@ -241,6 +251,7 @@ pub(super) fn scan_features(
                     status: Status::Ported,
                     detail: Some(found),
                     in_wheel,
+                    in_typescript,
                 }
             } else {
                 MemberReport {
@@ -248,6 +259,7 @@ pub(super) fn scan_features(
                     status: Status::Missing,
                     detail: None,
                     in_wheel,
+                    in_typescript,
                 }
             };
             reports.push(report);
@@ -255,6 +267,7 @@ pub(super) fn scan_features(
 
         let count = |status: Status| reports.iter().filter(|r| r.status == status).count();
         let in_wheel = reports.iter().filter(|r| r.in_wheel).count();
+        let in_typescript = reports.iter().filter(|r| r.in_typescript).count();
         classes.push(ClassReport {
             python: class.python.clone(),
             name: label,
@@ -262,6 +275,7 @@ pub(super) fn scan_features(
             ported: count(Status::Ported),
             missing: count(Status::Missing),
             in_wheel,
+            in_typescript,
             members: reports,
         });
     }

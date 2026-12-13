@@ -10,8 +10,10 @@ mod fixtures;
 mod harness;
 #[cfg(feature = "python")]
 mod homes;
+mod library;
 #[cfg(feature = "python")]
 mod music21_suite;
+mod node;
 #[cfg(feature = "python")]
 mod provided_suite;
 mod report;

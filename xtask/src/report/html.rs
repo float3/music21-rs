@@ -94,15 +94,17 @@ pub(super) fn meter(percent: f64, warn: bool, extra_class: &str) -> String {
     )
 }
 
-/// Which of the three pages is being drawn.
+/// Which of the pages is being drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum View {
-    /// The crate and the wheel, side by side.
+    /// All of them, side by side.
     Overview,
     /// The Rust library alone.
     Crate,
     /// The Python package alone.
     Wheel,
+    /// The npm package alone.
+    Typescript,
 }
 
 impl View {
@@ -112,6 +114,7 @@ impl View {
             Self::Overview => "index.html",
             Self::Crate => "crate/index.html",
             Self::Wheel => "wheel/index.html",
+            Self::Typescript => "typescript/index.html",
         }
     }
 
@@ -119,16 +122,20 @@ impl View {
     fn root(self) -> &'static str {
         match self {
             Self::Overview => "./",
-            Self::Crate | Self::Wheel => "../",
+            Self::Crate | Self::Wheel | Self::Typescript => "../",
         }
     }
 
     fn shows_crate(self) -> bool {
-        self != Self::Wheel
+        matches!(self, Self::Overview | Self::Crate)
     }
 
     fn shows_wheel(self) -> bool {
-        self != Self::Crate
+        matches!(self, Self::Overview | Self::Wheel)
+    }
+
+    fn shows_typescript(self) -> bool {
+        matches!(self, Self::Overview | Self::Typescript)
     }
 
     fn covers(self, subject: Subject) -> bool {
@@ -136,6 +143,7 @@ impl View {
             Self::Overview => true,
             Self::Crate => subject.covers_crate(),
             Self::Wheel => subject.covers_wheel(),
+            Self::Typescript => subject == Subject::Typescript,
         }
     }
 
@@ -146,23 +154,28 @@ impl View {
             Self::Overview => "",
             Self::Crate => "is-crate",
             Self::Wheel => "is-wheel",
+            Self::Typescript => "is-typescript",
         }
     }
 }
 
 /// The tabs every page carries: label, what it is, and the page it opens.
-const TABS: [(View, &str, &str); 3] = [
-    (View::Overview, "Overview", "the crate beside the wheel"),
+pub(super) const TABS: [(View, &str, &str); 4] = [
+    (View::Overview, "Overview", "all three, side by side"),
     (View::Crate, "Crate", "music21-rs, the Rust library"),
     (View::Wheel, "Wheel", "music21_rs, the Python package"),
+    (View::Typescript, "Music21TS", "music21ts, the npm package"),
 ];
+
+/// Music21TS is documented by its README.
+const LIBRARY_DOCS: &str = "https://github.com/float3/music21-rs/tree/master/typescript#readme";
 
 /// Everything above the first section: the document head, the masthead, the
 /// tabs and the line saying what the numbers were read from.
 ///
 /// `root` is the way back to the report directory and `current` the tab that
 /// is this page, if any is — the timings page hangs off the report without
-/// being one of the three.
+/// being one of them.
 fn page_open(report: &Report, root: &str, current: Option<View>, title: &str) -> String {
     let site = site_root(root);
     let mut html = String::new();
@@ -188,6 +201,7 @@ fn page_open(report: &Report, root: &str, current: Option<View>, title: &str) ->
                 <div class="top-links">
                     <a href="{site}docs/music21/index.html">Rust docs</a>
                     <a href="{site}python/">Python docs</a>
+                    <a href="{LIBRARY_DOCS}">TypeScript docs</a>
                 </div>
             </header>
             <nav class="view-tabs" aria-label="Which report">
@@ -302,6 +316,7 @@ struct MemberCounts {
     total: usize,
     ported: usize,
     in_wheel: usize,
+    in_typescript: usize,
     /// Members the wheel answers and the crate has no function for.
     wheel_only: usize,
     /// Members missing from the crate that the map gives no reason for.
@@ -321,6 +336,7 @@ impl MemberCounts {
                 .filter(|member| member.status == Status::Ported)
                 .count(),
             in_wheel,
+            in_typescript: members().filter(|member| member.in_typescript).count(),
             wheel_only: members()
                 .filter(|member| member.status != Status::Ported && member.in_wheel)
                 .count(),
@@ -380,12 +396,15 @@ impl SuiteCounts {
     }
 }
 
-/// The two medians the benchmark gives: the crate with no Python in the way,
-/// and the wheel a caller installs, each against music21.
+/// The medians the benchmark gives, each against music21: the crate with no
+/// Python in the way, the wheel a caller installs, and Music21TS over the
+/// cases it has.
 struct Speed {
     cases: usize,
     native: Option<f64>,
     wheel: f64,
+    typescript: Option<f64>,
+    typescript_cases: usize,
     /// What a call through the binding costs over the same call in Rust.
     binding_ns: Option<f64>,
 }
@@ -393,18 +412,19 @@ struct Speed {
 impl Speed {
     fn of(benchmarks: Option<&Benchmarks>) -> Option<Self> {
         let cases = &benchmarks.filter(|b| !b.cases.is_empty())?.cases;
+        let typescript: Vec<f64> = cases
+            .iter()
+            .filter_map(BenchCase::typescript_speedup)
+            .collect();
         Some(Self {
             cases: cases.len(),
-            native: median(cases.iter().filter_map(native_speedup).collect()),
+            native: median(cases.iter().filter_map(BenchCase::native_speedup).collect()),
             wheel: median_speedup(cases),
+            typescript_cases: typescript.len(),
+            typescript: median(typescript),
             binding_ns: median(cases.iter().filter_map(binding_cost).collect()),
         })
     }
-}
-
-fn native_speedup(case: &BenchCase) -> Option<f64> {
-    case.music21_rs_native_ns
-        .map(|native| case.music21_ns / native.max(f64::MIN_POSITIVE))
 }
 
 fn binding_cost(case: &BenchCase) -> Option<f64> {
@@ -616,6 +636,64 @@ fn wheel_facts(report: &Report) -> Vec<Fact> {
     facts
 }
 
+fn typescript_facts(report: &Report) -> Vec<Fact> {
+    let mut facts = Vec::new();
+    let series = View::Typescript.series();
+    let members = MemberCounts::of(&report.features);
+    if members.in_typescript > 0 {
+        facts.push(Fact {
+            anchor: "ported",
+            label: "music21 API in Music21TS",
+            value: percent(members.in_typescript, members.total),
+            sub: format!("{} of {} members", members.in_typescript, members.total),
+            bar: meter(share(members.in_typescript, members.total), false, series),
+            warn: false,
+        });
+    }
+    if !report.suites.is_empty() {
+        facts.push(SuiteCounts::of(&report.suites, View::Typescript).fact());
+    }
+    if let Some(coverage) = &report.typescript_coverage {
+        facts.push(Fact {
+            anchor: "coverage",
+            label: "Line coverage",
+            value: format!("{:.1}%", coverage.lines.percent),
+            sub: format!(
+                "{} of {} lines, by its own tests",
+                coverage.lines.covered, coverage.lines.count
+            ),
+            bar: meter(coverage.lines.percent, false, series),
+            warn: false,
+        });
+    }
+    if let Some(speed) = Speed::of(report.benchmarks.as_ref())
+        && let Some(median) = speed.typescript
+    {
+        facts.push(Fact {
+            anchor: "speedups",
+            label: "Median speedup",
+            value: times(median),
+            sub: format!(
+                "over music21, from Node, across {}",
+                plural(speed.typescript_cases, "operation", "operations")
+            ),
+            bar: String::new(),
+            warn: median < 1.0,
+        });
+    }
+    if let Some(size) = report.sizes.and_then(|sizes| sizes.typescript) {
+        facts.push(Fact {
+            anchor: "speedups",
+            label: "Install size",
+            value: human_bytes(size),
+            sub: "what npm fetches".to_string(),
+            bar: String::new(),
+            warn: false,
+        });
+    }
+    facts
+}
+
 /// Which music21 the suites ran against, as the report header says it: the
 /// repository the submodule is cloned from -- the fork, not upstream -- and
 /// its commit, linked where the repository is on GitHub.
@@ -641,7 +719,7 @@ fn music21_source(report: &Report) -> String {
     }
 }
 
-/// What is true of both: music21's own documentation and tests, run over the
+/// What is true of the crate and the wheel both: music21's own documentation and tests, run over the
 /// wheel's classes answering out of the crate.
 fn shared_facts(report: &Report) -> Vec<Fact> {
     let mut facts = Vec::new();
@@ -704,8 +782,8 @@ fn shared_facts(report: &Report) -> Vec<Fact> {
     facts
 }
 
-/// The overview's opening: a card for the crate, a card for the wheel, and
-/// under them what holds for both.
+/// The overview's opening: a card for each thing shipped, and under them what
+/// holds for the crate and the wheel both.
 fn render_subjects(report: &Report) -> String {
     let mut html = String::from("            <div class=\"subjects\">\n");
     for (view, name, package, what, facts) in [
@@ -722,6 +800,13 @@ fn render_subjects(report: &Report) -> String {
             "music21_rs",
             "The Python package: what of music21 it answers, how it fares installed over music21, and what the binding costs.",
             wheel_facts(report),
+        ),
+        (
+            View::Typescript,
+            "Music21TS",
+            "music21ts",
+            "The npm package: the crate compiled to WebAssembly, with TypeScript classes over it.",
+            typescript_facts(report),
         ),
     ] {
         if facts.is_empty() {
@@ -751,7 +836,7 @@ fn render_subjects(report: &Report) -> String {
     if !shared.is_empty() {
         html.push_str(
             "            <div class=\"shared\">
-                <p class=\"shared-note\"><b class=\"shared-lead\">Both at once.</b> music21's own documentation and tests, run over the wheel's classes answering out of the crate.</p>
+                <p class=\"shared-note\"><b class=\"shared-lead\">The crate and the wheel at once.</b> music21's own documentation and tests, run over the wheel's classes answering out of the crate.</p>
                 <div class=\"facts\">
 ",
         );
@@ -783,18 +868,12 @@ fn sub_head(title: &str, detail: &str) -> String {
     )
 }
 
-pub(super) fn render_coverage(coverage: &Coverage, view: View) -> String {
-    let mut html = section_head(
-        "coverage",
-        "Test coverage",
-        "of music21-rs, across every instrumented suite",
+/// Each share of a coverage figure, as a bar.
+fn coverage_bars(rows: [(&str, Percent); 3], view: View) -> String {
+    let mut html = String::from(
+        "                <div class=\"section-body\">\n                    <div class=\"bar-grid\">\n",
     );
-    html.push_str("                <div class=\"section-body\">\n                    <div class=\"bar-grid\">\n");
-    for (label, percent) in [
-        ("Lines", coverage.lines),
-        ("Functions", coverage.functions),
-        ("Regions", coverage.regions),
-    ] {
+    for (label, percent) in rows {
         let _ = write!(
             html,
             r#"                        <div class="bar-row">
@@ -803,7 +882,7 @@ pub(super) fn render_coverage(coverage: &Coverage, view: View) -> String {
                             <span class="figure">{value:.1}%<small>{covered} of {count}, {left} not reached</small></span>
                         </div>
 "#,
-            bar = meter(percent.percent, false, "is-crate"),
+            bar = meter(percent.percent, false, view.series()),
             value = percent.percent,
             covered = percent.covered,
             count = percent.count,
@@ -811,6 +890,42 @@ pub(super) fn render_coverage(coverage: &Coverage, view: View) -> String {
         );
     }
     html.push_str("                    </div>\n                </div>\n");
+    html
+}
+
+/// What Music21TS's own tests reach of it.
+fn render_library_coverage(coverage: &LibraryCoverage) -> String {
+    let mut html = section_head(
+        "coverage",
+        "Test coverage",
+        "of Music21TS, by its own tests",
+    );
+    html.push_str(&coverage_bars(
+        [
+            ("Lines", coverage.lines),
+            ("Functions", coverage.functions),
+            ("Branches", coverage.branches),
+        ],
+        View::Typescript,
+    ));
+    html.push_str("                <p class=\"section-foot\">Of the library's compiled JavaScript, measured by Node. The WebAssembly engine under it is the crate, whose coverage is on its own page.</p>\n            </section>\n");
+    html
+}
+
+pub(super) fn render_coverage(coverage: &Coverage, view: View) -> String {
+    let mut html = section_head(
+        "coverage",
+        "Test coverage",
+        "of music21-rs, across every instrumented suite",
+    );
+    html.push_str(&coverage_bars(
+        [
+            ("Lines", coverage.lines),
+            ("Functions", coverage.functions),
+            ("Regions", coverage.regions),
+        ],
+        View::Crate,
+    ));
     if !coverage.short_of.is_empty() {
         let _ = writeln!(
             html,
@@ -833,6 +948,9 @@ fn subject_tags(subject: Subject) -> String {
     }
     if subject.covers_wheel() {
         html.push_str("<span class=\"tag is-wheel\">wheel</span>");
+    }
+    if subject == Subject::Typescript {
+        html.push_str("<span class=\"tag is-typescript\">Music21TS</span>");
     }
     html
 }
@@ -868,6 +986,7 @@ pub(super) fn render_suites(suites: &[Suite], view: View) -> String {
         View::Overview => "Test suites",
         View::Crate => "The suites that test the crate",
         View::Wheel => "The suites that test the wheel",
+        View::Typescript => "The suites that test Music21TS",
     };
     let mut html = section_head("suites", title, &escape(&note));
     html.push_str(
@@ -980,6 +1099,13 @@ pub(super) fn render_sizes(sizes: &Sizes, view: View) -> String {
             sizes.wheel,
             "is-wheel",
             view.shows_wheel(),
+        ),
+        (
+            "music21ts",
+            "what npm fetches",
+            sizes.typescript,
+            "is-typescript",
+            view.shows_typescript(),
         ),
     ];
     let largest = rows.iter().filter_map(|row| row.2).max();
@@ -1316,6 +1442,11 @@ pub(super) fn seconds(value: f64) -> String {
 fn bench_table(benchmarks: &Benchmarks, view: View) -> String {
     let crate_shown = view.shows_crate();
     let wheel_shown = view.shows_wheel();
+    let library_shown = view.shows_typescript()
+        && benchmarks
+            .cases
+            .iter()
+            .any(|case| case.music21_ts_ns.is_some());
     let mut html = String::from(
         "                <div class=\"table-wrap\">\n                    <table>\n                        <thead><tr><th>Case</th><th class=\"num\">music21</th>",
     );
@@ -1328,14 +1459,21 @@ fn bench_table(benchmarks: &Benchmarks, view: View) -> String {
     };
     column(&mut html, crate_shown, "crate");
     column(&mut html, wheel_shown, "wheel");
+    column(&mut html, library_shown, "Music21TS");
     column(&mut html, crate_shown, "crate &#215;");
     column(&mut html, wheel_shown, "wheel &#215;");
+    column(&mut html, library_shown, "Music21TS &#215;");
     column(&mut html, wheel_shown, "binding");
     html.push_str("</tr></thead>\n                        <tbody>\n");
 
     let dash = || "<span class=\"of\">&mdash;</span>".to_string();
     let mut group = "";
-    for case in &benchmarks.cases {
+    // Music21TS's own page has only the cases it was timed on.
+    let shown = benchmarks
+        .cases
+        .iter()
+        .filter(|case| view != View::Typescript || case.music21_ts_ns.is_some());
+    for case in shown {
         if case.group != group {
             group = &case.group;
             let _ = writeln!(
@@ -1365,8 +1503,13 @@ fn bench_table(benchmarks: &Benchmarks, view: View) -> String {
             case.music21_rs_native_ns.map_or_else(dash, humanise),
         );
         cell(wheel_shown, humanise(case.music21_rs_ns));
-        cell(crate_shown, speedup_pill(native_speedup(case), 1));
+        cell(
+            library_shown,
+            case.music21_ts_ns.map_or_else(dash, humanise),
+        );
+        cell(crate_shown, speedup_pill(case.native_speedup(), 1));
         cell(wheel_shown, speedup_pill(Some(case.speedup), 1));
+        cell(library_shown, speedup_pill(case.typescript_speedup(), 1));
         cell(
             wheel_shown,
             binding_cost(case).map_or_else(dash, |cost| format!("+{}", humanise(cost))),
@@ -1398,11 +1541,22 @@ pub(super) fn render_benchmarks(
             if view.shows_wheel() {
                 parts.push(format!("wheel {} median", times(speed.wheel)));
             }
-            format!(
-                "{}, across {}",
-                parts.join(", "),
-                plural(speed.cases, "case", "cases")
-            )
+            if let Some(library) = speed.typescript.filter(|_| view.shows_typescript()) {
+                parts.push(format!("Music21TS {} median", times(library)));
+            }
+            let cases = match view {
+                View::Typescript => speed.typescript_cases,
+                _ => speed.cases,
+            };
+            if parts.is_empty() {
+                "not timed here".to_string()
+            } else {
+                format!(
+                    "{}, across {}",
+                    parts.join(", "),
+                    plural(cases, "case", "cases")
+                )
+            }
         }
         (None, Some(benchmarks)) => benchmarks
             .detail
@@ -1417,7 +1571,7 @@ pub(super) fn render_benchmarks(
             html.push_str(&bench_table(benchmarks, view));
             let _ = writeln!(
                 html,
-                "                <p class=\"section-foot\">music21 {music21}, Python {python} ({platform}). Every side must agree on the answer before any of them is timed. <em>wheel</em> is what a caller installs, asked through the same Python API as music21; <em>crate</em> is the same operation in Rust with no Python in the way, and <em>binding</em> is what lies between the two. Each case builds a fresh object, except those marked cached.</p>",
+                "                <p class=\"section-foot\">music21 {music21}, Python {python} ({platform}). Every side must agree on the answer before any of them is timed. <em>wheel</em> is what a caller installs, asked through the same Python API as music21; <em>crate</em> is the same operation in Rust with no Python in the way, and <em>binding</em> is what lies between the two. <em>Music21TS</em> is the same operation from Node, on the cases it has a member for. Each case builds a fresh object, except those marked cached.</p>",
                 music21 = escape(&benchmarks.music21),
                 python = escape(&benchmarks.python),
                 platform = escape(&benchmarks.platform),
@@ -1567,9 +1721,16 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
     let counts = MemberCounts::of(features);
     let crate_shown = view.shows_crate();
     let wheel_shown = view.shows_wheel() && counts.wheel_known;
-    if !crate_shown && !wheel_shown {
+    // Music21TS has few of music21's classes, so it has a list of its own
+    // rather than a third, mostly empty, column of the overview's.
+    let library_shown = view == View::Typescript && counts.in_typescript > 0;
+    if !crate_shown && !wheel_shown && !library_shown {
         return String::new();
     }
+    let features: Vec<&ClassReport> = features
+        .iter()
+        .filter(|class| !library_shown || class.in_typescript > 0)
+        .collect();
 
     // The legend doubles as the summary: it names each bar and gives its
     // count.
@@ -1591,11 +1752,19 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
             counts.in_wheel
         );
     }
+    if library_shown {
+        let _ = write!(
+            note,
+            "<span><i class=\"swatch is-typescript\"></i>{} in Music21TS</span>",
+            counts.in_typescript
+        );
+    }
     note.push_str("</span>");
     let title = match view {
         View::Overview => "music21's API, member by member",
         View::Crate => "Ported from music21",
         View::Wheel => "music21's API in the wheel",
+        View::Typescript => "music21's API in Music21TS",
     };
     let mut html = section_head("ported", title, &note);
 
@@ -1626,6 +1795,11 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
     if wheel_shown {
         html.push_str(
             "                        <span><i class=\"swatch is-wheel\"></i>Wheel</span>\n",
+        );
+    }
+    if library_shown {
+        html.push_str(
+            "                        <span><i class=\"swatch is-typescript\"></i>Music21TS</span>\n",
         );
     }
     html.push_str("                        <span></span>\n                    </div>\n");
@@ -1660,6 +1834,9 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
                 "<span class=\"pill bad\">{lacking} not in wheel</span>"
             );
         }
+        if library_shown {
+            incomplete += counted - class.in_typescript;
+        }
         let _ = write!(
             html,
             r#"                    <details class="class-item" data-missing="{incomplete}" data-search="{haystack}">
@@ -1684,6 +1861,13 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
                 measure(class.in_wheel, counted, "is-wheel", "wheel")
             );
         }
+        if library_shown {
+            let _ = writeln!(
+                html,
+                "                            {}",
+                measure(class.in_typescript, counted, "is-typescript", "Music21TS")
+            );
+        }
         let _ = write!(
             html,
             r#"                            <span class="class-counts">{pills}</span>
@@ -1705,6 +1889,9 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
         if wheel_shown {
             html.push_str("<th>Wheel</th>");
         }
+        if library_shown {
+            html.push_str("<th>Music21TS</th>");
+        }
         if !crate_shown {
             html.push_str("<th>In the crate</th>");
         }
@@ -1713,10 +1900,10 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
         // What is incomplete first: that list is the to-do list.
         let mut ordered: Vec<&MemberReport> = class.members.iter().collect();
         ordered.sort_by_key(|member| {
-            let done = if crate_shown {
-                member.status == Status::Ported
-            } else {
-                member.in_wheel
+            let done = match view {
+                View::Overview | View::Crate => member.status == Status::Ported,
+                View::Wheel => member.in_wheel,
+                View::Typescript => member.in_typescript,
             };
             (done, wheel_shown && member.in_wheel)
         });
@@ -1736,6 +1923,14 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
             }
             if wheel_shown {
                 let _ = write!(html, "<td>{}</td>", wheel_pill(member.in_wheel));
+            }
+            if library_shown {
+                let pill = if member.in_typescript {
+                    "<span class=\"pill good\">in Music21TS</span>"
+                } else {
+                    "<span class=\"pill\">not in Music21TS</span>"
+                };
+                let _ = write!(html, "<td>{pill}</td>");
             }
             if !crate_shown {
                 let _ = write!(html, "<td>{}</td>", crate_cell(member));
@@ -1759,6 +1954,9 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
         }
         View::Wheel => {
             "Every public member of the music21 classes the wheel stands in for, asked of the wheel under music21's own names. A member it lacks is one a program loses when it calls <code>install_into_music21()</code>, where it raises rather than quietly answering out of music21's implementation. The last column says what the crate makes of the same member."
+        }
+        View::Typescript => {
+            "The music21 classes Music21TS has a class for, and which of their public members it carries under music21's own names. The total is over every class the crate ports, so a class missing here counts against it. The last column says what the crate makes of the same member; the library's <code>raw</code> export reaches some of what its classes do not."
         }
     };
     let _ = writeln!(
@@ -1932,7 +2130,7 @@ fn render_wheel_todo(features: &[ClassReport]) -> String {
     html
 }
 
-/// One of the three pages.
+/// One of the pages.
 pub(super) fn render_html(report: &Report, view: View) -> String {
     let counts = MemberCounts::of(&report.features);
     let suites = render_suites(&report.suites, view);
@@ -1956,27 +2154,30 @@ pub(super) fn render_html(report: &Report, view: View) -> String {
         View::Overview => String::new(),
         View::Crate => render_crate_todo(&report.features, counts.wheel_known),
         View::Wheel if counts.wheel_known => render_wheel_todo(&report.features),
+        View::Wheel | View::Typescript => String::new(),
+    };
+    let coverage = match view {
+        View::Overview | View::Crate => report
+            .coverage
+            .as_ref()
+            .map_or_else(String::new, |coverage| render_coverage(coverage, view)),
         View::Wheel => String::new(),
+        View::Typescript => report
+            .typescript_coverage
+            .as_ref()
+            .map_or_else(String::new, render_library_coverage),
     };
 
     // Each section with the label the navigation gives it, in page order; one
     // with nothing to show is left out of both.
     let sections: Vec<(&str, &str, String)> = vec![
         ("suites", "Suites", suites),
-        (
-            "coverage",
-            "Coverage",
-            report
-                .coverage
-                .as_ref()
-                .filter(|_| view.shows_crate())
-                .map_or_else(String::new, |coverage| render_coverage(coverage, view)),
-        ),
+        ("coverage", "Coverage", coverage),
         ("speedups", "Speed and size", speed),
         (
             "doctests",
             "Against music21",
-            if report.doctests.is_empty() {
+            if report.doctests.is_empty() || view == View::Typescript {
                 String::new()
             } else {
                 render_doctests(&report.doctests)
@@ -1986,6 +2187,7 @@ pub(super) fn render_html(report: &Report, view: View) -> String {
             "ported",
             match view {
                 View::Wheel => "In the wheel",
+                View::Typescript => "In Music21TS",
                 _ => "Ported",
             },
             features,
@@ -2013,18 +2215,21 @@ pub(super) fn render_html(report: &Report, view: View) -> String {
         View::Overview => "Reports",
         View::Crate => "Crate report",
         View::Wheel => "Wheel report",
+        View::Typescript => "Music21TS report",
     };
     let mut html = page_open(report, view.root(), Some(view), title);
 
     match view {
         View::Overview => html.push_str(&render_subjects(report)),
-        View::Crate | View::Wheel => {
-            let mut facts = if view == View::Crate {
-                crate_facts(report)
-            } else {
-                wheel_facts(report)
+        View::Crate | View::Wheel | View::Typescript => {
+            let mut facts = match view {
+                View::Wheel => wheel_facts(report),
+                View::Typescript => typescript_facts(report),
+                _ => crate_facts(report),
             };
-            facts.extend(shared_facts(report));
+            if view != View::Typescript {
+                facts.extend(shared_facts(report));
+            }
             if !facts.is_empty() {
                 let _ = writeln!(
                     html,

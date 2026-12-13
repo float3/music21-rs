@@ -27,16 +27,19 @@ use std::process::{Command, Output};
 use serde::{Deserialize, Serialize};
 
 use crate::facade::{self, Facade};
+use crate::library::Library;
 use crate::surface::{self, BeyondModule};
 
 pub(crate) mod compare;
 mod features;
 mod html;
 mod suites;
+mod typescript;
 
 use features::*;
 use html::*;
 use suites::*;
+use typescript::{LibraryCoverage, library_suite, package_size};
 
 pub(crate) use suites::python_command;
 
@@ -126,6 +129,9 @@ struct Sizes {
     crate_source: Option<u64>,
     /// The built wheel, which is what `pip install music21-rs` fetches.
     wheel: Option<u64>,
+    /// The packed npm package, which is what `npm install music21ts` fetches.
+    #[serde(default)]
+    typescript: Option<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -184,6 +190,9 @@ struct Report {
     #[serde(default)]
     music21_repository: String,
     coverage: Option<Coverage>,
+    /// How much of Music21TS its own tests reach.
+    #[serde(default)]
+    typescript_coverage: Option<LibraryCoverage>,
     #[serde(default)]
     sizes: Option<Sizes>,
     suites: Vec<Suite>,
@@ -239,7 +248,22 @@ struct BenchCase {
     /// this and the wheel is what the binding costs.
     #[serde(default)]
     music21_rs_native_ns: Option<f64>,
+    /// Music21TS in Node, where the case has a counterpart there.
+    #[serde(default)]
+    music21_ts_ns: Option<f64>,
     speedup: f64,
+}
+
+impl BenchCase {
+    fn native_speedup(&self) -> Option<f64> {
+        self.music21_rs_native_ns
+            .map(|native| self.music21_ns / native.max(f64::MIN_POSITIVE))
+    }
+
+    fn typescript_speedup(&self) -> Option<f64> {
+        self.music21_ts_ns
+            .map(|library| self.music21_ns / library.max(f64::MIN_POSITIVE))
+    }
 }
 
 /// What the parity harness writes beside each module's failure log.
@@ -441,8 +465,8 @@ struct Suite {
     /// music21's own suite has any.
     #[serde(default)]
     expected_failures: usize,
-    /// Which of the two things this repository ships the suite says something
-    /// about, which is how the crate's page and the wheel's each take theirs.
+    /// Which of the things this repository ships the suite says something
+    /// about, which is how each one's page takes its own.
     #[serde(default)]
     subject: Subject,
     /// True where the result is a diff against music21 rather than a pass
@@ -475,7 +499,8 @@ impl Suite {
     }
 }
 
-/// The two things this repository ships, and the suites that exercise both.
+/// The three things this repository ships, and the suites that exercise the
+/// first two at once.
 #[derive(Debug, Default, Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 enum Subject {
@@ -484,17 +509,19 @@ enum Subject {
     Crate,
     /// The Python package, `music21_rs`.
     Wheel,
+    /// The npm package, `music21ts`.
+    Typescript,
     /// A suite that drives the crate through the wheel's own classes.
     Both,
 }
 
 impl Subject {
     fn covers_crate(self) -> bool {
-        self != Self::Wheel
+        matches!(self, Self::Crate | Self::Both)
     }
 
     fn covers_wheel(self) -> bool {
-        self != Self::Crate
+        matches!(self, Self::Wheel | Self::Both)
     }
 }
 
@@ -510,7 +537,7 @@ impl Suite {
         self
     }
 
-    /// Says which of the crate and the wheel this suite is a test of.
+    /// Says what this suite is a test of.
     fn of(mut self, subject: Subject) -> Self {
         self.subject = subject;
         self
@@ -520,12 +547,12 @@ impl Suite {
 /// The instrumented suites that did not pass, and so left the coverage
 /// figure short of what they reach: a suite that failed to build, stopped
 /// at its first failing binary or never ran wrote no profile, or only part
-/// of one. The wheel is built uninstrumented and never counts. A comparison
+/// of one. The wheel and Music21TS are built uninstrumented and never count. A comparison
 /// against music21 that ran measured what it reached, whatever it found.
 fn unmeasured(suites: &[Suite]) -> Vec<&str> {
     suites
         .iter()
-        .filter(|suite| suite.subject != Subject::Wheel)
+        .filter(|suite| suite.subject.covers_crate())
         .filter(|suite| match suite.status {
             SuiteStatus::Passed => false,
             SuiteStatus::Skipped => true,
@@ -588,6 +615,9 @@ struct ClassReport {
     /// an existing program loses when it installs over music21.
     #[serde(default)]
     in_wheel: usize,
+    /// And for Music21TS.
+    #[serde(default)]
+    in_typescript: usize,
     members: Vec<MemberReport>,
 }
 
@@ -600,6 +630,9 @@ struct MemberReport {
     /// Whether the Python wheel carries it, which is asked separately.
     #[serde(default)]
     in_wheel: bool,
+    /// Whether Music21TS carries it.
+    #[serde(default)]
+    in_typescript: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
@@ -669,14 +702,14 @@ pub(crate) fn parse_options(workspace_root: &Path, args: &[String]) -> Result<Op
     Ok(options)
 }
 
-/// Writes the report's three pages — the overview, the crate's and the
-/// wheel's — and whatever hangs off them.
+/// Writes the report's pages — the overview, then the crate's, the wheel's
+/// and Music21TS's — and whatever hangs off them.
 ///
 /// The timings page is written only where there are timings, and removed
 /// where there are not: a stale copy left beside a report that no longer
 /// links to it would be a page describing a run nobody made.
 fn write_pages(out: &Path, report: &Report) -> Result<(), Box<dyn Error>> {
-    for view in [View::Overview, View::Crate, View::Wheel] {
+    for (view, ..) in TABS {
         let page = out.join(view.file());
         if let Some(parent) = page.parent() {
             fs::create_dir_all(parent)?;
@@ -703,9 +736,11 @@ fn write_pages(out: &Path, report: &Report) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// The three shares the READMEs show as badges: the music21 members the
-/// crate ports, the ones the wheel reaches, and the docstrings that pass. Each is a file name, a label and the fraction behind it.
-fn badges(report: &Report) -> [(&'static str, String, usize, usize); 3] {
+/// The shares the READMEs show as badges: the music21 members the crate and the
+/// wheel have, the docstrings that pass, and the lines of
+/// Music21TS its tests reach, where they ran. Each is a file name, a label and
+/// the fraction behind it.
+fn badges(report: &Report) -> Vec<(&'static str, String, usize, usize)> {
     let members: usize = report
         .features
         .iter()
@@ -721,7 +756,7 @@ fn badges(report: &Report) -> [(&'static str, String, usize, usize); 3] {
         .iter()
         .map(|module| module.docstrings_passing)
         .sum();
-    [
+    let mut badges = vec![
         (
             "badge-crate.json",
             "music21 members in the crate".to_string(),
@@ -740,7 +775,16 @@ fn badges(report: &Report) -> [(&'static str, String, usize, usize); 3] {
             passing,
             docstrings,
         ),
-    ]
+    ];
+    if let Some(coverage) = &report.typescript_coverage {
+        badges.push((
+            "badge-typescript.json",
+            "Music21TS coverage".to_string(),
+            coverage.lines.covered as usize,
+            coverage.lines.count as usize,
+        ));
+    }
+    badges
 }
 
 /// A badge in the JSON `https://img.shields.io/endpoint?url=...` renders: the
@@ -790,7 +834,7 @@ pub(crate) fn report(workspace_root: &Path, options: &Options) -> Result<(), Box
 
     // The suites have to run for coverage even when their own section is not
     // wanted, because they are the measurement.
-    let measured = if options.suites || options.coverage {
+    let mut measured = if options.suites || options.coverage {
         run_suites(workspace_root, env)
     } else {
         Vec::new()
@@ -808,7 +852,17 @@ pub(crate) fn report(workspace_root: &Path, options: &Options) -> Result<(), Box
         None => None,
     };
 
-    let suites = if options.suites { measured } else { Vec::new() };
+    // Music21TS is neither instrumented nor part of the coverage above, so it
+    // runs only where its own section is wanted.
+    let mut typescript_coverage = None;
+    let suites = if options.suites {
+        let (suite, coverage) = library_suite(workspace_root);
+        typescript_coverage = coverage;
+        measured.push(suite);
+        measured
+    } else {
+        Vec::new()
+    };
 
     let benchmarks = options.benchmarks.then(|| run_benchmarks(workspace_root));
 
@@ -836,6 +890,7 @@ pub(crate) fn report(workspace_root: &Path, options: &Options) -> Result<(), Box
         music21_commit: crate::submodule::commit(workspace_root, "music21")?,
         music21_repository: crate::submodule::url(workspace_root, "music21")?,
         coverage,
+        typescript_coverage,
         sizes: Some(measure_sizes(workspace_root)),
         suites,
         benchmarks,
@@ -1122,7 +1177,7 @@ fn directory_size(path: &Path) -> Option<u64> {
     (total > 0).then_some(total)
 }
 
-/// How big each of the three things is to install. Nothing here is built for
+/// How big each thing is to install. Nothing here is built for
 /// the measurement: the wheel is whatever the wheel job left behind, and a
 /// figure with nothing to measure is simply absent.
 fn measure_sizes(workspace_root: &Path) -> Sizes {
@@ -1160,6 +1215,7 @@ fn measure_sizes(workspace_root: &Path) -> Sizes {
         music21: directory_size(&workspace_root.join("music21/music21")),
         crate_source: (crate_source > 0).then_some(crate_source),
         wheel,
+        typescript: package_size(workspace_root),
     }
 }
 

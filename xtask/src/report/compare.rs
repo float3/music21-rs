@@ -71,13 +71,31 @@ fn metrics(report: &Report) -> Vec<Metric> {
             });
         }
     }
+    if let Some(coverage) = &report.typescript_coverage {
+        found.push(Metric {
+            name: "Music21TS coverage: lines".to_string(),
+            value: Value::Share {
+                part: coverage.lines.covered,
+                whole: coverage.lines.count,
+            },
+        });
+    }
 
     // How much of music21's surface is ported.
     let members: usize = report.features.iter().map(|c| c.members.len()).sum();
     let ported: usize = report.features.iter().map(|c| c.ported).sum();
     let in_wheel: usize = report.features.iter().map(|c| c.in_wheel).sum();
+    let in_typescript: usize = report.features.iter().map(|c| c.in_typescript).sum();
     found.push(share_of("music21 members in the crate", ported, members));
     found.push(share_of("music21 members in the wheel", in_wheel, members));
+    // A report from before Music21TS was counted has none, not nought.
+    if in_typescript > 0 {
+        found.push(share_of(
+            "music21 members in Music21TS",
+            in_typescript,
+            members,
+        ));
+    }
 
     // music21's own docstrings, run against the port.
     let docstrings: usize = report.doctests.iter().map(|m| m.docstrings).sum();
@@ -136,19 +154,32 @@ fn metrics(report: &Report) -> Vec<Metric> {
     {
         found.push(Metric {
             name: "Geometric mean speedup over music21".to_string(),
-            value: Value::Factor(geometric_mean(&benchmarks.cases)),
+            value: Value::Factor(geometric_mean(
+                benchmarks.cases.iter().map(|case| case.speedup),
+            )),
         });
+        let library: Vec<f64> = benchmarks
+            .cases
+            .iter()
+            .filter_map(BenchCase::typescript_speedup)
+            .collect();
+        if !library.is_empty() {
+            found.push(Metric {
+                name: "Geometric mean speedup over music21, Music21TS".to_string(),
+                value: Value::Factor(geometric_mean(library)),
+            });
+        }
     }
     found
 }
 
 /// The geometric mean of the cases' speedups: a median lands on whichever
 /// case sits in the middle, and jumps when one case crosses it.
-fn geometric_mean(cases: &[BenchCase]) -> f64 {
-    let logs: Vec<f64> = cases
-        .iter()
-        .filter(|case| case.speedup > 0.0)
-        .map(|case| case.speedup.ln())
+fn geometric_mean(speedups: impl IntoIterator<Item = f64>) -> f64 {
+    let logs: Vec<f64> = speedups
+        .into_iter()
+        .filter(|speedup| *speedup > 0.0)
+        .map(f64::ln)
         .collect();
     if logs.is_empty() {
         return 0.0;

@@ -8,6 +8,18 @@ body:
       value: |
         Thanks for reporting an issue. Please include enough detail to reproduce it.
 
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - music21 (the crate)
+        - music21-rs (the Python wheel)
+        - music21ts (the npm package)
+        - the website
+    validations:
+      required: true
+
   - type: textarea
     id: what-happened
     attributes:
@@ -35,10 +47,11 @@ body:
       render: shell
 
   - type: input
-    id: rust-version
+    id: versions
     attributes:
-      label: Rust version
-      placeholder: "rustc 1.xx.x ..."
+      label: Versions
+      description: Of the package, and of Rust, Python, Node or the browser.
+      placeholder: "music21ts 0.22.0, Node 22.18"
 
   - type: input
     id: os
