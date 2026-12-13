@@ -28,6 +28,9 @@ function music21jIsMusic21ts(): Plugin {
         name: 'music21j-is-music21ts',
         enforce: 'pre',
         resolveId(id, importer) {
+            if (id === 'music21j-tests') {
+                return `${REPOSITORY}music21j/tests/loadAll.ts`.replaceAll('\\', '/');
+            }
             if (importer === undefined || !importer.includes('/music21j/tests/')) {
                 return null;
             }

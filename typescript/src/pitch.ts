@@ -17,6 +17,12 @@ import * as interval from './interval.js';
 import type * as clef from './clef.js';
 import type * as key from './key.js';
 
+/** Anything that can transpose a pitch. */
+type AnyInterval = interval.Interval
+    | interval.GenericInterval
+    | interval.DiatonicInterval
+    | interval.ChromaticInterval;
+
 
 interface UpdateAccidentalDisplayParams {
     pitchPast?: Pitch[],
@@ -628,6 +634,34 @@ export class Pitch extends prebase.ProtoM21Object {
      */
     getLowerEnharmonic(inPlace=false) {
         return this._getEnharmonicHelper(inPlace, -1);
+    }
+
+    /**
+     * Returns the Pitch an interval away, or moves this one there if
+     * `inPlace` is true. The interval is an Interval, its name (`'m3'`,
+     * `'-P5'`), or a number of semitones.
+     */
+    transpose(
+        value: string|number|AnyInterval,
+        { inPlace = false }: { inPlace?: boolean } = {},
+    ): Pitch {
+        let distance: AnyInterval;
+        if (typeof value === 'number') {
+            distance = new interval.ChromaticInterval(value);
+        } else if (typeof value === 'string') {
+            distance = new interval.Interval(value);
+        } else {
+            distance = value;
+        }
+
+        const transposed = distance.transposePitch(this);
+        if (!inPlace) {
+            return transposed;
+        }
+        this.step = transposed.step;
+        this.accidental = transposed.accidental;
+        this.octave = transposed.octave;
+        return this;
     }
 
     /**

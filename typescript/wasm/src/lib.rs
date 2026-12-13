@@ -1,4 +1,4 @@
-//! The wasm bindings of Music21TS, which the browser demos call through it.
+//! The wasm bindings of music21ts, which the browser demos call through it.
 
 use music21::{
     ALL_TUNING_SYSTEMS, Chord, ChordResolutionSuggestion, Error, GuitarTuning, Interval, Key,
@@ -10,7 +10,6 @@ use std::{collections::BTreeSet, fmt};
 use wasm_bindgen::prelude::*;
 
 mod chord_tables;
-mod library;
 mod listen;
 mod score;
 

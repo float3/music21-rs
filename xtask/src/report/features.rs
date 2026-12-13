@@ -155,6 +155,9 @@ pub(super) fn scan_features(
         let python_path = workspace_root.join("music21/music21").join(&class.python);
         let python = fs::read_to_string(&python_path)
             .map_err(|err| format!("{} is unreadable: {err}", python_path.display()))?;
+        // music21's module, which is music21ts's too: `stream` of
+        // `stream/base.py`.
+        let module = class.python.split(['/', '.']).next().unwrap_or_default();
         let label = match (&class.name, class.members) {
             (Some(name), _) => name.clone(),
             (None, Members::Methods) => format!("{} functions", class.python),
@@ -224,13 +227,10 @@ pub(super) fn scan_features(
                 (None, Members::Classes) => facade.has_class(member),
                 (None, _) => false,
             };
-            // Music21TS has classes only, under the same names.
             let in_typescript = match (&class.name, class.members) {
-                (Some(name), _) => {
-                    library.has_member(class.facade.as_deref().unwrap_or(name), member)
-                }
-                (None, Members::Classes) => library.has_class(member),
-                (None, _) => false,
+                (Some(name), _) => library.has_member(module, name, member),
+                (None, Members::Classes) => library.has_class(module, member),
+                (None, _) => library.has_function(module, member),
             };
             let report = if let Some(reason) = class.excluded.get(member) {
                 // Left out on purpose is still left out. The reason is worth

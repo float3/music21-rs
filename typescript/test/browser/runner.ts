@@ -8,8 +8,9 @@ import './manualStart.js';
 
 import QUnit from 'qunit';
 
-// `loadAll` makes the global `music21` and `QUnit` some tests use.
-import suites from '../../../music21j/tests/loadAll';
+// Also makes the global `music21` and `QUnit` some tests use.
+import suites from 'music21j-tests';
+
 import * as music21 from '../../src/main.js';
 
 export interface TestOutcome {
@@ -46,7 +47,7 @@ window.suite = new Promise(resolve => {
     QUnit.done(() => resolve(outcomes));
 
     for (const [name, suite] of Object.entries(suites)) {
-        QUnit.module(name, suite as () => void);
+        QUnit.module(name, suite);
     }
     QUnit.start();
 });

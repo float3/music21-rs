@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        submodule: [music21, hexatone]
+        submodule: [music21, music21j, hexatone]
     env:
       SUBMODULE: ${{ matrix.submodule }}
       SYNC_BRANCH: submodule-sync/${{ matrix.submodule }}

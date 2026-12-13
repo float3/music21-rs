@@ -2736,7 +2736,7 @@ async function start(): Promise<void> {
     }
     refresh();
     try {
-        const module = (await import(new URL("../music21ts/index.js", window.location.href).href)) as {
+        const module = (await import(new URL("../music21ts/engine/index.js", window.location.href).href)) as {
             init(): Promise<void>;
             raw: WasmModule;
         };

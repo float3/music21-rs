@@ -187,7 +187,7 @@ function systemFor(id) {
 
 async function loadLibraries() {
     if (!wasm) {
-        const module = await import(new URL("../music21ts/index.js", window.location.href).href);
+        const module = await import(new URL("../music21ts/engine/index.js", window.location.href).href);
         await module.init();
         wasm = module.raw;
     }

@@ -2,7 +2,7 @@
   "name": "music21ts",
   "version": "0.22.0",
   "description": "Music theory, notation and playback for TypeScript: a drop-in replacement for music21j, with music21-rs in WebAssembly as its engine",
-  "license": "AGPL-3.0-only",
+  "license": "AGPL-3.0-only AND BSD-3-Clause",
   "type": "module",
   "main": "./dist/music21ts.js",
   "types": "./dist/main.d.ts",
@@ -62,7 +62,6 @@
   },
   "devDependencies": {
     "@types/deep-equal": "^1.0.4",
-    "@types/jquery": "^4.0.1",
     "@types/node": "^22.18.0",
     "@types/qunit": "^2.19.14",
     "array-equal": "^2.0.0",
