@@ -13,6 +13,7 @@ import wasmInit, {
   analyze_chord,
   analyze_chord_with_key,
   analyze_chord_with_options,
+  describe_chord,
   interval_between,
   interval_from_name,
   key_from_name,
@@ -20,6 +21,7 @@ import wasmInit, {
   pitch_from_frequency,
   pitch_from_midi,
   pitch_from_name,
+  pitch_tunings,
   realize_roman,
   realize_scale,
   roman_from_chord,
@@ -48,7 +50,6 @@ export interface PitchInfo {
   pitchClass: number;
   alter: number;
   frequencyHz: number;
-  tuningFrequencies: TuningFrequencyInfo[];
 }
 
 /** A note as the library presents it. */
@@ -61,6 +62,8 @@ export interface NoteInfo {
 /** An interval as the library presents it. */
 export interface IntervalInfo {
   name: string;
+  niceName: string;
+  directedName: string;
   specifier: string;
   semitones: number;
   genericNumber: number;
@@ -142,14 +145,12 @@ export interface GuitarFingeringInfo {
   omitted_names: string[];
 }
 
-/** The crate's chord analysis, in its own snake_case. */
-export interface ChordAnalysis {
+/** What the crate calls a chord and its pitches, in its own snake_case. */
+export interface ChordInfo {
   input: string;
   common_name: string;
   common_names: string[];
   pitched_common_name: string;
-  pitched_common_names: string[];
-  chord_symbol: string | undefined;
   chord_symbols: string[];
   pitch_classes: number[];
   root_pitch_name: string | undefined;
@@ -158,7 +159,15 @@ export interface ChordAnalysis {
   normal_form: number[] | undefined;
   interval_class_vector: number[] | undefined;
   inversion: number | undefined;
-  inversion_name: string | undefined;
+  /** music21's words for it: `First Inversion`. */
+  inversion_text: string | undefined;
+  pitches: RawPitchInfo[];
+}
+
+/** A chord's description with what the engine makes of it in a key. */
+export interface ChordAnalysis extends ChordInfo {
+  pitched_common_names: string[];
+  chord_symbol: string | undefined;
   key_context: string | undefined;
   key_estimate: string | undefined;
   roman_numeral_context: RomanNumeralInfo | undefined;
@@ -166,7 +175,6 @@ export interface ChordAnalysis {
   guitar_fingering: GuitarFingeringInfo | undefined;
   polyrhythm_input: string;
   resolution_chords: ResolutionChordInfo[];
-  pitches: RawPitchInfo[];
   abc_notation: string;
 }
 
@@ -207,7 +215,8 @@ export interface RawPitchInfo {
   pitch_class: number;
   alter: number;
   frequency_hz: number;
-  tuning_frequencies: TuningFrequencyInfo[];
+  /** Only in a chord's full analysis. */
+  tuning_frequencies?: TuningFrequencyInfo[];
 }
 
 interface RawNoteInfo {
@@ -218,6 +227,8 @@ interface RawNoteInfo {
 
 interface RawIntervalInfo {
   name: string;
+  nice_name: string;
+  directed_name: string;
   specifier: string;
   semitones: number;
   generic_number: number;
@@ -242,7 +253,6 @@ export function toPitchInfo(raw: RawPitchInfo): PitchInfo {
     pitchClass: raw.pitch_class,
     alter: raw.alter,
     frequencyHz: raw.frequency_hz,
-    tuningFrequencies: raw.tuning_frequencies,
   };
 }
 
@@ -303,6 +313,11 @@ export function pitchFromName(name: string): PitchInfo {
   return toPitchInfo(pitch_from_name(name) as RawPitchInfo);
 }
 
+export function pitchTunings(pitchSpace: number): TuningFrequencyInfo[] {
+  ensureReady();
+  return pitch_tunings(pitchSpace) as TuningFrequencyInfo[];
+}
+
 export function pitchFromMidi(midi: number): PitchInfo {
   ensureReady();
   return toPitchInfo(pitch_from_midi(midi) as RawPitchInfo);
@@ -336,20 +351,19 @@ export function noteFromName(
 
 export function intervalFromName(name: string): IntervalInfo {
   ensureReady();
-  const raw = interval_from_name(name) as RawIntervalInfo;
-  return {
-    name: raw.name,
-    specifier: raw.specifier,
-    semitones: raw.semitones,
-    genericNumber: raw.generic_number,
-  };
+  return toIntervalInfo(interval_from_name(name) as RawIntervalInfo);
 }
 
 export function intervalBetween(from: string, to: string): IntervalInfo {
   ensureReady();
-  const raw = interval_between(from, to) as RawIntervalInfo;
+  return toIntervalInfo(interval_between(from, to) as RawIntervalInfo);
+}
+
+function toIntervalInfo(raw: RawIntervalInfo): IntervalInfo {
   return {
     name: raw.name,
+    niceName: raw.nice_name,
+    directedName: raw.directed_name,
     specifier: raw.specifier,
     semitones: raw.semitones,
     genericNumber: raw.generic_number,
@@ -372,6 +386,11 @@ export function tinyNotation(source: string): TinyNotationElementInfo[] {
       quarterLength: raw.quarter_length,
     }),
   );
+}
+
+export function describeChord(input: string): ChordInfo {
+  ensureReady();
+  return describe_chord(input) as ChordInfo;
 }
 
 export function analyzeChord(

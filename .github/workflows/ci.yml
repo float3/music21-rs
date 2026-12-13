@@ -744,7 +744,30 @@ jobs:
         run: |
           npm ci
           npm run build
+          npm run typecheck
           npm test
+
+      - name: Pack
+        working-directory: typescript
+        run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+
+      # What npm would serve, on the oldest Node the package says it runs on.
+      - name: Install the oldest supported Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+
+      - name: Use the packed library
+        run: |
+          set -euo pipefail
+
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm init --yes >/dev/null
+          npm install "$RUNNER_TEMP"/music21ts-*.tgz
+          answer="$(node --input-type=module --eval \
+            'import { init, Chord } from "music21ts"; await init(); console.log(Chord.fromString("C4 E4 G4").commonName);')"
+          [[ "$answer" == "major triad" ]] || { echo "the packed library answered: $answer"; exit 1; }
 
   msrv:
     name: MSRV
@@ -1132,13 +1155,15 @@ jobs:
                   raise SystemExit(f"{name} is missing expected demo references: {joined}")
 
           # The report here may be the feature half alone, which has no
-          # coverage and no timings, so neither page can simply be required.
+          # coverage and no timings, or an older commit's, from before
+          # Music21TS had a page, so none of these can simply be required.
           # What can be required is that the report and its pages agree: a
           # report that links to one must ship it.
           report = (root / "reports/index.html").read_text(encoding="utf-8")
           for link, page in [
               ("./coverage/html/index.html", "reports/coverage/html/index.html"),
               ("./timings.html", "reports/timings.html"),
+              ("typescript/index.html", "reports/typescript/index.html"),
           ]:
               if link in report and not (root / page).is_file():
                   raise SystemExit(f"reports/index.html links to {link}, which was not built")
@@ -1230,6 +1255,20 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
+      # Music21TS is the crate compiled to wasm.
+      - name: Install the wasm target
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+
+      - name: Install Music21TS's dependencies
+        run: npm --prefix typescript ci
+
       # The coverage run is on nightly, since cargo-llvm-cov's `--doctests`
       # is what lets the rustdoc examples write profiles and it needs nightly
       # rustdoc. It reads its profiles with nightly's llvm-tools.
@@ -1250,10 +1289,10 @@ jobs:
       # suite runs four at a time here rather than one at a time under
       # libtest, whose tests share their binary's one interpreter. It was
       # most of the report's two hours.
-      - name: Install cargo-llvm-cov and cargo-nextest
+      - name: Install cargo-llvm-cov, cargo-nextest and wasm-pack
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-llvm-cov,cargo-nextest
+          tool: cargo-llvm-cov,cargo-nextest,wasm-pack
 
       - name: Setup Python
         uses: actions/setup-python@v7
@@ -1319,7 +1358,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          for page in index.html crate/index.html wheel/index.html report.json coverage/html/index.html; do
+          for page in index.html crate/index.html wheel/index.html typescript/index.html report.json coverage/html/index.html badge-typescript.json; do
             [[ -f "target/reports/$page" ]] || { echo "missing report output: $page"; exit 1; }
           done
           grep -q './coverage/html/index.html' target/reports/index.html \

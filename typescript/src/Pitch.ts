@@ -4,8 +4,10 @@ import {
   pitchFromFrequency,
   pitchFromMidi,
   pitchFromName,
+  pitchTunings,
   transposePitch,
   type PitchInfo,
+  type TuningFrequencyInfo,
 } from "./engine.js";
 
 export class Pitch {
@@ -70,8 +72,8 @@ export class Pitch {
   }
 
   /** The pitch's frequency in every tuning system the crate knows. */
-  get tuningFrequencies(): PitchInfo["tuningFrequencies"] {
-    return this.info.tuningFrequencies;
+  get tuningFrequencies(): TuningFrequencyInfo[] {
+    return pitchTunings(this.pitchSpace);
   }
 
   transpose(intervalName: string): Pitch {

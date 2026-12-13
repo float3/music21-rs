@@ -19,6 +19,9 @@ test("V65/V in g is the dominant of the dominant", () => {
   assert.deepEqual(numeral.pitchNames, ["C#", "E", "G", "A"]);
   assert.equal(numeral.commonName, "dominant seventh chord");
   assert.equal(numeral.pitchedCommonName, "A-dominant seventh chord");
+  assert.equal(numeral.functionalityScore, 47);
+  assert.equal(numeral.frequencies.length, 4);
+  assert.equal(numeral.raw.figure, numeral.figure);
   assert.equal(numeral.isNeapolitan, false);
   assert.equal(numeral.isMixture, false);
   assert.equal(numeral.toString(), "V65/V");

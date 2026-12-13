@@ -2,25 +2,34 @@
 
 import {
   analyzeChord,
+  describeChord,
   toPitchInfo,
   type ChordAnalysis,
+  type ChordInfo,
   type RomanNumeralInfo,
 } from "./engine.js";
 import { Pitch } from "./Pitch.js";
 
 export class Chord {
-  private readonly analysis: ChordAnalysis;
+  private readonly info: ChordInfo;
+  /** The full analysis, about a hundred times the work: made when first asked for. */
+  private fullAnalysis: ChordAnalysis | undefined;
 
-  private constructor(analysis: ChordAnalysis) {
-    this.analysis = analysis;
+  private constructor(info: ChordInfo, analysis?: ChordAnalysis) {
+    this.info = info;
+    this.fullAnalysis = analysis;
+  }
+
+  private static analyzed(analysis: ChordAnalysis): Chord {
+    return new Chord(analysis, analysis);
   }
 
   static analyze(input: string): Chord {
-    return new Chord(analyzeChord(input));
+    return new Chord(describeChord(input));
   }
 
   static analyzeInKey(input: string, keyContext: string): Chord {
-    return new Chord(analyzeChord(input, keyContext));
+    return Chord.analyzed(analyzeChord(input, keyContext));
   }
 
   static analyzeWithGuitarTuning(
@@ -28,7 +37,7 @@ export class Chord {
     keyContext: string,
     guitarTuning: string,
   ): Chord {
-    return new Chord(analyzeChord(input, keyContext, guitarTuning));
+    return Chord.analyzed(analyzeChord(input, keyContext, guitarTuning));
   }
 
   /** A chord from pitch names, e.g. `["C4", "E4", "G4"]`. */
@@ -41,63 +50,66 @@ export class Chord {
   }
 
   get input(): string {
-    return this.analysis.input;
+    return this.info.input;
   }
 
   get commonName(): string {
-    return this.analysis.common_name;
+    return this.info.common_name;
   }
 
   get commonNames(): string[] {
-    return [...this.analysis.common_names];
+    return [...this.info.common_names];
   }
 
   get pitchedCommonName(): string {
-    return this.analysis.pitched_common_name;
+    return this.info.pitched_common_name;
   }
 
   get chordSymbol(): string | undefined {
-    return this.analysis.chord_symbol;
+    return this.info.chord_symbols[0];
   }
 
   get chordSymbols(): string[] {
-    return [...this.analysis.chord_symbols];
+    return [...this.info.chord_symbols];
   }
 
+  /** Each pitch's class, in the chord's own order. */
   get pitchClasses(): number[] {
-    return [...this.analysis.pitch_classes];
+    return this.info.pitches.map((info) => info.pitch_class);
+  }
+
+  /** The pitch classes sorted, each once. */
+  get orderedPitchClasses(): number[] {
+    return [...this.info.pitch_classes];
   }
 
   get root(): Pitch | undefined {
-    return this.analysis.root_pitch_name
-      ? Pitch.fromName(this.analysis.root_pitch_name)
-      : undefined;
+    return this.lowestNamed(this.info.root_pitch_name);
   }
 
   get bass(): Pitch | undefined {
-    return this.analysis.bass_pitch_name
-      ? Pitch.fromName(this.analysis.bass_pitch_name)
-      : undefined;
+    return this.lowestNamed(this.info.bass_pitch_name);
   }
 
   get forteClass(): string | undefined {
-    return this.analysis.forte_class;
+    return this.info.forte_class;
   }
 
   get normalForm(): number[] | undefined {
-    return this.analysis.normal_form;
+    return this.info.normal_form;
   }
 
-  get intervalClassVector(): number[] | undefined {
-    return this.analysis.interval_class_vector;
+  get intervalVector(): number[] | undefined {
+    return this.info.interval_class_vector;
   }
 
   get inversion(): number | undefined {
-    return this.analysis.inversion;
+    return this.info.inversion;
   }
 
-  get inversionName(): string | undefined {
-    return this.analysis.inversion_name;
+  /** The inversion in words: `First Inversion`. */
+  get inversionText(): string | undefined {
+    return this.info.inversion_text;
   }
 
   get keyContext(): string | undefined {
@@ -117,7 +129,7 @@ export class Chord {
   }
 
   get pitches(): Pitch[] {
-    return this.analysis.pitches.map(
+    return this.info.pitches.map(
       (info) => Pitch.fromInfo(toPitchInfo(info)),
     );
   }
@@ -133,5 +145,18 @@ export class Chord {
 
   toString(): string {
     return this.commonName;
+  }
+
+  private get analysis(): ChordAnalysis {
+    this.fullAnalysis ??= analyzeChord(this.info.input);
+    return this.fullAnalysis;
+  }
+
+  /** The chord's lowest pitch of a name: the engine names root and bass only. */
+  private lowestNamed(name: string | undefined): Pitch | undefined {
+    const [lowest] = this.pitches
+      .filter((pitch) => pitch.name === name)
+      .sort((a, b) => a.pitchSpace - b.pitchSpace);
+    return lowest;
   }
 }

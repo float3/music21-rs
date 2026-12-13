@@ -91,7 +91,7 @@ type ChordAnalysis = {
     normal_form: number[] | null;
     interval_class_vector: number[] | null;
     inversion: number | null;
-    inversion_name: string | null;
+    inversion_text: string | null;
     key_context: string | null;
     key_estimate: string | null;
     roman_numeral_context: RomanNumeralInfo | null;
@@ -293,7 +293,7 @@ function renderFacts(data: ChordAnalysis): void {
         ["Roman numeral (context)", romanText(data.roman_numeral_context)],
         ["Key estimate", data.key_estimate],
         ["Roman numeral (estimate)", romanText(data.roman_numeral_estimate)],
-        ["Inversion", data.inversion_name ?? data.inversion],
+        ["Inversion", data.inversion_text ?? data.inversion],
         ["Forte class", data.forte_class],
         ["Normal form", data.normal_form],
         ["Interval-class vector", data.interval_class_vector],
