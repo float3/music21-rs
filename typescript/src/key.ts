@@ -6,13 +6,13 @@
  * Based on music21 (=music21p), Copyright (c) 2006-24, Michael Scott Asato Cuthbert
  *
  */
-import { Music21Exception } from './exceptions21';
-import { debug } from './debug';
+import { Music21Exception } from './exceptions21.js';
+import { debug } from './debug.js';
 
-import * as base from './base';
-import * as interval from './interval';
-import * as pitch from './pitch';
-import * as scale from './scale';
+import * as base from './base.js';
+import * as interval from './interval.js';
+import * as pitch from './pitch.js';
+import * as scale from './scale.js';
 
 export const modeSharpsAlter = {
     major: 0,

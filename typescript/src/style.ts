@@ -1,4 +1,4 @@
-import * as prebase from './prebase';
+import * as prebase from './prebase.js';
 
 export enum Enclosure {
     // noinspection JSUnusedGlobalSymbols

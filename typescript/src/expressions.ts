@@ -4,12 +4,12 @@
  */
 
 import { Articulation as VFArticulation, Ornament as VFOrnament } from 'vexflow';
-import * as base from './base';
+import * as base from './base.js';
 import {
     ArticulationPlacement,
     setPlacementOnVexFlowArticulation,
     VexflowArticulationParams,
-} from './articulations';
+} from './articulations.js';
 
 /**
  * Expressions can be note-attached (`music21.note.Note.expressions[]`) or floating...

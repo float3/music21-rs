@@ -53,12 +53,12 @@ MIDI Input: <div id="putMidiSelectHere" />
 </html>
  */
 
-import { debug } from './debug';
+import { debug } from './debug.js';
 
-import * as common from './common';
-import * as miditools from './miditools';
-import defaults from './defaults';
-import {sleep, to_el} from './common';
+import * as common from './common.js';
+import * as miditools from './miditools.js';
+import defaults from './defaults.js';
+import {sleep, to_el} from './common.js';
 
 type MIDICallbackFunction = (t: number, a: number, b: number, c: number) => any;
 

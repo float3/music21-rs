@@ -25,7 +25,7 @@
  *
  */
 import * as jsonpickle from 'jsonpickle';
-import type * as stream from './stream';
+import type * as stream from './stream.js';
 
 const jp = jsonpickle;
 const unpickler = jp.unpickler;

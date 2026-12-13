@@ -2,18 +2,19 @@
  * common functions.
  * functions that are useful everywhere...
  */
-import defaults from './defaults';
-import { Music21Exception } from './exceptions21';
+import type { JQueryLike } from './types.js';
+import defaults from './defaults.js';
+import { Music21Exception } from './exceptions21.js';
 
-export function coerceHTMLElement(el?: JQuery|HTMLElement|string): HTMLElement {
+export function coerceHTMLElement(el?: JQueryLike|HTMLElement|string): HTMLElement {
     let htmlElement: HTMLElement;
     if (typeof el === 'string' && el !== '') {
         htmlElement = document.querySelector(el);
         if (htmlElement === null) {
             throw new Music21Exception(`No element on the page matches "${el}"`);
         }
-    } else if (el != null && (el as JQuery).jquery !== undefined) {
-        htmlElement = (el as JQuery)[0];
+    } else if (el != null && (el as JQueryLike).jquery !== undefined) {
+        htmlElement = (el as JQueryLike)[0];
     } else if (el instanceof HTMLElement) {
         htmlElement = el;
     } else {

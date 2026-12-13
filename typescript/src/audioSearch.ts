@@ -2,7 +2,7 @@
  * audioSearch module. See music21.audioSearch namespace
  */
 import * as MIDI from 'midicube';
-import * as common from './common';
+import * as common from './common.js';
 
 // functions based on the prototype created by Chris Wilson's MIT License version
 // and on Jordi Bartolome Guillen's audioSearch module for music21
@@ -25,7 +25,7 @@ class _ConfigSingletonCreator {
     sampleCallback: (frequency: number) => void;
 
     constructor() {
-        this.AudioContextCaller = window.AudioContext || (<any> window).webkitAudioContext;
+        this.AudioContextCaller = globalThis.AudioContext || (<any> globalThis).webkitAudioContext;
     }
 
     get audioContext() {

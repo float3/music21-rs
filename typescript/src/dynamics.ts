@@ -12,7 +12,7 @@
  *
  * Currently do not export to Vexflow.  :-(
  */
-import * as base from './base';
+import * as base from './base.js';
 
 // noinspection SpellCheckingInspection
 export const shortNames = [

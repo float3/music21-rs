@@ -6,16 +6,16 @@
  * Based on music21, Copyright (c) 2006-24, Michael Scott Asato Cuthbert
  */
 
-import * as interval from './interval';
-import * as key from './key';
-import * as note from './note';
-import type * as pitch from './pitch';
+import * as interval from './interval.js';
+import * as key from './key.js';
+import * as note from './note.js';
+import type * as pitch from './pitch.js';
 
-import { Music21Object } from './base';
-import { Music21Exception } from './exceptions21';
+import { Music21Object } from './base.js';
+import { Music21Exception } from './exceptions21.js';
 
 // imports just for type checking
-import { ConcreteScale } from './scale';
+import { ConcreteScale } from './scale.js';
 
 
 const intervalCache: interval.Interval[] = [];

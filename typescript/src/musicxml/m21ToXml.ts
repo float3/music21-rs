@@ -1,14 +1,14 @@
-import * as clef from '../clef';
-import * as common from '../common';
+import * as clef from '../clef.js';
+import * as common from '../common.js';
 import {
     Stream, Measure, Part, Score,
-} from '../stream';
+} from '../stream.js';
 
-import { Music21Exception } from '../exceptions21';
+import { Music21Exception } from '../exceptions21.js';
 
 // imports for type checking only
-import { Music21Object } from '../base';
-import { GeneralNote, Note } from '../note';
+import { Music21Object } from '../base.js';
+import { GeneralNote, Note } from '../note.js';
 
 class MusicXMLExportException extends Music21Exception {
 

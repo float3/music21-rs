@@ -8,12 +8,12 @@
  * Module holding beam materials.
  *
  */
-import { Music21Exception } from './exceptions21';
+import { Music21Exception } from './exceptions21.js';
 
-import * as prebase from './prebase';
-import * as duration from './duration';
-import type * as base from './base';
-import type * as note from './note';
+import * as prebase from './prebase.js';
+import * as duration from './duration.js';
+import type * as base from './base.js';
+import type * as note from './note.js';
 
 export const validBeamTypes = {
     start: true,

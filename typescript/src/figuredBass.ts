@@ -1,4 +1,4 @@
-import * as pitch from './pitch';
+import * as pitch from './pitch.js';
 
 const shorthandNotation = {
     '': [5, 3],

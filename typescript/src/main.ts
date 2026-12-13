@@ -25,6 +25,8 @@
  *
  */
 
+import './engine/ready.js';
+
 import * as MIDI from 'midicube';  // to be removed when export * from is okay.
 import * as Vex from 'vexflow';
 
@@ -32,57 +34,57 @@ import * as Vex from 'vexflow';
 // of what will be needed by almost everyone, and then
 // alphabetical.
 
-import * as exceptions21 from './exceptions21';
-import * as prebase from './prebase';
-import * as base from './base';
-import * as common from './common';
+import * as exceptions21 from './exceptions21.js';
+import * as prebase from './prebase.js';
+import * as base from './base.js';
+import * as common from './common.js';
 
-import * as articulations from './articulations';
-import * as audioRecording from './audioRecording';
-import * as audioSearch from './audioSearch';
-import * as bar from './bar';
-import * as beam from './beam';
-import * as chord from './chord';
-import * as chordTables from './chordTables';
-import * as clef from './clef';
-import * as converter from './converter';
-import defaults from './defaults';
-import * as derivation from './derivation';
-import * as duration from './duration';
-import * as dynamics from './dynamics';
-import * as editorial from './editorial';
-import * as expressions from './expressions';
-import * as figuredBass from './figuredBass';
-import * as fromPython from './fromPython';
-import * as harmony from './harmony';
-import * as instrument from './instrument';
-import * as interval from './interval';
-import * as key from './key';
-import * as keyboard from './keyboard';
-import * as layout from './layout';
-import * as metadata from './metadata';
-import * as meter from './meter';
-import * as miditools from './miditools';
-import * as musicxml from './musicxml';
-import * as note from './note';
-import * as parseLoader from './parseLoader';
-import * as pitch from './pitch';
-import * as renderOptions from './renderOptions';
-import * as roman from './roman';
-import * as scale from './scale';
-import * as sites from './sites';
-import * as stream from './stream';
-import * as style from './style';
-import * as svgs from './svgs';
-import * as tempo from './tempo';
-import * as tie from './tie';
-import * as tinyNotation from './tinyNotation';
-import * as vfShims from './vfShims';
-import * as vfShow from './vfShow';
-import * as voiceLeading from './voiceLeading';
-import * as webmidi from './webmidi';
+import * as articulations from './articulations.js';
+import * as audioRecording from './audioRecording.js';
+import * as audioSearch from './audioSearch.js';
+import * as bar from './bar.js';
+import * as beam from './beam.js';
+import * as chord from './chord.js';
+import * as chordTables from './chordTables.js';
+import * as clef from './clef.js';
+import * as converter from './converter.js';
+import defaults from './defaults.js';
+import * as derivation from './derivation.js';
+import * as duration from './duration.js';
+import * as dynamics from './dynamics.js';
+import * as editorial from './editorial.js';
+import * as expressions from './expressions.js';
+import * as figuredBass from './figuredBass.js';
+import * as fromPython from './fromPython.js';
+import * as harmony from './harmony.js';
+import * as instrument from './instrument.js';
+import * as interval from './interval.js';
+import * as key from './key.js';
+import * as keyboard from './keyboard.js';
+import * as layout from './layout.js';
+import * as metadata from './metadata.js';
+import * as meter from './meter.js';
+import * as miditools from './miditools.js';
+import * as musicxml from './musicxml.js';
+import * as note from './note.js';
+import * as parseLoader from './parseLoader.js';
+import * as pitch from './pitch.js';
+import * as renderOptions from './renderOptions.js';
+import * as roman from './roman.js';
+import * as scale from './scale.js';
+import * as sites from './sites.js';
+import * as stream from './stream.js';
+import * as style from './style.js';
+import * as svgs from './svgs.js';
+import * as tempo from './tempo.js';
+import * as tie from './tie.js';
+import * as tinyNotation from './tinyNotation.js';
+import * as vfShims from './vfShims.js';
+import * as vfShow from './vfShow.js';
+import * as voiceLeading from './voiceLeading.js';
+import * as webmidi from './webmidi.js';
 
-import { debug } from './debug';
+import { debug } from './debug.js';
 
 export const VERSION = '0.24.0';
 

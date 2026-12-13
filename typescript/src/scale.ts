@@ -9,15 +9,15 @@
  */
 import deepEqual from 'deep-equal';
 
-import { Music21Exception } from './exceptions21';
-import { debug } from './debug';
+import { Music21Exception } from './exceptions21.js';
+import { debug } from './debug.js';
 
-import * as base from './base';
-import * as interval from './interval';
-import * as pitch from './pitch';
+import * as base from './base.js';
+import * as interval from './interval.js';
+import * as pitch from './pitch.js';
 
 // imports just for typechecking
-import type { Note } from './note';
+import type { Note } from './note.js';
 
 type PitchLike = string | pitch.Pitch;
 type ScalePitchInput = string | pitch.Pitch | Note;

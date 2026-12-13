@@ -2,12 +2,16 @@
  * Parses loading options -- called by music21_modules.js
  *
  */
-import { debug } from './debug';
-import * as common from './common';
-import * as miditools from './miditools';
-import * as tinyNotation from './tinyNotation';
+import { debug } from './debug.js';
+import * as common from './common.js';
+import * as miditools from './miditools.js';
+import * as tinyNotation from './tinyNotation.js';
 
 export function runConfiguration() {
+    // Outside a page there is nothing to configure or draw on.
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+        return;
+    }
     let conf: Record<string, any> = {};
     // noinspection JSUnresolvedVariable
     if (typeof (<any> window).m21conf !== 'undefined') {

@@ -1,4 +1,4 @@
-import * as audioSearch from './audioSearch';
+import * as audioSearch from './audioSearch.js';
 
 interface RecorderConfig {
     bufferLen?: number,

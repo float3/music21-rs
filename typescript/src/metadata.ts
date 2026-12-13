@@ -6,7 +6,7 @@
  * Based on music21 (=music21p), Copyright (c) 2006-25, Michael Scott Asato Cuthbert
  */
 
-import { Music21Object } from './base';
+import { Music21Object } from './base.js';
 
 export class Metadata extends Music21Object {
     title: string|undefined = undefined;

@@ -1,4 +1,4 @@
-import * as music21 from './main';
+import * as music21 from './main.js';
 
 declare global {
     interface Window {

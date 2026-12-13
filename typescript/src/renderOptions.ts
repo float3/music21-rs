@@ -10,8 +10,8 @@
  * Options for rendering a stream
  *
  */
-import {StaveConnector} from './types';
-import {standardizeBarType} from './bar';
+import {StaveConnector} from './types.js';
+import {standardizeBarType} from './bar.js';
 
 interface EventInterface {
     click: string|Function|undefined,

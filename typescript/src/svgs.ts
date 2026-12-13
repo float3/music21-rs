@@ -1,9 +1,13 @@
 /**
  * SVGs for Accidentals
  */
-import { makeSVGright } from './common';
+import { makeSVGright } from './common.js';
 
-function make_accidental(path: string): SVGElement {
+/** Undefined outside a page, where nothing can be drawn. */
+function make_accidental(path: string): SVGElement|undefined {
+    if (typeof document === 'undefined') {
+        return undefined;
+    }
     const acc = makeSVGright();
     acc.setAttribute('viewBox', '0 0 1000 1000');
     const acc_path = document.createElementNS('http://www.w3.org/2000/svg', 'path');

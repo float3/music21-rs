@@ -7,16 +7,16 @@
  */
 import { Fraction as VFFraction } from 'vexflow';
 
-import * as base from './base';
-import * as beam from './beam';
-import * as common from './common';
-import * as duration from './duration';
+import * as base from './base.js';
+import * as beam from './beam.js';
+import * as common from './common.js';
+import * as duration from './duration.js';
 
 // imports for typing
-import * as stream from './stream';
-import {Music21Object} from './base';
-import { Music21Exception } from './exceptions21';
-import {opFrac} from './common';
+import * as stream from './stream.js';
+import {Music21Object} from './base.js';
+import { Music21Exception } from './exceptions21.js';
+import {opFrac} from './common.js';
 
 /**
  * A MUCH simpler version of the music21p TimeSignature object.

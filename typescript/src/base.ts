@@ -9,19 +9,19 @@
  *
  * module for Music21Objects
  */
-import * as common from './common';
-import * as derivation from './derivation';
-import * as duration from './duration';
-import * as editorial from './editorial';
-import * as prebase from './prebase';
-import * as sites from './sites';
-import * as style from './style';
-import {Music21Exception} from './exceptions21';
+import * as common from './common.js';
+import * as derivation from './derivation.js';
+import * as duration from './duration.js';
+import * as editorial from './editorial.js';
+import * as prebase from './prebase.js';
+import * as sites from './sites.js';
+import * as style from './style.js';
+import {Music21Exception} from './exceptions21.js';
 
 // imports for typing only
-import type {Stream, Measure} from './stream';
-import type {TimeSignature} from './meter';
-import type {ClassFilterType} from './types';
+import type {Stream, Measure} from './stream.js';
+import type {TimeSignature} from './meter.js';
+import type {ClassFilterType} from './types.js';
 
 declare interface StreamRecursionLike {
     recursionType: string;

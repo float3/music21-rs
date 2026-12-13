@@ -20,36 +20,36 @@
 import * as MIDI from 'midicube';
 import { Stave as VFStave } from 'vexflow';
 
-import { Music21Exception } from './exceptions21';
-import { debug } from './debug';
+import { Music21Exception } from './exceptions21.js';
+import { debug } from './debug.js';
 
-import * as base from './base';
-import { Chord } from './chord';
-import * as clef from './clef';
-import * as common from './common';
-import * as derivation from './derivation';
-import { Duration } from './duration';
-import * as instrument from './instrument';
-import * as metadata from './metadata';
-import * as meter from './meter';
-import * as note from './note';
-import * as pitch from './pitch';
-import * as renderOptions from './renderOptions';
-import { svg_accidentals } from './svgs';
-import * as tempo from './tempo';
-import * as vfShow from './vfShow';
+import * as base from './base.js';
+import { Chord } from './chord.js';
+import * as clef from './clef.js';
+import * as common from './common.js';
+import * as derivation from './derivation.js';
+import { Duration } from './duration.js';
+import * as instrument from './instrument.js';
+import * as metadata from './metadata.js';
+import * as meter from './meter.js';
+import * as note from './note.js';
+import * as pitch from './pitch.js';
+import * as renderOptions from './renderOptions.js';
+import { svg_accidentals } from './svgs.js';
+import * as tempo from './tempo.js';
+import * as vfShow from './vfShow.js';
 
-import { GeneralObjectExporter } from './musicxml/m21ToXml';
+import { GeneralObjectExporter } from './musicxml/m21ToXml.js';
 
-import * as filters from './stream/filters';
-import * as iterator from './stream/iterator';
-import * as makeNotation from './stream/makeNotation';
+import * as filters from './stream/filters.js';
+import * as iterator from './stream/iterator.js';
+import * as makeNotation from './stream/makeNotation.js';
 
 // for typing only
-import type { KeySignature } from './key';
-import defaults from './defaults';
-import {to_el} from './common';
-import {ClassFilterType} from './types';
+import type { KeySignature } from './key.js';
+import defaults from './defaults.js';
+import {to_el} from './common.js';
+import {ClassFilterType} from './types.js';
 
 export { filters };
 export { iterator };

@@ -6,8 +6,8 @@
  * Based on music21 (=music21p), Copyright (c) 2006-24, Michael Scott Asato Cuthbert
  *
  */
-import * as base from './base';
-import { Music21Exception } from './exceptions21';
+import * as base from './base.js';
+import { Music21Exception } from './exceptions21.js';
 
 const barTypeList = [
     'regular',

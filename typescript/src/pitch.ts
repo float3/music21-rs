@@ -7,15 +7,15 @@
  *
  * Pitch related objects and methods
  */
-import { Music21Exception } from './exceptions21';
+import { Music21Exception } from './exceptions21.js';
 
-import * as prebase from './prebase';
-import * as common from './common';
-import defaults from './defaults';
-import * as interval from './interval';
+import * as prebase from './prebase.js';
+import * as common from './common.js';
+import defaults from './defaults.js';
+import * as interval from './interval.js';
 
-import type * as clef from './clef';
-import type * as key from './key';
+import type * as clef from './clef.js';
+import type * as key from './key.js';
 
 
 interface UpdateAccidentalDisplayParams {

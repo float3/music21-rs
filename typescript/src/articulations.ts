@@ -3,8 +3,8 @@
  */
 import { Articulation as VFArticulation, Modifier as VFModifier, Ornament as VFOrnament } from 'vexflow';
 
-import * as common from './common';
-import * as prebase from './prebase';
+import * as common from './common.js';
+import * as prebase from './prebase.js';
 
 export enum ArticulationPlacement {
     ABOVE = 'above',

@@ -5,8 +5,8 @@
  * Copyright (c) 2013-24, Michael Scott Asato Cuthbert
  * Based on music21 (=music21p), Copyright (c) 2006-24, Michael Scott Asato Cuthbert
  */
-import * as base from './base';
-import type * as interval from './interval';
+import * as base from './base.js';
+import type * as interval from './interval.js';
 
 export const global_usedChannels: number[] = []; // differs from m21p -- stored midiProgram numbers
 export const maxMidi: number = 16;

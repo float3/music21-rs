@@ -8,16 +8,16 @@
  * Roman numeral module. See  namespace
  * music21.roman -- namespace for dealing with RomanNumeral analysis.
  */
-import { Music21Exception } from './exceptions21';
+import { Music21Exception } from './exceptions21.js';
 
-import * as chord from './chord';
-import * as common from './common';
-import * as figuredBass from './figuredBass';
-import * as harmony from './harmony';
-import * as interval from './interval';
-import * as key from './key';
-import * as pitch from './pitch';
-import * as scale from './scale';
+import * as chord from './chord.js';
+import * as common from './common.js';
+import * as figuredBass from './figuredBass.js';
+import * as harmony from './harmony.js';
+import * as interval from './interval.js';
+import * as key from './key.js';
+import * as pitch from './pitch.js';
+import * as scale from './scale.js';
 
 /**
  * Enumeration that can be passed into RomanNumeral as `sixthMinor` or

@@ -9,6 +9,7 @@ use serde::Serialize;
 use std::{collections::BTreeSet, fmt};
 use wasm_bindgen::prelude::*;
 
+mod chord_tables;
 mod library;
 mod listen;
 mod score;

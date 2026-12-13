@@ -17,12 +17,13 @@
  * k.whiteKeyWidth = 40; // default 23
  *
  */
+import type { JQueryLike } from './types.js';
 import * as MIDI from 'midicube';
 
-import * as common from './common';
-import * as miditools from './miditools';
-import * as pitch from './pitch';
-import {coerceHTMLElement, to_el} from './common';
+import * as common from './common.js';
+import * as miditools from './miditools.js';
+import * as pitch from './pitch.js';
+import {coerceHTMLElement, to_el} from './common.js';
 
 /**
  * Represents a single Key
@@ -330,7 +331,7 @@ export class Keyboard {
     /**
      * Appends a keyboard to the where parameter
      */
-    appendKeyboard(where?: JQuery|HTMLElement): this {
+    appendKeyboard(where?: JQueryLike|HTMLElement): this {
         const svg_holder = coerceHTMLElement(where);
 
         let svgDOM: HTMLElement|SVGSVGElement = this.createSVG();

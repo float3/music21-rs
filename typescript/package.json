@@ -1,19 +1,32 @@
 {
   "name": "music21ts",
   "version": "0.22.0",
-  "description": "Music theory for TypeScript, powered by music21-rs in WebAssembly",
+  "description": "Music theory, notation and playback for TypeScript: a drop-in replacement for music21j, with music21-rs in WebAssembly as its engine",
   "license": "AGPL-3.0-only",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/music21ts.js",
+  "types": "./dist/main.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+      "types": "./dist/main.d.ts",
+      "default": "./dist/music21ts.js"
+    },
+    "./engine": {
+      "types": "./dist/engine/index.d.ts",
+      "default": "./dist/engine/index.js"
+    },
+    "./music21ts.css": "./dist/music21ts.css",
+    "./script": "./dist/music21ts.script.js",
+    "./package.json": "./package.json"
   },
+  "style": "./dist/music21ts.css",
+  "unpkg": "./dist/music21ts.script.js",
+  "jsdelivr": "./dist/music21ts.script.js",
   "files": [
-    "dist"
+    "dist",
+    "css",
+    "webResources",
+    "LICENSE-music21j"
   ],
   "homepage": "https://hilll.dev/music21-rs/",
   "repository": {
@@ -24,25 +37,41 @@
   "keywords": [
     "music",
     "music21",
+    "music21j",
     "music-theory",
+    "notation",
     "webassembly",
     "typescript"
   ],
-  "sideEffects": false,
+  "sideEffects": true,
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "build:wasm": "node scripts/build-wasm.ts",
-    "build:ts": "node scripts/clean-dist.ts && tsc && node scripts/copy-wasm.ts",
+    "build:ts": "node scripts/clean-dist.ts && tsc && tsc --project tsconfig.engine.json && node scripts/copy-wasm.ts && vite build && vite build --mode script",
     "build": "npm run build:wasm && npm run build:ts",
-    "typecheck": "tsc --project tsconfig.check.json",
+    "typecheck": "tsc --noEmit && tsc --project tsconfig.check.json",
     "test": "node --test \"test/*.test.ts\"",
     "prepack": "npm run build"
   },
   "packageManager": "npm@10.9.4",
+  "dependencies": {
+    "midicube": "^0.10.3",
+    "vexflow": "^4.2.3"
+  },
   "devDependencies": {
+    "@types/deep-equal": "^1.0.4",
+    "@types/jquery": "^4.0.1",
     "@types/node": "^22.18.0",
-    "typescript": "^7.0.2"
+    "@types/qunit": "^2.19.14",
+    "array-equal": "^2.0.0",
+    "deep-equal": "^2.2.3",
+    "jsonpickle": "^1.2.0",
+    "monocart-coverage-reports": "^3.3.1",
+    "playwright-core": "^1.66.0",
+    "qunit": "^2.26.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   }
 }

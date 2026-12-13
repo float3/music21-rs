@@ -29,18 +29,19 @@ import {
     Voice as VFVoice,
 } from 'vexflow';
 
-import { debug } from './debug';
-import * as clef from './clef';
-import * as duration from './duration';
-import * as note from './note';  // for default_vf_lyric_style -- can move later if import prob.
-import * as stream from './stream';  // this is able to be imported fine.
+import { debug } from './debug.js';
+import * as clef from './clef.js';
+import * as duration from './duration.js';
+import * as note from './note.js';  // for default_vf_lyric_style -- can move later if import prob.
+import * as stream from './stream.js';  // this is able to be imported fine.
 
-import {coerceHTMLElement} from './common';
+import {coerceHTMLElement} from './common.js';
 
 // imports for typechecking only
-import type * as renderOptions from './renderOptions';
-import type {GraceDuration, Tuplet} from './duration';
-import {StaveConnector} from './types';
+import type * as renderOptions from './renderOptions.js';
+import type {GraceDuration, Tuplet} from './duration.js';
+import {StaveConnector} from './types.js';
+import type { JQueryLike } from './types.js';
 
 export const barline_m21ToVexflow = {
     regular: 'SINGLE',
@@ -141,7 +142,7 @@ export class Renderer {
     vfTuplets: VFTuplet[] = [];
     // measureFormatters = [];
 
-    constructor(s: stream.Stream, div?: HTMLElement, where?: HTMLElement|JQuery) {
+    constructor(s: stream.Stream, div?: HTMLElement, where?: HTMLElement|JQueryLike) {
         this.stream = s;
         this.div = coerceHTMLElement(div);
         this.where = coerceHTMLElement(where);

@@ -10,9 +10,9 @@
  */
 import arrayEqual from 'array-equal';
 
-import * as base from './base';
-import * as pitch from './pitch';
-import type { Stream } from './stream';
+import * as base from './base.js';
+import * as pitch from './pitch.js';
+import type { Stream } from './stream.js';
 
 /*  music21.Clef
     must be defined before Stream since Stream subclasses call new music21.Clef...

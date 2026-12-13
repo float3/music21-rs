@@ -6,7 +6,7 @@
  * Based on music21 (=music21p), Copyright (c) 2006-24, Michael Scott Asato Cuthbert
  */
 
-import { ProtoM21Object } from './prebase';
+import { ProtoM21Object } from './prebase.js';
 
 export class Editorial extends ProtoM21Object implements Record<string, any> {
     static get className() { return 'music21.editorial.Editorial'; }

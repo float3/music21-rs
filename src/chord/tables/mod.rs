@@ -141,17 +141,16 @@ fn forte_index_to_inversions_available(card: usize, index: u8) -> Result<Vec<Sig
         return Err(Error::ChordTables(format!("index {index} not valid")));
     }
 
-    let mut inversions = vec![];
-    if let Some(entry) = FORTE[card].get(index as usize).and_then(Option::as_ref) {
-        // second value stored inversion status
-        if entry.invariance_vector()[1] > 0 {
-            inversions.push(Sign::Zero);
-        } else {
-            inversions.push(Sign::NegativeOne);
-            inversions.push(Sign::One);
-        }
-    }
-    Ok(inversions)
+    let entry = FORTE[card]
+        .get(index as usize)
+        .and_then(Option::as_ref)
+        .ok_or_else(|| Error::ChordTables(format!("index {index} not valid")))?;
+    // second value stored inversion status
+    Ok(if entry.invariance_vector()[1] > 0 {
+        vec![Sign::Zero]
+    } else {
+        vec![Sign::NegativeOne, Sign::One]
+    })
 }
 
 fn validate_address(address: (u8, u8, Option<i8>)) -> Result<(u8, u8, Sign), Error> {
@@ -649,6 +648,13 @@ pub fn address_of_pitch_classes(pitch_classes: &[u8]) -> Result<ChordTableAddres
 
 #[cfg(test)]
 mod tests {
+    /// There are twelve set classes of three notes, so no 3-13.
+    #[test]
+    fn a_number_past_the_last_set_class_is_an_error() {
+        assert!(super::inversions_available(3, 12).is_ok());
+        assert!(super::inversions_available(3, 13).is_err());
+        assert!(super::read_address(3, 13, None).is_err());
+    }
 
     #[test]
     fn the_address_helpers_read_the_tables_for_a_major_triad() {

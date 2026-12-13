@@ -19,21 +19,21 @@ import {
 } from 'vexflow';
 import * as MIDI from 'midicube';
 
-import * as prebase from './prebase';
-import * as base from './base';
-import * as pitch from './pitch';
-import * as beam from './beam';
-import {VFLyricAnnotation} from './vfShims';
+import * as prebase from './prebase.js';
+import * as base from './base.js';
+import * as pitch from './pitch.js';
+import * as beam from './beam.js';
+import {VFLyricAnnotation} from './vfShims.js';
 
-import {debug} from './debug';
-import {Music21Exception} from './exceptions21';
+import {debug} from './debug.js';
+import {Music21Exception} from './exceptions21.js';
 
 // imports just for typechecking
-import type * as articulations from './articulations';
-import type * as clef from './clef';
-import type * as expressions from './expressions';
-import type * as instrument from './instrument';
-import type * as tie from './tie';
+import type * as articulations from './articulations.js';
+import type * as clef from './clef.js';
+import type * as expressions from './expressions.js';
+import type * as instrument from './instrument.js';
+import type * as tie from './tie.js';
 
 
 export class NotRestException extends Music21Exception {

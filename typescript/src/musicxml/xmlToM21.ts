@@ -1,17 +1,17 @@
-import { hyphenToCamelCase, opFrac } from '../common';
-import * as chord from '../chord';
-import * as clef from '../clef';
-import * as duration from '../duration';
-import * as key from '../key';
-import * as meter from '../meter';
-import * as note from '../note';
-import * as pitch from '../pitch';
-import * as stream from '../stream';
-import * as tie from '../tie';
+import { hyphenToCamelCase, opFrac } from '../common.js';
+import * as chord from '../chord.js';
+import * as clef from '../clef.js';
+import * as duration from '../duration.js';
+import * as key from '../key.js';
+import * as meter from '../meter.js';
+import * as note from '../note.js';
+import * as pitch from '../pitch.js';
+import * as stream from '../stream.js';
+import * as tie from '../tie.js';
 
 // imports just for typing:
-import type { Music21Object } from '../base';
-import type { ProtoM21Object } from '../prebase';
+import type { Music21Object } from '../base.js';
+import type { ProtoM21Object } from '../prebase.js';
 
 const DEFAULTS = {
     divisionsPerQuarter: 32 * 3 * 3 * 5 * 7,

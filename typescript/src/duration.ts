@@ -8,11 +8,11 @@
  * Duration module.
  *
  */
-import { Music21Exception } from './exceptions21';
+import { Music21Exception } from './exceptions21.js';
 
-import * as common from './common';
-import { debug } from './debug';
-import * as prebase from './prebase';
+import * as common from './common.js';
+import { debug } from './debug.js';
+import * as prebase from './prebase.js';
 
 /**
  * Object mapping int to name, as in `{1: 'whole'}` etc.

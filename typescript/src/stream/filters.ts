@@ -1,7 +1,7 @@
-import { Music21Exception } from '../exceptions21';
-import type {Music21Object} from '../base';
-import type {StreamIteratorBase} from './iterator';
-import type {ClassFilterType} from '../types';
+import { Music21Exception } from '../exceptions21.js';
+import type {Music21Object} from '../base.js';
+import type {StreamIteratorBase} from './iterator.js';
+import type {ClassFilterType} from '../types.js';
 
 export class FilterException extends Music21Exception {}
 

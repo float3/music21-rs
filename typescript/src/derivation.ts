@@ -1,4 +1,4 @@
-import { Music21Object } from './base';  // just for typing
+import { Music21Object } from './base.js';  // just for typing
 
 export class Derivation {
     client: Music21Object;  // base.Music21Object

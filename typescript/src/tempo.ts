@@ -10,13 +10,13 @@
  */
 import * as MIDI from 'midicube';
 
-import * as prebase from './prebase';
-import * as base from './base';
-import * as duration from './duration';
+import * as prebase from './prebase.js';
+import * as base from './base.js';
+import * as duration from './duration.js';
 
-import { Music21Exception } from './exceptions21';
-import {common} from './main';
-import {sleep, to_el} from './common';
+import { Music21Exception } from './exceptions21.js';
+import {common} from './main.js';
+import {sleep, to_el} from './common.js';
 
 export class TempoException extends Music21Exception {}
 

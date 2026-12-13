@@ -2,15 +2,15 @@
  * music21j -- Javascript reimplementation of Core music21p features.
  * music21/stream/makeNotation -- notation making functions
  */
-import * as beam from '../beam';
-import * as clef from '../clef';
+import * as beam from '../beam.js';
+import * as clef from '../clef.js';
 
-import type * as meter from '../meter';
-import * as note from '../note';
-import type * as pitch from '../pitch';
-import * as stream from '../stream';
-import {StreamException} from '../stream';
-import {opFrac} from '../common';
+import type * as meter from '../meter.js';
+import * as note from '../note.js';
+import type * as pitch from '../pitch.js';
+import * as stream from '../stream.js';
+import {StreamException} from '../stream.js';
+import {opFrac} from '../common.js';
 
 export interface MakeBeamsOptions {
     inPlace?: boolean,

@@ -14,17 +14,17 @@
  */
 import * as MIDI from 'midicube';
 
-import { debug } from './debug';
+import { debug } from './debug.js';
 import '../css/midiPlayer.css';
 
-import * as chord from './chord';
-import * as common from './common';
-import defaults from './defaults';
-import * as instrument from './instrument';
-import * as note from './note';
-import {to_el} from './common';
+import * as chord from './chord.js';
+import * as common from './common.js';
+import defaults from './defaults.js';
+import * as instrument from './instrument.js';
+import * as note from './note.js';
+import {to_el} from './common.js';
 
-import type * as tempo from './tempo';
+import type * as tempo from './tempo.js';
 
 declare interface MIDIWindow extends Window {
     MIDI?: MIDI,

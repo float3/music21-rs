@@ -5,11 +5,11 @@
  * License: BSD
  */
 
-import * as common from './common';
-import { Music21Exception } from './exceptions21';
+import * as common from './common.js';
+import { Music21Exception } from './exceptions21.js';
 
 // for typing only...
-import type { Stream } from './stream';
+import type { Stream } from './stream.js';
 
 /**
  */

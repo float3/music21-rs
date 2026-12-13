@@ -8,13 +8,13 @@
  * Interval related objects
  *
  */
-import { debug } from './debug';
-import { Music21Exception } from './exceptions21';
+import { debug } from './debug.js';
+import { Music21Exception } from './exceptions21.js';
 
-import * as common from './common';
-import * as note from './note';
-import * as prebase from './prebase';
-import * as pitch from './pitch';
+import * as common from './common.js';
+import * as note from './note.js';
+import * as prebase from './prebase.js';
+import * as pitch from './pitch.js';
 
 export class IntervalException extends Music21Exception {}
 

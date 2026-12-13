@@ -7,8 +7,8 @@
  *
  */
 
-import * as prebase from './prebase';
-import { Music21Exception } from './exceptions21';
+import * as prebase from './prebase.js';
+import { Music21Exception } from './exceptions21.js';
 
 const VALID_TIE_TYPES = ['start', 'stop', 'continue', 'let-ring', 'continue-let-ring'];
 

@@ -1,5 +1,5 @@
-import * as chord from './chord';
-import * as key from './key';
+import * as chord from './chord.js';
+import * as key from './key.js';
 
 export class Harmony extends chord.Chord {
     static get className() { return 'music21.harmony.Harmony'; }

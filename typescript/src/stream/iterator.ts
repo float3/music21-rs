@@ -1,11 +1,11 @@
-import { StreamException } from '../exceptions21';
-import * as filters from './filters';
+import { StreamException } from '../exceptions21.js';
+import * as filters from './filters.js';
 
 // just for declaration
-import type { Music21Object } from '../base';
-import type { GeneralNote, NotRest } from '../note';
-import type { Part, Stream, Voice } from '../stream';
-import type {ClassFilterType} from '../types';
+import type { Music21Object } from '../base.js';
+import type { GeneralNote, NotRest } from '../note.js';
+import type { Part, Stream, Voice } from '../stream.js';
+import type {ClassFilterType} from '../types.js';
 
 const StopIterationSingleton = filters.StopIterationSingleton;
 

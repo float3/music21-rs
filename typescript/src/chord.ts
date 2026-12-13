@@ -11,17 +11,17 @@
 import { StaveNote as VFStaveNote } from 'vexflow';
 import * as MIDI from 'midicube';
 
-import { Music21Exception } from './exceptions21';
-import * as interval from './interval';
-import * as note from './note';
-import * as chordTables from './chordTables';
+import { Music21Exception } from './exceptions21.js';
+import * as interval from './interval.js';
+import * as note from './note.js';
+import * as chordTables from './chordTables.js';
 
 // imports for typing
-import * as pitch from './pitch';
-import type * as clef from './clef';
-import type * as instrument from './instrument';
-import type * as key from './key';
-import {VexflowNoteOptions} from './note';
+import * as pitch from './pitch.js';
+import type * as clef from './clef.js';
+import type * as instrument from './instrument.js';
+import type * as key from './key.js';
+import {VexflowNoteOptions} from './note.js';
 
 export { chordTables };
 
@@ -49,7 +49,7 @@ export class Chord extends note.NotRest {
     protected _chordTablesAddress: any = undefined;
     protected _chordTablesAddressNeedsUpdating: boolean = true; // only update when needed
 
-    constructor(notes?: string|string[]|note.Note|note.Note[]|pitch.Pitch|pitch.Pitch[]) {
+    constructor(notes?: string|string[]|number[]|note.Note|note.Note[]|pitch.Pitch|pitch.Pitch[]) {
         super();
         // Shallow clone shares Notes but gets a new _notes array.
         this._cloneCallbacks._notes = (
@@ -77,7 +77,7 @@ export class Chord extends note.NotRest {
             newObj._overrides = copied;
         };
 
-        let arrayNotes: Array<string|note.Note|pitch.Pitch>;
+        let arrayNotes: Array<string|number|note.Note|pitch.Pitch>;
         if (typeof notes === 'undefined') {
             arrayNotes = [];
         } else if (typeof notes === 'string') {
@@ -336,19 +336,19 @@ export class Chord extends note.NotRest {
      * runSort - Sort after running (default true)
      */
     add(
-        n: string|string[]|note.Note|note.Note[]|pitch.Pitch|pitch.Pitch[],
+        n: string|string[]|number|number[]|note.Note|note.Note[]|pitch.Pitch|pitch.Pitch[],
         runSort: boolean = true
     ): this {
-        let notes: Array<string|note.Note|pitch.Pitch>;
+        let notes: Array<string|number|note.Note|pitch.Pitch>;
         if (!(n instanceof Array)) {
-            notes = [<string|note.Note|pitch.Pitch> n];
+            notes = [<string|number|note.Note|pitch.Pitch> n];
         } else {
             notes = n;
         }
         for (const noteObj_StrOrNote of notes) {
             // takes in either a note or a pitch
             let noteObj: note.Note;
-            if (typeof noteObj_StrOrNote === 'string') {
+            if (typeof noteObj_StrOrNote === 'string' || typeof noteObj_StrOrNote === 'number') {
                 noteObj = new note.Note(noteObj_StrOrNote);
             } else if (noteObj_StrOrNote.isClassOrSubclass('Pitch')) {
                 const pitchObj = noteObj_StrOrNote;

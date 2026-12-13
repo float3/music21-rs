@@ -6,10 +6,10 @@
  */
 // future -- rewrite of Score and Part to Page, System, SystemPart
 //
-// import { base } from './base';
-// import { renderOptions } from './renderOptions';
+// import { base } from './base.js';
+// import { renderOptions } from './renderOptions.js';
 
-import * as stream from './stream';
+import * as stream from './stream.js';
 
 /**
  * Divide a part up into systems and fix the measure
