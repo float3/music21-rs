@@ -5,5 +5,5 @@
     "rootDir": ".",
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "test", "bench", "scripts"]
+  "include": ["assembled", "test", "bench", "scripts"]
 }

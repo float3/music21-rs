@@ -1,11 +1,11 @@
 /**
- * Times Music21TS on the cases `xtask bench` times music21 and the crate on.
+ * Times music21ts on the cases `xtask bench` times music21 and the crate on.
  * Writes one JSON row per case: its name, the answer as Python prints it, so
  * `xtask bench` can hold it to music21's, and the nanoseconds a run takes.
  * Run by `xtask bench`, against the built library.
  */
 
-import { Chord, init, Interval, Note, Pitch } from "../dist/index.js";
+import { chord, interval, note, pitch } from "../dist/music21ts.js";
 
 /** The chords `xtask bench` asks every chord question of. */
 const CHORDS = [
@@ -19,37 +19,41 @@ const CHORDS = [
 const REPEATS = 5;
 const BATCH_MS = 80;
 
-/** A case's answer is a string, or a number, or a list of either or of lists. */
-type Answer = string | number | Answer[];
+/** A case's answer is a plain value, or a list of them or of lists. */
+type Answer = string | number | boolean | Answer[];
 
-const overChords = (ask: (chord: Chord) => Answer) => (): Answer =>
-  CHORDS.map((names) => ask(Chord.fromString(names)));
+const overChords = (ask: (c: chord.Chord) => Answer) => (): Answer =>
+  CHORDS.map((names) => ask(new chord.Chord(names)));
 
 /** Named as in `xtask/src/bench.rs`, which is what pairs the two. */
 const CASES: Record<string, () => Answer> = {
-  "Pitch('C#4')": () => Pitch.fromName("C#4").nameWithOctave,
-  "Note('C#4')": () => Note.fromName("C#4").nameWithOctave,
-  "Interval('P5')": () => Interval.fromName("P5").directedName,
-  "Chord('C4 E4 G4')": () => Chord.fromString("C4 E4 G4").pitches.length,
-  "Chord.commonName": overChords((chord) => chord.commonName),
-  "Chord.inversion()": overChords((chord) => chord.inversion ?? "None"),
-  "Chord.forteClass": overChords((chord) => chord.forteClass ?? "N/A"),
-  "Chord.intervalVector": overChords((chord) => chord.intervalVector ?? []),
-  "Chord.orderedPitchClasses": overChords(
-    (chord) => chord.orderedPitchClasses,
-  ),
+  "Pitch('C#4')": () => new pitch.Pitch("C#4").nameWithOctave,
+  "Note('C#4')": () => new note.Note("C#4").nameWithOctave,
+  "Interval('P5')": () => new interval.Interval("P5").directedName,
+  "Chord('C4 E4 G4')": () => new chord.Chord("C4 E4 G4").pitches.length,
+  "Chord.commonName": overChords((c) => c.commonName),
+  "Chord.root()": overChords((c) => c.root().nameWithOctave),
+  "Chord.inversion()": overChords((c) => c.inversion()),
+  "Chord.forteClass": overChords((c) => c.forteClass),
+  "Chord.intervalVector": overChords((c) => c.intervalVector),
+  "Chord.isDominantSeventh()": overChords((c) => c.isDominantSeventh()),
+  "Chord.orderedPitchClasses": overChords((c) => c.orderedPitchClasses),
   "Pitch.transpose('M3')": () =>
-    Pitch.fromName("C#4").transpose("M3").nameWithOctave,
+    new pitch.Pitch("C#4").transpose("M3").nameWithOctave,
   "Pitch.frequency": () =>
-    Math.round(Pitch.fromName("A4").frequency * 1e6) / 1e6,
+    Math.round(new pitch.Pitch("A4").frequency * 1e6) / 1e6,
   "Interval(p1, p2)": () =>
-    Interval.between(Pitch.fromName("C4"), Pitch.fromName("A-5")).directedName,
+    new interval.Interval(new pitch.Pitch("C4"), new pitch.Pitch("A-5"))
+      .directedName,
 };
 
 /** An answer as Python's `str()` writes it. */
 function pythonText(answer: Answer, floats: boolean): string {
   if (typeof answer === "string") {
     return answer;
+  }
+  if (typeof answer === "boolean") {
+    return answer ? "True" : "False";
   }
   if (typeof answer === "number") {
     return floats && Number.isInteger(answer) ? `${answer}.0` : `${answer}`;
@@ -81,8 +85,6 @@ function nanoseconds(run: () => Answer): number {
   }
   return best * 1e6;
 }
-
-await init();
 
 const rows = Object.entries(CASES).map(([name, run]) => ({
   case: name,

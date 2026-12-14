@@ -6,7 +6,7 @@
 [![npm](https://img.shields.io/npm/v/music21ts.svg)](https://www.npmjs.com/package/music21ts)
 [![music21 members in the crate](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-crate.json)](https://hilll.dev/music21-rs/reports/#ported)
 [![music21 doctests passing](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-doctests.json)](https://hilll.dev/music21-rs/reports/#doctests)
-[![Music21TS coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-typescript.json)](https://hilll.dev/music21-rs/reports/typescript/#coverage)
+[![music21ts coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-typescript.json)](https://hilll.dev/music21-rs/reports/typescript/#coverage)
 
 a rust port of the analysis half of
 [music21](https://github.com/cuthbertLab/music21): pitches, intervals, chords,
@@ -15,13 +15,13 @@ durations, meters, clefs, articulations, ornaments, tone rows, sieves, tempo
 marks and voice leading. it keeps music21's data
 model and answers, so a chord is named, a numeral realized and a scale spelled
 as music21 does it. the same code is also packaged for Python, in
-[python/](./python/README.md), and for TypeScript, as Music21TS in
+[python/](./python/README.md), and for TypeScript, as music21ts in
 [typescript/](./typescript/README.md).
 
 the [reports page](https://hilll.dev/music21-rs/reports/) has the full
 numbers: every music21 method and whether it is ported, the doctest and test
 suite results, coverage, benchmarks and sizes, refreshed on every push. the
-crate, the wheel and Music21TS each have a page there.
+crate, the wheel and music21ts each have a page there.
 
 ## coverage of music21
 
@@ -254,11 +254,12 @@ the tuning code has no counterpart in music21:
 
 ## typescript
 
-[typescript/](./typescript/) is Music21TS, the `music21ts` npm package: the
-crate compiled to wasm, with classes for pitches, notes, intervals, keys,
-chords, roman numerals, scales and tiny notation. its classes and members have
-music21's names and answers, and its `raw` export has every function of the
-engine. the browser demos run on it. its
+[typescript/](./typescript/) is music21ts, the `music21ts` npm package: a
+drop-in replacement for [music21j](https://github.com/cuthbertLab/music21j),
+with notation and playback. it is built from
+[our fork](https://github.com/float3/music21j) of music21j, whose theory code is
+being replaced by the crate, compiled to wasm; the chord tables are so far.
+music21j's own tests run on it. the browser demos use its engine, `music21ts/engine`. its
 [report](https://hilll.dev/music21-rs/reports/typescript/) has its tests,
 their coverage, and its speed beside music21's.
 
@@ -323,7 +324,8 @@ cargo run --release -p xtask --features python -- music21-suite
 # the wheel's table of where music21 keeps each name (`homes` rewrites it)
 cargo run --release -p xtask --features python -- homes --check
 
-# Music21TS, which needs wasm-pack and Node 22.18 or later
+# music21ts, which needs wasm-pack, Node 22.18 or later, Chrome and the
+# music21j submodule
 npm --prefix typescript ci
 npm --prefix typescript run build
 npm --prefix typescript run typecheck

@@ -7,3 +7,8 @@
 	url = https://github.com/PLAINSOUND/hexatone.git
 	shallow = true
 	branch = main
+[submodule "music21j"]
+	path = music21j
+	url = https://github.com/float3/music21j.git
+	branch = master
+	shallow = true

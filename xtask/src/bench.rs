@@ -97,7 +97,7 @@ struct Timing {
     /// The crate with no Python in the way, where the case has a counterpart.
     #[serde(skip_serializing_if = "Option::is_none")]
     music21_rs_native_ns: Option<f64>,
-    /// Music21TS in Node, where the case has a counterpart there.
+    /// music21ts in Node, where the case has a counterpart there.
     #[serde(skip_serializing_if = "Option::is_none")]
     music21_ts_ns: Option<f64>,
     speedup: f64,
@@ -112,7 +112,7 @@ struct LibraryTiming {
     ns: f64,
 }
 
-/// Times Music21TS on the cases it has, against the library as last built.
+/// Times music21ts on the cases it has, against the library as last built.
 /// Where that cannot be done the column is left out, and the reason printed.
 fn time_library(workspace_root: &Path) -> Vec<LibraryTiming> {
     let directory = workspace_root.join(LIBRARY);
@@ -128,7 +128,7 @@ fn time_library(workspace_root: &Path) -> Vec<LibraryTiming> {
             Err(err) => format!("its output does not parse ({err})"),
         },
     };
-    println!("Music21TS is not timed: {problem}\n");
+    println!("music21ts is not timed: {problem}\n");
     Vec::new()
 }
 
@@ -339,7 +339,7 @@ pub fn run(workspace_root: &Path, json: Option<PathBuf>) -> Result<i32, Box<dyn 
                     "music21",
                     "crate",
                     "wheel",
-                    "Music21TS",
+                    "music21ts",
                     "speedup"
                 );
             }
@@ -392,10 +392,10 @@ pub fn run(workspace_root: &Path, json: Option<PathBuf>) -> Result<i32, Box<dyn 
             .iter()
             .filter(|row| !results.iter().any(|timing| timing.case == row.case));
         for row in unpaired {
-            println!("\nMusic21TS's case {} pairs with none timed here", row.case);
+            println!("\nmusic21ts's case {} pairs with none timed here", row.case);
         }
         for (name, expected, answer) in &library_disagreed {
-            println!("\n{name}: not timed on Music21TS: music21 {expected} vs {answer}");
+            println!("\n{name}: not timed on music21ts: music21 {expected} vs {answer}");
         }
 
         if !disagreed.is_empty() {

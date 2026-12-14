@@ -707,15 +707,20 @@ jobs:
       - name: Cargo check
         run: cargo check --workspace --all-targets --locked
 
-  # Music21TS: the engine compiled to wasm, the library over it, and its tests.
+  # music21ts: the engine compiled to wasm, the library over it, and its tests.
   typescript:
     name: TypeScript
     runs-on: ubuntu-latest
     needs: proven
     if: needs.proven.outputs.skip != 'true'
     steps:
+      # music21ts is built from music21j, and its tests are music21j's. They
+      # run in the image's Chrome.
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Check out music21j
+        run: git submodule update --init music21j
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -766,7 +771,7 @@ jobs:
           npm init --yes >/dev/null
           npm install "$RUNNER_TEMP"/music21ts-*.tgz
           answer="$(node --input-type=module --eval \
-            'import { init, Chord } from "music21ts"; await init(); console.log(Chord.fromString("C4 E4 G4").commonName);')"
+            'import { chord } from "music21ts"; console.log(new chord.Chord("C4 E4 G4").commonName);')"
           [[ "$answer" == "major triad" ]] || { echo "the packed library answered: $answer"; exit 1; }
 
   msrv:
@@ -1045,7 +1050,7 @@ jobs:
           cache: npm
           cache-dependency-path: typescript/package-lock.json
 
-      # Builds Music21TS, copies it beside the pages and compiles them.
+      # Builds music21ts, copies it beside the pages and compiles them.
       - name: Build the demo pages
         run: |
           npm --prefix typescript ci
@@ -1101,8 +1106,8 @@ jobs:
               "index.html",
               "chord/index.html",
               "chords/index.html",
-              "music21ts/index.js",
-              "music21ts/generated/music21_wasm_bg.wasm",
+              "music21ts/engine/index.js",
+              "music21ts/engine/generated/music21_wasm_bg.wasm",
               "help-tooltips.js",
               "dom.js",
               "theme.css",
@@ -1136,15 +1141,15 @@ jobs:
               "reports/wheel/index.html": ["../../theme.css", "../../theme.js", "../index.html"],
               "theme.css": ["--accent", ":root[data-theme=\"dark\"]", ".theme-toggle"],
               "chord/index.html": ["./app.js", "../theme.css", "../chords/", "../polyrhythm/"],
-              "chord/app.js": ["../help-tooltips.js", "../theme.js", "../music21ts/index.js"],
+              "chord/app.js": ["../help-tooltips.js", "../theme.js", "../music21ts/engine/index.js"],
               "chords/index.html": ["./app.js", "../theme.css", "../chord/"],
-              "chords/app.js": ["../help-tooltips.js", "../theme.js", "../music21ts/index.js"],
+              "chords/app.js": ["../help-tooltips.js", "../theme.js", "../music21ts/engine/index.js"],
               "polyrhythm/index.html": ["./app.js", "../theme.css"],
               "polyrhythm/app.js": ["../help-tooltips.js", "../theme.js"],
               "tuning/index.html": ["./app.js", "../theme.css"],
               "tuning/app.js": ["../theme.js"],
               "score/index.html": ["./app.js", "../theme.css", "abcjs@"],
-              "score/app.js": ["../theme.js", "../music21ts/index.js"],
+              "score/app.js": ["../theme.js", "../music21ts/engine/index.js"],
           }
 
           for name, needles in file_checks.items():
@@ -1156,7 +1161,7 @@ jobs:
 
           # The report here may be the feature half alone, which has no
           # coverage and no timings, or an older commit's, from before
-          # Music21TS had a page, so none of these can simply be required.
+          # music21ts had a page, so none of these can simply be required.
           # What can be required is that the report and its pages agree: a
           # report that links to one must ship it.
           report = (root / "reports/index.html").read_text(encoding="utf-8")
@@ -1255,7 +1260,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      # Music21TS is the crate compiled to wasm.
+      # music21ts is the crate compiled to wasm.
       - name: Install the wasm target
         run: rustup target add wasm32-unknown-unknown
 
@@ -1266,7 +1271,7 @@ jobs:
           cache: npm
           cache-dependency-path: typescript/package-lock.json
 
-      - name: Install Music21TS's dependencies
+      - name: Install music21ts's dependencies
         run: npm --prefix typescript ci
 
       # The coverage run is on nightly, since cargo-llvm-cov's `--doctests`
@@ -1870,6 +1875,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Check out music21j
+        run: git submodule update --init music21j
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable

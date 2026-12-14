@@ -1,9 +1,9 @@
-# Music21TS
+# music21ts
 
 [![npm](https://img.shields.io/npm/v/music21ts.svg)](https://www.npmjs.com/package/music21ts)
-[![Music21TS coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-typescript.json)](https://hilll.dev/music21-rs/reports/typescript/#coverage)
+[![music21ts coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-typescript.json)](https://hilll.dev/music21-rs/reports/typescript/#coverage)
 
-Music theory for TypeScript: [music21-rs](https://github.com/float3/music21-rs), a Rust port of [music21](https://github.com/cuthbertLab/music21), compiled to WebAssembly. Works in browsers and in Node 20 or later.
+Music theory, notation and playback for TypeScript: a drop-in replacement for [music21j](https://github.com/cuthbertLab/music21j), the JavaScript version of [music21](https://github.com/cuthbertLab/music21). It is music21j's source, with its theory code being replaced by [music21-rs](https://github.com/float3/music21-rs), a Rust port of music21, compiled to WebAssembly. The chord tables are replaced so far. music21j's own tests run on it unmodified, and all pass.
 
 ```sh
 npm install music21ts
@@ -12,37 +12,62 @@ npm install music21ts
 ## Usage
 
 ```ts
-import { init, Chord, Interval, Key, Note, Pitch, RomanNumeral, Scale, TinyNotation } from "music21ts";
+import { chord, interval, key, pitch, roman, tinyNotation } from 'music21ts';
 
-await init();
+const c = new chord.Chord('C4 E4 G4');
+c.commonName; // 'major triad'
+c.forteClass; // '3-11B'
+c.pitches.map(p => p.midi); // [60, 64, 67]
 
-const pitch = Pitch.fromName("C4");
-pitch.midi; // 60
-pitch.frequency; // 261.6255653005985
-pitch.transpose("P5").nameWithOctave; // "G4"
+const p = new pitch.Pitch('C4');
+p.frequency; // 261.6255653005986
+p.transpose('P5').nameWithOctave; // 'G4'
 
-Note.fromName("E-4", 1.5).quarterLength; // 1.5
-Interval.betweenNames("C4", "E-4").name; // "m3"
-Key.fromName("b-").mode; // "minor"
+new interval.Interval(new pitch.Pitch('C4'), new pitch.Pitch('E-4')).name; // 'm3'
+new key.Key('b-').mode; // 'minor'
+new roman.RomanNumeral('V7', 'g').pitches.map(p => p.name); // ['D', 'F#', 'A', 'C']
 
-const chord = Chord.fromString("C4 E4 G4");
-chord.commonName; // "major triad"
-chord.pitches.map((p) => p.midi); // [60, 64, 67]
-
-RomanNumeral.realize("V65/V", "g").pitches; // ["C#5", "E5", "G5", "A5"]
-Scale.realize("MajorScale", "C4").pitchNames; // ["C", "D", "E", "F", "G", "A", "B", "C"]
-TinyNotation.parse("c4 e4 g4").map((el) => el.nameWithOctave); // ["C4", "E4", "G4"]
+const s = tinyNotation.TinyNotation('3/4 c4 e4 g4');
+s.flatten().notes.length; // 3
 ```
 
-`init()` loads the WebAssembly file beside the module, once. If a bundler moves that file, pass its URL: `init(url)`. Classes and members have music21's names and give its answers. Flats are read as `-` or `b` and written `b`: `Bb4`.
+In a page, `s.appendNewDOM(element)` draws the stream and `s.playStream()` plays it. The styles are in `music21ts/music21ts.css`.
 
-`raw` holds every function of the engine under its own snake_case name, including those no class wraps: scores, MusicXML, tuning systems, Harte chords, tone rows. The [browser demos](https://hilll.dev/music21-rs/) use it. It may change in any release.
+With a script tag, everything is under the global `music21`:
 
-The [reports page](https://hilll.dev/music21-rs/reports/typescript/) has its tests and their coverage, the music21 members it has, its speed beside music21's and its size.
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/music21ts/dist/music21ts.css" />
+<script src="https://cdn.jsdelivr.net/npm/music21ts"></script>
+```
+
+## Coming from music21j
+
+Import `music21ts` where you imported `music21j`. The modules, classes and members have the same names. What differs:
+
+- The module build loads its WebAssembly file while it is imported, with a top-level `await`, so a bundler must target ES2022 or later. The script build has the file inside.
+- It is imported in Node 20 or later too. There, whatever needs a page does not work: drawing, playback and writing MusicXML.
+- Installing it does not download music21j's soundfonts, about 90 MB. Playback looks for them where music21j does.
+- `Chord` takes numbers, and `Pitch` has `transpose`, as in music21.
+- The licence is AGPL-3.0, not BSD.
+
+## The engine alone
+
+`music21ts/engine` has every function of the Rust engine under its own snake_case name, with no DOM and none of music21j: tuning systems, Harte chords, tone rows, adaptive scores. The [browser demos](https://hilll.dev/music21-rs/) use it. It may change in any release.
+
+```js
+import { init, raw } from 'music21ts/engine';
+
+await init();
+raw.forte_prime_form(3, 11);
+```
+
+`init()` loads the WebAssembly file beside the module, once. If a bundler moves that file, pass its URL: `init(url)`.
+
+The [reports page](https://hilll.dev/music21-rs/reports/typescript/) has the tests and their coverage, the music21 members it has, its speed beside music21's and its size.
 
 ## Building
 
-Needs Rust with the `wasm32-unknown-unknown` target, [wasm-pack](https://rustwasm.github.io/wasm-pack/) and Node 22.18 or later.
+The source is the `music21j` submodule (`git submodule update --init music21j`), with the modules in `src/` in place of music21j's own. The build puts the two together in `assembled/`. It needs Rust with the `wasm32-unknown-unknown` target, [wasm-pack](https://rustwasm.github.io/wasm-pack/) and Node 22.18 or later. The tests need Chrome.
 
 ```sh
 npm ci
@@ -52,4 +77,4 @@ npm test
 
 ## License
 
-AGPL-3.0-only.
+AGPL-3.0-only. The parts from music21j are copyright Michael Scott Asato Cuthbert, under the BSD 3-clause license in [LICENSE-music21j](LICENSE-music21j).

@@ -119,7 +119,7 @@ playButton.addEventListener("click", async () => {
 
 async function start() {
     try {
-        const module = await import(new URL("../music21ts/index.js", window.location.href).href);
+        const module = await import(new URL("../music21ts/engine/index.js", window.location.href).href);
         await module.init();
         wasm = module.raw;
         historical = wasm.historical_rows();
