@@ -3,8 +3,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { chord, key, pitch, roman, scale } from '../dist/music21ts.js';
+import {
+    chord, duration, key, note, pitch, roman, scale, stream, tinyNotation,
+} from '../dist/music21ts.js';
 import { raw } from '../dist/engine/index.js';
+import type { Placed } from '../dist/members/stream.js';
 
 const STEPS = 'CDEFGAB';
 const NAMES = [...STEPS].flatMap(step => [`${step}-`, step, `${step}#`]);
@@ -145,4 +148,47 @@ test('a chord is named in a key, or in its own', () => {
     assert.equal(named('A-3 C4 E-4 F#4', 'c'), 'Ger65 in c minor');
     assert.equal(named('E4 G4 C5'), 'I6 in C major');
     assert.equal(roman.romanNumeralFromChord(new chord.Chord()).figure, '');
+});
+
+test('a stream says where its elements stand', () => {
+    const score = tinyNotation.TinyNotation('3/4 c4 d8 e8 f4 g2.');
+    const g = score.recurse().getElementsByClass('Note').last();
+    const places: Placed[] = score.placed();
+
+    const notes = places.filter(place => place.element.isClassOrSubclass('Note'));
+    assert.deepEqual(notes.map(place => place.offset), [0, 1, 1.5, 2, 3]);
+    assert.deepEqual(notes.map(place => place.measureNumber), [1, 1, 1, 1, 2]);
+    assert.deepEqual(notes.map(place => place.beat), [1, 2, 2.5, 3, 1]);
+    assert.equal(notes[2].beatStr, '2 1/2');
+    assert.equal(notes[2].beatDuration.quarterLength, 1);
+    assert.ok(notes[0].beatStrength > notes[1].beatStrength);
+    assert.equal(notes[4].element, g);
+});
+
+test('an element in two streams has its place in each', () => {
+    const n = new note.Note('C4');
+    const early = new stream.Stream();
+    const late = new stream.Stream();
+    early.insert(1, n);
+    late.insert(5, n);
+    const [first] = early.placed();
+    assert.equal(first.element, n);
+    assert.equal(first.offset, 1);
+    assert.equal(first.measureNumber, undefined);
+    assert.ok(Number.isNaN(first.beat));
+    assert.equal(late.placed()[0].offset, 5);
+});
+
+test('the crate\'s decisions hold here too', () => {
+    // A flat may be written b wherever a name is read.
+    assert.equal(new key.Key('Bb').stringInfo(), 'B- major');
+    assert.equal(new roman.RomanNumeral('V', 'Eb').root()!.name, 'B-');
+
+    // Values are equal by value, and no accidental is a natural.
+    assert.ok(new pitch.Pitch('C4').eq(new pitch.Pitch('Cn4')));
+    assert.ok(!new pitch.Pitch('C4').eq(new pitch.Pitch('C#4')));
+    assert.ok(new note.Note('C4').eq(new note.Note('C4')));
+
+    // No length is negative.
+    assert.throws(() => new duration.Duration(-1), /negative/);
 });

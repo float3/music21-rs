@@ -261,6 +261,18 @@ impl TextBox {
         self.style.is_some()
     }
 
+    /// Equal with the same words on the same page.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| {
+            mine.content == theirs.content && mine.page == theirs.page
+        })
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     /// music21's `_reprInternal`: the words, cut at ten characters.
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         // The words as Python writes a string, cut short past ten.

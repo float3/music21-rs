@@ -13,3 +13,4 @@ export * from './main.js';
 
 import './members/chord.js';
 import './members/roman.js';
+import './members/stream.js';

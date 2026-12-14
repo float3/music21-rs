@@ -410,8 +410,37 @@ impl ElementWrapper {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        (slf.as_ptr() as usize >> 4) as isize
+        identity(slf.as_any())
     }
+}
+
+/// Whether `other` is of `slf`'s class, says the same and lasts as long:
+/// how music21 compares elements.
+pub(crate) fn alike<T: PyClass>(
+    slf: &Bound<'_, T>,
+    other: &Bound<'_, PyAny>,
+    says_the_same: impl Fn(&T, &T) -> bool,
+) -> PyResult<bool> {
+    let me = slf.as_any();
+    if !other.is_instance(&me.get_type())? {
+        return Ok(false);
+    }
+    let theirs = other.cast::<T>()?;
+    if !says_the_same(&slf.borrow(), &theirs.borrow()) {
+        return Ok(false);
+    }
+
+    // Not every element of the package's has a length to compare.
+    match (me.getattr("duration"), other.getattr("duration")) {
+        (Ok(mine), Ok(theirs)) => mine.eq(theirs),
+        _ => Ok(true),
+    }
+}
+
+/// The hash music21 gives what can change: the object's own, whatever it
+/// equals.
+pub(crate) fn identity(object: &Bound<'_, PyAny>) -> isize {
+    (object.as_ptr() as usize >> 4) as isize
 }
 
 /// The names music21 collects from every `equalityAttributes` along a
