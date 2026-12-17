@@ -65,7 +65,7 @@ required-features = ["musicxml"]
 
 [dependencies]
 fraction = "0.17.0"
-itertools = "0.15.0"
+itertools = "0.16.0"
 num = "0.4.3"
 num-traits = "0.2.19"
 ordered-float = "5.5.0"
