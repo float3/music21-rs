@@ -585,7 +585,7 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2138](https://github.com/cuthbertLab/music21/pull/2138):
   Give figured-bass realizations their own pitches.
 - [cuthbertLab/music21#2139](https://github.com/cuthbertLab/music21/pull/2139):
-  Read NWC Dur2/Pos2 chord notes and rest chords at the same offset (open).
+  Read NWC Dur2/Pos2 chord notes and rest chords at the same offset.
 - [cuthbertLab/music21#2140](https://github.com/cuthbertLab/music21/pull/2140):
   Build harmonic minor from its own intervals.
 - [cuthbertLab/music21#2141](https://github.com/cuthbertLab/music21/pull/2141):
