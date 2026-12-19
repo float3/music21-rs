@@ -672,9 +672,11 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2201](https://github.com/cuthbertLab/music21/pull/2201):
   meter: name the replacement when item assignment or load() is used.
 - [cuthbertLab/music21#2202](https://github.com/cuthbertLab/music21/pull/2202):
-  meter: bound the meter caches and keep frozen hashes (open).
+  meter: bound the meter caches and keep frozen hashes.
 - [cuthbertLab/music21#2204](https://github.com/cuthbertLab/music21/pull/2204):
   meter: rename in-place methods so old calls raise.
+- [cuthbertLab/music21#2216](https://github.com/cuthbertLab/music21/pull/2216):
+  Ignore Nix files in .gitignore.
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
   `chordToXml` sorting a copy of the chord and discarding it.
 - [PLAINSOUND/hexatone#3](https://github.com/PLAINSOUND/hexatone/pull/3):
