@@ -913,7 +913,7 @@ impl Beam {
     /// music21 restores hashing on identity where it defines equality, so
     /// that a set or a dictionary can hold one of these however it compares.
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     /// A copy as an object of the class it was asked on: music21 compares
@@ -1406,7 +1406,7 @@ impl Beams {
     /// music21 restores hashing on identity where it defines equality, so
     /// that a set or a dictionary can hold one of these however it compares.
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     /// A copy as an object of the class it was asked on: music21 compares
@@ -1785,7 +1785,7 @@ impl Volume {
     /// music21 restores hashing on identity where it defines equality, so
     /// that a set or a dictionary can hold one of these however it compares.
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     fn __repr__(&self) -> String {

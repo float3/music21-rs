@@ -175,6 +175,16 @@ impl SenzaMisuraTimeSignature {
         crate::base::built(TimeSignatureBase).add_subclass(Self { text })
     }
 
+    /// Equal where what is written is.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| mine.text == theirs.text)
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     fn __repr__(&self) -> String {
         match &self.text {
             Some(text) => format!("<music21.meter.SenzaMisuraTimeSignature {text}>"),
@@ -441,6 +451,22 @@ impl TimeSignature {
     fn set_denominator(&mut self, py: Python<'_>, denominator: u64) -> PyResult<()> {
         let ratio = format!("{}/{denominator}", self.inner.numerator());
         self.resetValues(py, Some(ratio), None)
+    }
+
+    /// Equal as music21 compares meters: `2/2` is not `cut`, `2+3/8` not
+    /// `3+2/8`, and `fast 6/8` not `6/8`.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| {
+            let (mine, theirs) = (&mine.inner, &theirs.inner);
+            mine.symbol().unwrap_or_default() == theirs.symbol().unwrap_or_default()
+                && mine.ratio_string() == theirs.ratio_string()
+                && mine.beat_count() == theirs.beat_count()
+        })
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
     }
 
     /// How music21 writes a meter: `<music21.meter.TimeSignature 3/4>`.

@@ -1,5 +1,7 @@
 //! What music21ts has of music21, read from its TypeScript source: music21j's,
-//! with the modules in `typescript/src` in place of its own.
+//! with the modules in `typescript/src` in place of its own, the members in
+//! `typescript/src/members` added to its classes and the functions in
+//! `typescript/src/functions` added to its modules.
 //!
 //! Its modules, classes and members are named as music21's are, so each is
 //! looked for as written: `chord.Chord.commonName`, in `chord.ts`.
@@ -18,7 +20,15 @@ const MUSIC21J: &str = "music21j/src";
 const INDENT: &str = "    ";
 
 /// What may stand before a public member's name.
-const MODIFIERS: [&str; 6] = ["static ", "readonly ", "async ", "get ", "set ", "* "];
+const MODIFIERS: [&str; 7] = [
+    "override ",
+    "static ",
+    "readonly ",
+    "async ",
+    "get ",
+    "set ",
+    "* ",
+];
 
 /// What the library exports, by module: `chord` for `chord.ts`.
 pub struct Library {
@@ -44,25 +54,43 @@ impl Library {
     /// or that music21j is formatted in a way this does not read.
     pub fn read(workspace_root: &Path) -> Result<Self, Box<dyn Error>> {
         let own = workspace_root.join(LIBRARY).join("src");
-        let mut modules = BTreeMap::new();
-        for folder in [workspace_root.join(MUSIC21J), own] {
-            let entries = fs::read_dir(&folder)
-                .map_err(|err| format!("{} is unreadable: {err}", folder.display()))?;
-            for entry in entries {
-                let path = entry?.path();
-                if path.extension().is_some_and(|extension| extension == "ts")
-                    && let Some(name) = path.file_stem().and_then(|stem| stem.to_str())
-                {
-                    modules.insert(name.to_string(), Module::read(&fs::read_to_string(&path)?));
-                }
-            }
-        }
+        let mut modules = read_modules(&workspace_root.join(MUSIC21J))?;
+        let members = read_modules(&own.join("members"))?;
+        let functions = read_modules(&own.join("functions"))?;
+        modules.extend(read_modules(&own)?);
 
-        let library = Self { modules };
+        let mut library = Self { modules };
+        library.add_members(members);
+        library.add_functions(functions);
         if !library.has_member("chord", "Chord", "commonName") {
             return Err(format!("no Chord.commonName was read from {MUSIC21J}").into());
         }
         Ok(library)
+    }
+
+    /// Adds what the classes of `members/chord.ts` declare to `chord.ts`'s.
+    fn add_members(&mut self, members: BTreeMap<String, Module>) {
+        for (name, module) in members {
+            let Some(original) = self.modules.get_mut(&name) else {
+                continue;
+            };
+            for (class, added) in module.classes {
+                if let Some(class) = original.classes.get_mut(&class) {
+                    class.members.extend(added.members);
+                }
+            }
+        }
+    }
+
+    /// Adds the functions of `functions/roman.ts` to `roman.ts`'s.
+    fn add_functions(&mut self, functions: BTreeMap<String, Module>) {
+        for (name, module) in functions {
+            self.modules
+                .entry(name)
+                .or_default()
+                .functions
+                .extend(module.functions);
+        }
     }
 
     pub fn has_class(&self, module: &str, class: &str) -> bool {
@@ -93,6 +121,22 @@ impl Library {
     fn class(&self, module: &str, class: &str) -> Option<&Class> {
         self.modules.get(module)?.classes.get(class)
     }
+}
+
+/// Every TypeScript module in a folder, by name.
+fn read_modules(folder: &Path) -> Result<BTreeMap<String, Module>, Box<dyn Error>> {
+    let mut modules = BTreeMap::new();
+    let entries =
+        fs::read_dir(folder).map_err(|err| format!("{} is unreadable: {err}", folder.display()))?;
+    for entry in entries {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "ts")
+            && let Some(name) = path.file_stem().and_then(|stem| stem.to_str())
+        {
+            modules.insert(name.to_string(), Module::read(&fs::read_to_string(&path)?));
+        }
+    }
+    Ok(modules)
 }
 
 impl Module {
@@ -217,6 +261,41 @@ export abstract class Music21Object {
         assert!(!library.has_function("note", "loose"));
         assert!(!library.has_member("note", "NotRest", "secret"));
         assert!(!library.has_member("note", "NotRest", "constructor"));
+    }
+
+    #[test]
+    fn added_members_join_the_class_they_are_for() {
+        const MEMBERS: &str = "\
+export class Note extends note.Note {
+    override get fullName(): string {
+        return '';
+    }
+}
+";
+        let mut library = library();
+        library.add_members(BTreeMap::from([(
+            "note".to_string(),
+            Module::read(MEMBERS),
+        )]));
+        assert!(library.has_member("note", "Note", "fullName"));
+        assert!(library.has_member("note", "Note", "volume"));
+        assert!(!library.has_member("note", "NotRest", "fullName"));
+    }
+
+    #[test]
+    fn added_functions_join_the_module_they_are_for() {
+        const FUNCTIONS: &str = "\
+export function noteFromName(name: string): Note {
+    return new Note(name);
+}
+";
+        let mut library = library();
+        library.add_functions(BTreeMap::from([(
+            "note".to_string(),
+            Module::read(FUNCTIONS),
+        )]));
+        assert!(library.has_function("note", "noteFromName"));
+        assert!(library.has_class("note", "Note"));
     }
 
     #[test]

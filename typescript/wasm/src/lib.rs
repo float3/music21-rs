@@ -10,7 +10,10 @@ use std::{collections::BTreeSet, fmt};
 use wasm_bindgen::prelude::*;
 
 mod chord_tables;
+mod chords;
 mod listen;
+mod placing;
+mod romans;
 mod score;
 
 const PITCH_CLASSES: u8 = 12;

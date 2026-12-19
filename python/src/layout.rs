@@ -213,6 +213,16 @@ impl ScoreLayout {
         self.inner.tenths_to_millimeters(tenths)
     }
 
+    /// Equal where everything it lays out is.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| mine.inner == theirs.inner)
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     /// music21's `LayoutBase._reprInternal`, which says nothing: a score
     /// layout is `<music21.layout.ScoreLayout>`.
     fn __repr__(&self) -> &'static str {
@@ -452,6 +462,16 @@ impl PageLayout {
         self.inner.is_new = value;
     }
 
+    /// Equal where everything it lays out is.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| mine.inner == theirs.inner)
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     fn __repr__(&self) -> &'static str {
         "<music21.layout.PageLayout>"
     }
@@ -616,6 +636,16 @@ impl SystemLayout {
     #[setter]
     fn set_isNew(&mut self, #[pyo3(from_py_with = crate::truthy_or_none)] value: Option<bool>) {
         self.inner.is_new = value;
+    }
+
+    /// Equal where everything it lays out is.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| mine.inner == theirs.inner)
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
     }
 
     fn __repr__(&self) -> &'static str {
@@ -808,6 +838,16 @@ impl StaffLayout {
     #[setter]
     fn set_hidden(&mut self, #[pyo3(from_py_with = crate::truthy_or_none)] value: Option<bool>) {
         self.inner.hidden = value;
+    }
+
+    /// Equal where everything it lays out is.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| mine.inner == theirs.inner)
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
     }
 
     /// music21's `_reprInternal`, which writes each measurement as Python

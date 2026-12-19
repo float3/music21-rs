@@ -1,10 +1,11 @@
 /**
  * Puts the library's source together in `assembled/`: music21j's, from its
- * submodule, with the modules in `src/` in place of its own. Also copies the
- * other files of music21j's that the package ships.
+ * submodule, with the modules in `src/` in place of its own and the functions
+ * in `src/functions/` added to the modules they are named after. Also copies
+ * the other files of music21j's that the package ships.
  */
 
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,6 +34,11 @@ for (const name of readdirSync(assembled, { recursive: true, encoding: "utf8" })
         const path = resolve(assembled, name);
         writeFileSync(path, readFileSync(path, "utf8").replace(BARE_IMPORT, "$1$2.js'"));
     }
+}
+
+for (const name of readdirSync(resolve(root, "src/functions"))) {
+    const module = name.replace(/\.ts$/, "");
+    appendFileSync(resolve(assembled, name), `\nexport * from './functions/${module}.js';\n`);
 }
 
 for (const [from, to] of Object.entries(SHIPPED)) {

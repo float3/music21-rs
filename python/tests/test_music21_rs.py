@@ -13104,3 +13104,68 @@ def test_an_installed_wheel_reads_music21s_own_cached_scores(tmp_path):
     installed = subprocess.run([sys.executable, "-c", count, "install"], capture_output=True, text=True)
     assert installed.returncode == 0, installed.stderr
     assert installed.stdout.split() == plain.stdout.split()
+
+
+# How to build each class, and the arguments of one that is not its equal.
+# Equality on values is the crate's decision (DECISIONS.md), and music21's.
+VALUE_EQUAL = [
+    ("Barline", ("double",), ("final",)),
+    ("Duration", (1.5,), (1.0,)),
+    ("DurationTuple", ("quarter", 0, 1.0), ("half", 0, 2.0)),
+    ("Dynamic", ("f",), ("p",)),
+    ("Fermata", (), None),
+    ("Interval", ("P5",), ("P4",)),
+    ("Key", ("C",), ("G",)),
+    ("MetronomeMark", (None, 60), (None, 90)),
+    ("Mordent", (), None),
+    ("Note", ("C4",), ("C#4",)),
+    ("PageLayout", (), None),
+    ("Pitch", ("C4",), ("C#4",)),
+    ("RehearsalMark", ("A",), ("B",)),
+    ("Repeat", ("start",), ("end",)),
+    ("ScoreLayout", (), None),
+    ("SenzaMisuraTimeSignature", ("0",), ()),
+    ("StaffLayout", (), None),
+    ("SystemLayout", (), None),
+    ("TempoText", ("adagio",), ("allegro",)),
+    ("TextBox", ("a",), ("b",)),
+    ("TextExpression", ("a",), ("b",)),
+    ("TimeSignature", ("3/4",), ("4/4",)),
+    ("Trill", (), None),
+]
+
+
+@pytest.mark.parametrize("name, given, other", VALUE_EQUAL, ids=lambda value: str(value))
+def test_objects_of_one_value_are_equal(name, given, other):
+    made = getattr(m, name)
+    assert made(*given) == made(*given)
+    assert len({made(*given)}) == 1
+    if other is not None:
+        assert made(*given) != made(*other)
+
+
+def test_equality_keeps_classes_and_lengths_apart():
+    assert m.Trill() != m.Mordent()
+    assert m.Dynamic("f") != "f"
+
+    long = m.Fermata()
+    long.duration = m.Duration(2.0)
+    assert long != m.Fermata()
+
+    in_six = m.TimeSignature("slow 6/8")
+    assert in_six != m.TimeSignature("6/8")
+
+
+def test_what_music21_hashes_is_hashed():
+    for name in ("GlobalComment", "IndexedLyric", "Metadata", "MiscTandem", "RichMetadata"):
+        assert getattr(m, name).__hash__ is not None, name
+
+
+def test_an_immutable_value_hashes_as_its_equal():
+    quarter = ("quarter", 0, 1.0)
+    assert len({m.DurationTuple(*quarter), m.DurationTuple(*quarter)}) == 1
+
+
+def test_editorials_are_equal_by_what_they_hold():
+    assert m.Editorial() == m.Editorial()
+    assert m.Editorial(colour="red") != m.Editorial()

@@ -1517,7 +1517,7 @@ impl ChordTableAddress {
     /// music21 restores hashing on identity where it defines equality, so
     /// that a set or a dictionary can hold one of these however it compares.
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     fn __repr__(&self) -> String {
@@ -3742,7 +3742,7 @@ impl Chord {
     }
 
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     fn __repr__(slf: &Bound<'_, Self>) -> PyResult<String> {

@@ -171,6 +171,11 @@ impl Barline {
             .map(|value| value.clone().unbind());
     }
 
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     fn __repr__(slf: &Bound<'_, Self>) -> PyResult<String> {
         let me = slf.borrow();
         Ok(format!(

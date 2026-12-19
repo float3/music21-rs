@@ -1084,6 +1084,19 @@ impl Ornament {
         ""
     }
 
+    /// Equal as the same ornament, its accidentals read as they stand.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| {
+            let py = other.py();
+            matches!((mine.synced(py), theirs.synced(py)), (Ok(mine), Ok(theirs)) if mine == theirs)
+        })
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     fn __repr__(slf: &Bound<'_, Self>) -> PyResult<String> {
         Ok(format!("<music21.expressions.{}>", slf.get_type().name()?))
     }
@@ -1476,6 +1489,11 @@ impl TextExpression {
         Ok(())
     }
 
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     fn __repr__(&self) -> String {
         // music21 cuts the words short in a repr, as it does for a lyric.
         let content = self.inner.content();
@@ -1672,6 +1690,18 @@ impl RehearsalMark {
         Ok(slf.get_type().call((next,), Some(&keywords))?.unbind())
     }
 
+    /// Equal where what it reads, and counts on by, is.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| {
+            mine.inner == theirs.inner && mine.numbering == theirs.numbering
+        })
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let shown = self.get_content(py).bind(py).repr()?.to_string();
         Ok(format!("<music21.expressions.RehearsalMark {shown}>"))
@@ -1812,6 +1842,18 @@ impl Fermata {
     #[setter]
     fn set_shape(&mut self, value: String) {
         self.inner.set_shape(Some(value));
+    }
+
+    /// Equal where drawn and attached alike.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| {
+            mine.inner == theirs.inner && mine.tieAttach == theirs.tieAttach
+        })
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
     }
 
     fn __repr__(&self) -> &'static str {
