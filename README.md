@@ -614,20 +614,24 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2183](https://github.com/cuthbertLab/music21/pull/2183):
   Stop making more than 100,000 measures from malformed input.
 - [cuthbertLab/music21#2184](https://github.com/cuthbertLab/music21/pull/2184):
-  Make TimeSignature construction linear in the numerator (open).
+  Make TimeSignature construction linear in the numerator.
 - [cuthbertLab/music21#2198](https://github.com/cuthbertLab/music21/pull/2198):
   Remove alteredDegrees from IntervalNetwork and AbstractScale.
 - [cuthbertLab/music21#2200](https://github.com/cuthbertLab/music21/pull/2200):
   meter: remove O(n^2) setIndex loops and inspect.stack from first
-  TimeSignature build (open).
+  TimeSignature build.
 - [cuthbertLab/music21#2201](https://github.com/cuthbertLab/music21/pull/2201):
   meter: name the replacement when item assignment or load() is used.
 - [cuthbertLab/music21#2202](https://github.com/cuthbertLab/music21/pull/2202):
   meter: bound the meter caches and keep frozen hashes.
 - [cuthbertLab/music21#2204](https://github.com/cuthbertLab/music21/pull/2204):
   meter: rename in-place methods so old calls raise.
+- [cuthbertLab/music21#2213](https://github.com/cuthbertLab/music21/pull/2213):
+  Make no hidden rest for a Finale <forward> of no duration (open).
 - [cuthbertLab/music21#2216](https://github.com/cuthbertLab/music21/pull/2216):
   Ignore Nix files in .gitignore.
+- [cuthbertLab/music21#2217](https://github.com/cuthbertLab/music21/pull/2217):
+  List quarterLength and type as keywords of GeneralNote.__init__ (open).
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
   `chordToXml` sorting a copy of the chord and discarding it.
 - [PLAINSOUND/hexatone#3](https://github.com/PLAINSOUND/hexatone/pull/3):
