@@ -89,6 +89,11 @@ impl GlobalComment {
         crate::stream::priority_changed();
     }
 
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
+    }
+
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         // music21 writes the comment as Python writes a string.
         let shown = pyo3::types::PyString::new(py, self.inner.comment()).repr()?;
@@ -166,6 +171,11 @@ impl MiscTandem {
     fn set_priority(&mut self, value: i32) {
         self.inner = RsMiscTandem::new(self.inner.tandem(), value);
         crate::stream::priority_changed();
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
     }
 
     fn __repr__(&self) -> String {

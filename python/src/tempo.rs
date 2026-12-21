@@ -622,7 +622,7 @@ impl MetronomeMark {
     /// music21 restores hashing on identity where it defines equality, so
     /// that a set or a dictionary can hold one of these however it compares.
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     fn __deepcopy__<'py>(
@@ -757,6 +757,18 @@ impl TempoText {
 
     fn _reprInternal(&self) -> PyResult<String> {
         Python::attach(|py| self.inner.text().into_pyobject(py)?.repr()?.extract())
+    }
+
+    /// Equal where the words are.
+    fn __eq__(slf: &Bound<'_, Self>, other: &Bound<'_, PyAny>) -> PyResult<bool> {
+        crate::base::alike(slf, other, |mine, theirs| {
+            mine.said == theirs.said && mine.inner == theirs.inner
+        })
+    }
+
+    /// By identity, as music21 hashes everything that can change.
+    fn __hash__(slf: &Bound<'_, Self>) -> isize {
+        crate::base::identity(slf.as_any())
     }
 
     fn __repr__(slf: &Bound<'_, Self>) -> PyResult<String> {

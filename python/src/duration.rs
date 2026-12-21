@@ -181,10 +181,11 @@ impl DurationTuple {
         })
     }
 
-    /// music21 restores hashing on identity where it defines equality, so
-    /// that a set or a dictionary can hold one of these however it compares.
-    fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+    /// By value, which cannot change: music21's is a named tuple.
+    fn __hash__(&self, py: Python<'_>) -> PyResult<isize> {
+        (self.kind.as_str(), self.dots, self.quarter_length)
+            .into_pyobject(py)?
+            .hash()
     }
 
     fn __repr__(&self) -> String {
@@ -692,7 +693,7 @@ impl Tuplet {
     /// music21 restores hashing on identity where it defines equality, so
     /// that a set or a dictionary can hold one of these however it compares.
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     /// music21's `_reprInternal`, the counts and the value the normal side
@@ -2317,7 +2318,7 @@ impl Duration {
     /// music21 restores hashing on identity where it defines equality, so
     /// that a set or a dictionary can hold one of these however it compares.
     fn __hash__(slf: &Bound<'_, Self>) -> isize {
-        slf.as_ptr() as isize >> 4
+        crate::base::identity(slf.as_any())
     }
 
     fn __repr__(slf: &Bound<'_, Self>) -> PyResult<String> {

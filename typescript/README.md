@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/music21ts.svg)](https://www.npmjs.com/package/music21ts)
 [![music21ts coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-typescript.json)](https://hilll.dev/music21-rs/reports/typescript/#coverage)
 
-Music theory, notation and playback for TypeScript: a drop-in replacement for [music21j](https://github.com/cuthbertLab/music21j), the JavaScript version of [music21](https://github.com/cuthbertLab/music21). It is music21j's source, with its theory code being replaced by [music21-rs](https://github.com/float3/music21-rs), a Rust port of music21, compiled to WebAssembly. The chord tables are replaced so far. music21j's own tests run on it unmodified, and all pass.
+Music theory, notation and playback for TypeScript: a drop-in replacement for [music21j](https://github.com/cuthbertLab/music21j), the JavaScript version of [music21](https://github.com/cuthbertLab/music21). It is music21j's source, with its theory code being replaced by [music21-rs](https://github.com/float3/music21-rs), a Rust port of music21, compiled to WebAssembly. Replaced so far: `Chord`'s names, root, bass, inversion, quality and set class, and how `RomanNumeral` reads its figure. music21j's own tests run on it unmodified, and all pass.
 
 ```sh
 npm install music21ts
@@ -47,7 +47,13 @@ Import `music21ts` where you imported `music21j`. The modules, classes and membe
 - The module build loads its WebAssembly file while it is imported, with a top-level `await`, so a bundler must target ES2022 or later. The script build has the file inside.
 - It is imported in Node 20 or later too. There, whatever needs a page does not work: drawing, playback and writing MusicXML.
 - Installing it does not download music21j's soundfonts, about 90 MB. Playback looks for them where music21j does.
-- `Chord` takes numbers, and `Pitch` has `transpose`, as in music21.
+- `Chord` takes numbers and has `pitchedCommonName`, and `Pitch` has `transpose`, as in music21.
+- Where music21j's `Chord` answers differently from Python's music21, music21ts answers as Python does: `C4 C#4` is an `Augmented Unison`, not `interval class 1`. The same goes for `RomanNumeral`.
+- `roman.romanNumeralFromChord` is there, as in music21.
+- `Stream.placed()` says where every element in a stream stands: its offset, measure and beat there. `.offset` and `.beat` answer for one stream only.
+- `.eq()` compares values: two notes of one pitch and length are equal. Use `===` to ask for the same object.
+- `new Key('Bb')` is read as `new Key('B-')` is.
+- A negative `Duration` is refused, and MusicXML export gives the same file each time.
 - The licence is AGPL-3.0, not BSD.
 
 ## The engine alone
