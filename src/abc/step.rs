@@ -1088,13 +1088,13 @@ pub fn next_line_break(chars: &[char], index: usize) -> usize {
 }
 
 /// music21's `startsMetadata`: a capital letter, or `w`, then a colon, then
-/// something other than a barline.
+/// something other than a barline or a second colon.
 pub fn starts_metadata(c: char, next: Option<char>, next_next: Option<char>) -> bool {
     if next != Some(':') {
         return false;
     }
     match next_next {
-        None | Some('|') => false,
+        None | Some('|' | ':') => false,
         Some(_) => c == 'w' || (c.is_alphabetic() && c.is_uppercase()),
     }
 }
@@ -2276,5 +2276,17 @@ mod tests {
             note.pitch_name("x", None).unwrap_err().to_string(),
             "ABC error: cannot find any pitch information in: 'x'"
         );
+    }
+
+    #[test]
+    fn a_double_repeat_after_a_note_is_no_metadata() {
+        for text in ["E F G A::B c", "E F G A :: B c"] {
+            let sources: Vec<String> = tokens_of(text).iter().map(|token| token.src()).collect();
+            assert_eq!(
+                sources,
+                ["E", "F", "G", "A", ":|", "|:", "B", "c"],
+                "{text}"
+            );
+        }
     }
 }

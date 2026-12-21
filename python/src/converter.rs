@@ -49,7 +49,7 @@ const MUSIC21_MODULE: &str = "music21.converter";
 const CACHE_KEYWORDS: [&str; 2] = ["forceSource", "storePickle"];
 
 /// The module's public names.
-const ALL: [&str; 11] = [
+const ALL: [&str; 12] = [
     "ConverterException",
     "ConverterFileException",
     "freeze",
@@ -61,6 +61,7 @@ const ALL: [&str; 11] = [
     "thaw",
     "thawStr",
     "toData",
+    "writesUnifiedOpusFiles",
 ];
 
 /// A zip archive's first bytes.
@@ -272,6 +273,7 @@ pub(crate) fn module(py: Python<'_>) -> PyResult<Bound<'_, PyModule>> {
         m.add_function(wrap_pyfunction!(parse_url, &m)?)?;
         m.add_function(wrap_pyfunction!(parse, &m)?)?;
         m.add_function(wrap_pyfunction!(to_data, &m)?)?;
+        m.add_function(wrap_pyfunction!(writes_unified_opus, &m)?)?;
         m.add_function(wrap_pyfunction!(data_format, &m)?)?;
         m.add_function(wrap_pyfunction!(freeze, &m)?)?;
         m.add_function(wrap_pyfunction!(thaw, &m)?)?;
@@ -724,6 +726,22 @@ fn format_of_data(
 
 /// The format `parseData` would read `data` in, or None where it would
 /// raise and `quiet` is set.
+/// Whether a format writes an `Opus`, several scores, to one file, as only
+/// LilyPond does.
+#[pyfunction]
+#[pyo3(name = "writesUnifiedOpusFiles")]
+fn writes_unified_opus(py: Python<'_>, fmt: Option<&str>) -> PyResult<bool> {
+    let Some(fmt) = fmt else {
+        return Ok(false);
+    };
+    let (Some(format), _) = music21::common::formats::find_format(fmt) else {
+        return Err(
+            CONVERTER_EXCEPTION.err(py, format!("no converter available for format: {fmt}"))
+        );
+    };
+    Ok(format == "lilypond")
+}
+
 #[pyfunction]
 #[pyo3(name = "_data_format", signature = (data, format, quiet=false))]
 fn data_format(

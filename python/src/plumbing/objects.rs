@@ -19,7 +19,7 @@ use pyo3::types::{
     PyDict, PyFrozenSet, PyInt, PyList, PySet, PyString, PyTuple, PyWeakrefReference,
 };
 
-use super::built::{class_name, method, new_class, static_method, super_of};
+use super::built::{class_name, method, new_class, super_of};
 
 /// The module music21 keeps these in.
 pub(crate) const MODULE: &str = "music21.common.objects";
@@ -180,8 +180,8 @@ impl SingletonCounter {
 
 // ---------------------------------------------------------------- SlottedObjectMixin
 
-/// Every slot of the object's class and the classes above it, but
-/// `_frozenHash`, kept per class.
+/// Every slot of the object's class and the classes above it, kept per
+/// class.
 #[pyfunction]
 #[pyo3(name = "_getSlotsRecursive")]
 fn slots_recursive<'py>(slf: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
@@ -202,7 +202,6 @@ fn slots_recursive<'py>(slf: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> 
         };
         slots.call_method1("update", (named,))?;
     }
-    slots.discard("_frozenHash")?;
     let frozen = PyFrozenSet::new(py, slots.iter())?.into_any();
     cache.set_item(&class, &frozen)?;
     Ok(frozen)
@@ -292,39 +291,6 @@ fn slotted_ne(slf: &Bound<'_, PyAny>, other: &Bound<'_, PyAny>) -> PyResult<bool
 }
 
 // ---------------------------------------------------------------- FrozenObject
-
-#[pyfunction]
-#[pyo3(name = "__new__", signature = (cls, *arguments, **keywords))]
-fn frozen_new<'py>(
-    cls: &Bound<'py, PyAny>,
-    arguments: &Bound<'py, PyTuple>,
-    keywords: Option<&Bound<'py, PyDict>>,
-) -> PyResult<Bound<'py, PyAny>> {
-    let _ = (arguments, keywords);
-    let py = cls.py();
-    let made = super_of(&built(py, &FROZEN_OBJECT)?, cls)?.call_method1("__new__", (cls,))?;
-    set_frozen_hash(&made, py.None().bind(py))?;
-    Ok(made)
-}
-
-/// Sets `_frozenHash` past the object's own `__setattr__`.
-fn set_frozen_hash(object: &Bound<'_, PyAny>, value: &Bound<'_, PyAny>) -> PyResult<()> {
-    object
-        .py()
-        .import("builtins")?
-        .getattr("object")?
-        .call_method1("__setattr__", (object, "_frozenHash", value))?;
-    Ok(())
-}
-
-#[pyfunction]
-#[pyo3(name = "__setstate__")]
-fn frozen_setstate(slf: &Bound<'_, PyAny>, state: &Bound<'_, PyAny>) -> PyResult<()> {
-    let py = slf.py();
-    set_frozen_hash(slf, py.None().bind(py))?;
-    super_of(&built(py, &FROZEN_OBJECT)?, slf)?.call_method1("__setstate__", (state,))?;
-    Ok(())
-}
 
 /// Lets an attribute be set only by an `__init__`, `__new__` or
 /// `__setstate__` of the object's own class somewhere up the stack, or on
@@ -426,25 +392,18 @@ fn frozen_delitem(slf: &Bound<'_, PyAny>, key: &Bound<'_, PyAny>) -> PyResult<()
     Err(not_subscriptable(slf)?)
 }
 
-/// The hash of every slot's name and value, worked out once and kept in
-/// `_frozenHash`.
+/// The hash of every slot's name and value.
 #[pyfunction]
 #[pyo3(name = "__hash__")]
-fn frozen_hash(slf: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+fn frozen_hash(slf: &Bound<'_, PyAny>) -> PyResult<isize> {
     let py = slf.py();
-    let kept = slf.getattr("_frozenHash")?;
-    if !kept.is_none() {
-        return Ok(kept.unbind());
-    }
     let mut pairs = Vec::new();
     for slot in slf.call_method0("_getSlotsRecursive")?.try_iter()? {
         let slot = slot?;
         let value = slf.getattr(slot.cast::<PyString>()?)?;
         pairs.push(PyTuple::new(py, [slot, value])?);
     }
-    let hashed = PyInt::new(py, PyTuple::new(py, pairs)?.hash()?).into_any();
-    set_frozen_hash(slf, &hashed)?;
-    Ok(hashed.unbind())
+    PyTuple::new(py, pairs)?.hash()
 }
 
 // ---------------------------------------------------------------- Timer
@@ -628,26 +587,11 @@ pub(crate) fn module<'py>(
         equal_members,
     )?;
 
-    let mut frozen_members = vec![
-        ("__slots__", empty()),
-        (
-            "__new__",
-            static_method(
-                wrap_pyfunction!(frozen_new, &m)?.into_any(),
-                MODULE,
-                "FrozenObject",
-                "__new__",
-            )?,
-        ),
-    ];
+    let mut frozen_members = vec![("__slots__", empty())];
     frozen_members.extend(methods_of(
         &m,
         "FrozenObject",
         vec![
-            (
-                "__setstate__",
-                wrap_pyfunction!(frozen_setstate, &m)?.into_any(),
-            ),
             (
                 "_check_init",
                 wrap_pyfunction!(frozen_check_init, &m)?.into_any(),
@@ -676,9 +620,7 @@ pub(crate) fn module<'py>(
         MODULE,
         "FrozenObject",
         "An object whose slots cannot be set once `__init__`, `__new__` or \
-         `__setstate__` is done, hashed by their values. The hash is worked out \
-         when first asked for and kept in `_frozenHash`, which a subclass's \
-         `__slots__` includes.",
+         `__setstate__` is done, hashed by their values.",
         vec![equal.clone()],
         frozen_members,
     )?;

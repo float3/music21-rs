@@ -2387,7 +2387,7 @@ impl Duration {
     skip_from_py_object
 )]
 pub struct FrozenDuration {
-    /// The hash, worked out on first asking: music21's `_frozenHash`.
+    /// The hash, worked out on first asking.
     hash: Option<isize>,
 }
 

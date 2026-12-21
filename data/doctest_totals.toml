@@ -11,10 +11,10 @@
 # reads that. This is what the report falls back to where no such run
 # has happened.
 #
-# music21 11.0.0b20 at 32596a96171b675e90d6a9b8a4ba1fb450180336
+# music21 11.0.0b21 at 2f349e083ed1aba9497830e359d62c9a3c7f8d28
 
-music21_version = "11.0.0b20"
-music21_commit = "32596a96171b675e90d6a9b8a4ba1fb450180336"
+music21_version = "11.0.0b21"
+music21_commit = "2f349e083ed1aba9497830e359d62c9a3c7f8d28"
 
 [[module]]
 module = "music21.alpha.analysis.aligner"
@@ -222,8 +222,8 @@ tests = 7
 
 [[module]]
 module = "music21.converter"
-docstrings = 18
-examples = 103
+docstrings = 19
+examples = 107
 tests = 30
 
 [[module]]
@@ -260,7 +260,7 @@ tests = 10
 module = "music21.features.jSymbolic"
 docstrings = 80
 examples = 433
-tests = 20
+tests = 23
 
 [[module]]
 module = "music21.features.native"
@@ -338,7 +338,7 @@ tests = 28
 module = "music21.humdrum.harmParser"
 docstrings = 1
 examples = 11
-tests = 43
+tests = 44
 
 [[module]]
 module = "music21.instrument"
@@ -350,7 +350,7 @@ tests = 13
 module = "music21.interval"
 docstrings = 107
 examples = 771
-tests = 15
+tests = 16
 
 [[module]]
 module = "music21.key"
@@ -386,13 +386,13 @@ tests = 18
 module = "music21.meter.base"
 docstrings = 34
 examples = 395
-tests = 39
+tests = 38
 
 [[module]]
 module = "music21.meter.core"
-docstrings = 56
-examples = 411
-tests = 38
+docstrings = 57
+examples = 421
+tests = 37
 
 [[module]]
 module = "music21.midi.percussion"
@@ -404,7 +404,7 @@ tests = 69
 module = "music21.note"
 docstrings = 33
 examples = 343
-tests = 14
+tests = 15
 
 [[module]]
 module = "music21.omr.correctors"

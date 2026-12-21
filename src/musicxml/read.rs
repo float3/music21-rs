@@ -1690,7 +1690,7 @@ struct MeasureParser<'p, 'a, 'x> {
     /// The staff layouts read here, by staff number and offset, each with
     /// what it was put in as, where it was put anywhere: music21's
     /// `staffLayoutObjects`.
-    staff_layouts: Vec<((i64, FloatType), Option<usize>)>,
+    staff_layouts: Vec<((i64, FloatType), usize)>,
 }
 
 impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
@@ -1948,12 +1948,8 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
         }
         for written in print.find_all("staff-layout") {
             let read = staff_layout(written);
-            let key = (read.staff_number.unwrap_or(1), self.offset);
-            // music21 keeps it to be added to before knowing whether it is
-            // put anywhere: one with no number is not, and details for its
-            // staff added to it are lost with it.
+            // One with no number is put nowhere, as in music21.
             let Some(number) = read.staff_number else {
-                self.staff_layouts.push((key, None));
                 continue;
             };
             let uid = self.insert(
@@ -1961,7 +1957,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                 i32::try_from(number).unwrap_or(NO_STAFF),
                 StreamElement::Layout(Layout::Staff(read)),
             );
-            self.staff_layouts.push((key, Some(uid)));
+            self.staff_layouts.push(((number, self.offset), uid));
         }
         if let Some(numbering) = print.find("measure-numbering") {
             self.measure.measure_numbering = numbering.text().map(str::to_string);
@@ -1982,7 +1978,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
             .find(|(known, _)| known.0 == key.0 && known.1 == key.1)
             .map(|(_, uid)| *uid);
         match existing {
-            Some(Some(uid)) => {
+            Some(uid) => {
                 if let Some(item) = self
                     .measure
                     .items
@@ -1993,8 +1989,6 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     read_staff_details(details, layout);
                 }
             }
-            // Added to one never put anywhere.
-            Some(None) => {}
             None => {
                 let mut read = StaffLayout::default();
                 read_staff_details(details, &mut read);
@@ -2003,7 +1997,7 @@ impl<'p, 'a, 'x> MeasureParser<'p, 'a, 'x> {
                     staff_number(details),
                     StreamElement::Layout(Layout::Staff(read)),
                 );
-                self.staff_layouts.push((key, Some(uid)));
+                self.staff_layouts.push((key, uid));
             }
         }
     }
@@ -5441,5 +5435,27 @@ mod tests {
 {written}"
             );
         }
+    }
+
+    #[test]
+    fn staff_details_after_a_staff_layout_with_no_number_are_kept() {
+        let document = format!(
+            "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\">\
+             <part-name>Triangle</part-name></score-part></part-list>\
+             <part id=\"P1\"><measure number=\"1\"><print><staff-layout/></print>\
+             <attributes><divisions>1</divisions>\
+             <staff-details><staff-lines>1</staff-lines></staff-details></attributes>\
+             {NOTE}</measure></part></score-partwise>"
+        );
+        let read = from_musicxml(&document).unwrap();
+        let lines: Vec<_> = read.parts()[0].measures()[0]
+            .events()
+            .iter()
+            .filter_map(|event| match event.element() {
+                StreamElement::Layout(Layout::Staff(layout)) => Some(layout.staff_lines),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(lines, [Some(1)]);
     }
 }

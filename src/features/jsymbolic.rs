@@ -270,7 +270,7 @@ pub const JSYMBOLIC: &[Extractor] = &[
     Extractor {
         id: "I16",
         name: "Brass Fraction",
-        description: "Fraction of all Note Ons belonging to brass patches (General MIDI patches 57 through 68).",
+        description: "Fraction of all Note Ons belonging to brass patches (General MIDI patches 57 through 64).",
         dimensions: 1,
         discrete: true,
         normalize: false,
@@ -288,7 +288,7 @@ pub const JSYMBOLIC: &[Extractor] = &[
     Extractor {
         id: "I18",
         name: "Orchestral Strings Fraction",
-        description: "Fraction of all Note Ons belonging to orchestral strings patches (General MIDI patches 41 or 47).",
+        description: "Fraction of all Note Ons belonging to orchestral strings patches (General MIDI patches 41 to 47).",
         dimensions: 1,
         discrete: true,
         normalize: false,
@@ -850,7 +850,7 @@ fn melodic_tritones(data: &DataInstance, vector: &mut [Value]) -> Result<()> {
 fn melodic_octaves(data: &DataInstance, vector: &mut [Value]) -> Result<()> {
     vector[0] = share_of(
         data.midi_interval_histogram(),
-        &[12, 24, 48, 60, 72, 84, 96, 108, 120],
+        &[12, 24, 36, 48, 60, 72, 84, 96, 108, 120],
     )?
     .into();
     Ok(())
@@ -1609,7 +1609,7 @@ fn saxophone_fraction(data: &DataInstance, vector: &mut [Value]) -> Result<()> {
 }
 
 fn brass_fraction(data: &DataInstance, vector: &mut [Value]) -> Result<()> {
-    vector[0] = instrument_fraction(data, &[56, 57, 58, 59, 60, 61])?.into();
+    vector[0] = instrument_fraction(data, &[56, 57, 58, 59, 60, 61, 62, 63])?.into();
     Ok(())
 }
 
@@ -1620,7 +1620,7 @@ fn woodwinds_fraction(data: &DataInstance, vector: &mut [Value]) -> Result<()> {
 }
 
 fn orchestral_strings_fraction(data: &DataInstance, vector: &mut [Value]) -> Result<()> {
-    vector[0] = instrument_fraction(data, &[41, 42, 43, 44, 45])?.into();
+    vector[0] = instrument_fraction(data, &[40, 41, 42, 43, 44, 45, 46])?.into();
     Ok(())
 }
 
@@ -1638,4 +1638,50 @@ fn electric_instrument_fraction(data: &DataInstance, vector: &mut [Value]) -> Re
     )?
     .into();
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::instrument::Instrument;
+    use crate::stream::{Stream, StreamElement};
+    use crate::tinynotation::from_tiny_notation;
+
+    fn value(id: &str, stream: &Stream) -> Result<FloatType> {
+        let data = DataInstance::new(stream)?;
+        let read = extractor(id)
+            .expect("a jSymbolic extractor")
+            .extract(&data)?;
+        Ok(read.vector()[0])
+    }
+
+    /// One note played on a General MIDI program, counted from nought.
+    fn played_on(program: u8) -> Result<Stream> {
+        let mut part = from_tiny_notation("4/4 c1")?;
+        part.insert(
+            0.0,
+            StreamElement::Instrument(Box::new(Instrument::from_midi_program(program)?)),
+        );
+        Ok(part)
+    }
+
+    #[test]
+    fn three_octaves_are_a_melodic_octave() -> Result<()> {
+        let leap = from_tiny_notation("2/4 CC4 c'")?;
+        assert_eq!(value("M15", &leap)?, 1.0);
+        Ok(())
+    }
+
+    #[test]
+    fn brass_and_strings_are_the_patches_they_name() -> Result<()> {
+        for (id, inside, outside) in [("I16", [56, 63], [55, 64]), ("I18", [40, 46], [39, 48])] {
+            for program in inside {
+                assert_eq!(value(id, &played_on(program)?)?, 1.0, "{id} {program}");
+            }
+            for program in outside {
+                assert_eq!(value(id, &played_on(program)?)?, 0.0, "{id} {program}");
+            }
+        }
+        Ok(())
+    }
 }

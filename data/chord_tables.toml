@@ -1,5 +1,5 @@
-music21_version = "11.0.0b20"
-music21_commit = "32596a96171b675e90d6a9b8a4ba1fb450180336"
+music21_version = "11.0.0b21"
+music21_commit = "2f349e083ed1aba9497830e359d62c9a3c7f8d28"
 maximum_index_number_without_inversion_equivalence = [
     1,
     1,

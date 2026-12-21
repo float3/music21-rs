@@ -998,18 +998,12 @@ fn insert_voices(spines: &mut [Spine], index: usize) {
     };
     let mut last: Option<usize> = None;
     for thing in old {
-        // Python walks the list it is taking things out of, so the point
-        // after one that is used is passed over until the next element.
-        let mut at = 0;
-        while at < points.len() {
-            let point = points[at];
-            if last.is_some_and(|last| last > point) || thing.line < point {
-                at += 1;
-                continue;
-            }
+        let (here, later): (Vec<_>, Vec<_>) = points
+            .into_iter()
+            .partition(|point| last.is_none_or(|last| last <= *point) && thing.line >= *point);
+        points = later;
+        for point in here {
             insert(&mut new, spines, point);
-            points.remove(at);
-            at += 1;
         }
         last = Some(thing.line);
         let offset = highest(&new);
@@ -1948,5 +1942,37 @@ mod tests {
         let measures = part.measures();
         assert_eq!(measures[0].voices().len(), 2);
         assert!(measures[1].voices().is_empty());
+    }
+
+    #[test]
+    fn a_spine_joined_and_split_again_at_once_keeps_its_offsets() {
+        let score = from_humdrum(
+            "**kern\n*M2/4\n=1\n*^\n4c\t4e\n*v\t*v\n*^\n4d\t4f\n*v\t*v\n=2\n4g\n4a\n=3\n4b\n4cc\n==\n*-\n",
+        )
+        .unwrap();
+        // Each read off music21's own `testJoinThenImmediateResplit`.
+        let mut placed: Vec<(FloatType, String)> = score
+            .placed()
+            .iter()
+            .filter_map(|place| match place.element() {
+                StreamElement::Note(note) => {
+                    Some((place.offset(), note.pitch().name_with_octave()))
+                }
+                _ => None,
+            })
+            .collect();
+        placed.sort_by(|a, b| a.partial_cmp(b).expect("offsets are numbers"));
+        let expected = [
+            (0.0, "C4"),
+            (0.0, "E4"),
+            (1.0, "D4"),
+            (1.0, "F4"),
+            (2.0, "G4"),
+            (3.0, "A4"),
+            (4.0, "B4"),
+            (5.0, "C5"),
+        ]
+        .map(|(offset, name)| (offset, name.to_string()));
+        assert_eq!(placed, expected);
     }
 }

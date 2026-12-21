@@ -1297,7 +1297,7 @@ fn unexpected_keywords(
 )]
 pub struct MeterTerminal {
     inner: RsMeterTerminal,
-    /// music21's `_frozenHash`: nothing until the hash is first asked for.
+    /// The hash, worked out on first asking.
     frozen_hash: std::sync::OnceLock<isize>,
 }
 
@@ -1327,7 +1327,7 @@ pub struct MeterSequence {
     /// made of where it was handed objects, built the first time one is asked
     /// for otherwise, and the same objects after that.
     parts: Option<Vec<Py<PyAny>>>,
-    /// music21's `_frozenHash`: nothing until the hash is first asked for.
+    /// The hash, worked out on first asking.
     frozen_hash: std::sync::OnceLock<isize>,
     /// Whether the slots can still be written. music21's `makeSequence`
     /// writes them into a blank sequence one at a time, `summedNumerator`
@@ -1534,12 +1534,6 @@ impl MeterTerminal {
             None => RsMeterTerminal::new(numerator, denominator).map_err(meter_error)?,
         };
         Ok(Self::wrap(inner.with_weight(weight)))
-    }
-
-    /// music21's `_frozenHash`: `None` until the terminal is hashed.
-    #[getter]
-    fn _frozenHash(&self) -> Option<isize> {
-        self.frozen_hash.get().copied()
     }
 
     /// music21's `_durationFromNumeratorDenominator`: 3/8 is a dotted
@@ -1834,12 +1828,6 @@ impl MeterSequence {
                 Ok(sequence)
             }
         }
-    }
-
-    /// music21's `_frozenHash`: `None` until the sequence is hashed.
-    #[getter]
-    fn _frozenHash(&self) -> Option<isize> {
-        self.frozen_hash.get().copied()
     }
 
     /// A sequence cannot change, so a copy of one is itself.

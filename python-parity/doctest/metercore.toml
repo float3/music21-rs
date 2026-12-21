@@ -57,6 +57,7 @@ passing = [
     "music21.meter.core._getAtPath",
     "music21.meter.core._loadData",
     "music21.meter.core._ratioFromPartition",
+    "music21.meter.core._rebuildWithReplacements",
     "music21.meter.core._replaceAtPaths",
     "music21.meter.core._subdivideNestedByPaths",
     "music21.meter.core.getMeterSequence",

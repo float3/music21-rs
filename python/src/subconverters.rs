@@ -482,6 +482,9 @@ struct Format {
     file_answers: bool,
 }
 
+/// Whether a format writes the scores of an opus to one file.
+const UNIFIED_OPUS: &str = "writesUnifiedOpusFiles";
+
 /// music21's format classes, in its order.
 const FORMATS: &[Format] = &[
     Format {
@@ -738,6 +741,9 @@ fn format_class<'py>(base: &Bound<'py, PyAny>, format: &Format) -> PyResult<Boun
     if format.codec {
         members.set_item("codecWrite", true)?;
     }
+    if format.name == "ConverterLilypond" {
+        members.set_item(UNIFIED_OPUS, true)?;
+    }
     members.set_item(READS, format.reads)?;
     members.set_item(WRITES, format.writes)?;
     members.set_item(DATA_ANSWERS, format.name == "ConverterMEI")?;
@@ -771,6 +777,7 @@ pub(crate) fn module(py: Python<'_>) -> PyResult<Bound<'_, PyModule>> {
             ("launchKey", py.None().into_bound(py)),
             ("codecWrite", false.into_pyobject(py)?.to_owned().into_any()),
             ("stringEncoding", PyString::new(py, "utf-8").into_any()),
+            (UNIFIED_OPUS, false.into_pyobject(py)?.to_owned().into_any()),
             (READS, py.None().into_bound(py)),
             (WRITES, py.None().into_bound(py)),
             (DATA_ANSWERS, false.into_pyobject(py)?.to_owned().into_any()),
