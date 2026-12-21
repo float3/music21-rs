@@ -210,7 +210,7 @@ one.id, two.id = 1, 2
 print(one == two, one != two, one == 3, Pair.__hash__)
 
 class Frozen(objects.FrozenObject):
-    __slots__ = ('x', '_frozenHash')
+    __slots__ = ('x',)
 
     def __init__(self, x):
         self.x = x
@@ -221,7 +221,7 @@ for attempt in (lambda: setattr(f, 'x', 4), lambda: f.__setitem__(0, 1)):
         attempt()
     except TypeError as error:
         print(error)
-print(f._frozenHash, hash(f) == hash(Frozen(3)), f._frozenHash is not None, f == Frozen(3))
+print(hash(f) == hash(Frozen(3)), hasattr(f, '_frozenHash'), f == Frozen(3))
 
 counter = common.SingletonCounter()
 print(counter() < objects.SingletonCounter()())
@@ -246,7 +246,7 @@ print(filled[4], list(filled), caught[0].category.__name__)
         "True False False None",
         "This Frozen instance is immutable.",
         f"<class '__main__.Frozen'> object is not subscriptable",
-        "None True True True",
+        "True False True",
         "True",
         "True 0.0",
         "True [True, True, 'x', True, True] Music21DeprecationWarning",

@@ -13169,3 +13169,11 @@ def test_an_immutable_value_hashes_as_its_equal():
 def test_editorials_are_equal_by_what_they_hold():
     assert m.Editorial() == m.Editorial()
     assert m.Editorial(colour="red") != m.Editorial()
+
+
+def test_only_lilypond_writes_an_opus_to_one_file():
+    writes = m.converter.writesUnifiedOpusFiles
+    assert writes("lily") and writes("lily.png")
+    assert not writes("musicxml") and not writes(None)
+    with pytest.raises(m.converter.ConverterException, match="no converter available for format: jpeg"):
+        writes("jpeg")
