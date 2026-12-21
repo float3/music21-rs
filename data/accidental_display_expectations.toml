@@ -5,10 +5,10 @@
 # where it carries none, and `shown` its display status where one was
 # decided.
 #
-# music21 11.0.0b20 at 32596a96171b675e90d6a9b8a4ba1fb450180336
+# music21 11.0.0b21 at 2f349e083ed1aba9497830e359d62c9a3c7f8d28
 
-music21_version = "11.0.0b20"
-music21_commit = "32596a96171b675e90d6a9b8a4ba1fb450180336"
+music21_version = "11.0.0b21"
+music21_commit = "2f349e083ed1aba9497830e359d62c9a3c7f8d28"
 
 case = [
     { pitch = "F4", past = [], past_measure = [], simultaneous = [], sharps = 0, cautionary_pitch_class = true, cautionary_all = false, override_status = false, cautionary_not_immediate_repeat = true, last_note_was_tied = false, accidental = "none" },
