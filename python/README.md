@@ -679,6 +679,8 @@ contributed upstream, mostly fixes found while porting:
   Make no hidden rest for a Finale <forward> of no duration.
 - [cuthbertLab/music21#2214](https://github.com/cuthbertLab/music21/pull/2214):
   Use opFrac for the chord end in reduceChordsOld.
+- [cuthbertLab/music21#2215](https://github.com/cuthbertLab/music21/pull/2215):
+  Keep fillBassGaps from overlapping a part's next timespan (open).
 - [cuthbertLab/music21#2216](https://github.com/cuthbertLab/music21/pull/2216):
   Ignore Nix files in .gitignore.
 - [cuthbertLab/music21#2217](https://github.com/cuthbertLab/music21/pull/2217):
@@ -686,7 +688,7 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2218](https://github.com/cuthbertLab/music21/pull/2218):
   Check for a previous element before reading it in prepareBeamedNotes.
 - [cuthbertLab/music21#2252](https://github.com/cuthbertLab/music21/pull/2252):
-  Slur each NWC chord group to the same group of the next chord (AI) (open).
+  Slur each NWC chord group to the same group of the next chord (AI).
 - [cuthbertLab/music21#2253](https://github.com/cuthbertLab/music21/pull/2253):
   End ABC slurs and hairpins at their own closing marks (AI) (open).
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
