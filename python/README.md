@@ -690,7 +690,7 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2252](https://github.com/cuthbertLab/music21/pull/2252):
   Slur each NWC chord group to the same group of the next chord (AI).
 - [cuthbertLab/music21#2253](https://github.com/cuthbertLab/music21/pull/2253):
-  End ABC slurs and hairpins at their own closing marks (AI) (open).
+  End ABC slurs and hairpins at their own closing marks (AI).
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
   `chordToXml` sorting a copy of the chord and discarding it.
 - [PLAINSOUND/hexatone#3](https://github.com/PLAINSOUND/hexatone/pull/3):
