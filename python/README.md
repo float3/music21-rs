@@ -680,7 +680,7 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2214](https://github.com/cuthbertLab/music21/pull/2214):
   Use opFrac for the chord end in reduceChordsOld.
 - [cuthbertLab/music21#2215](https://github.com/cuthbertLab/music21/pull/2215):
-  Keep fillBassGaps from overlapping a part's next timespan (open).
+  Keep fillBassGaps from overlapping a part's next timespan.
 - [cuthbertLab/music21#2216](https://github.com/cuthbertLab/music21/pull/2216):
   Ignore Nix files in .gitignore.
 - [cuthbertLab/music21#2217](https://github.com/cuthbertLab/music21/pull/2217):
@@ -691,6 +691,20 @@ contributed upstream, mostly fixes found while porting:
   Slur each NWC chord group to the same group of the next chord (AI).
 - [cuthbertLab/music21#2253](https://github.com/cuthbertLab/music21/pull/2253):
   End ABC slurs and hairpins at their own closing marks (AI).
+- [cuthbertLab/music21#2257](https://github.com/cuthbertLab/music21/pull/2257):
+  Fix Duration bug retaining old tuplets after changing quarterLength (AI).
+- [cuthbertLab/music21#2258](https://github.com/cuthbertLab/music21/pull/2258):
+  Fix getBeams crash when an overlapping note ends the bar (AI).
+- [cuthbertLab/music21#2260](https://github.com/cuthbertLab/music21/pull/2260):
+  Clear a RomanNumeral's secondary key when its figure changes (AI).
+- [cuthbertLab/music21#2261](https://github.com/cuthbertLab/music21/pull/2261):
+  Keep a MusicXML multi-measure rest that ends early in the part (AI).
+- [cuthbertLab/music21#2262](https://github.com/cuthbertLab/music21/pull/2262):
+  Keep the pieces of a note sliced in a voice in that voice (AI).
+- [cuthbertLab/music21#2287](https://github.com/cuthbertLab/music21/pull/2287):
+  Rebuild a Key's scale when its mode is set (AI) (open).
+- [cuthbertLab/music21#2288](https://github.com/cuthbertLab/music21/pull/2288):
+  Number a full first ABC measure 1, not 0 (AI).
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
   `chordToXml` sorting a copy of the chord and discarding it.
 - [PLAINSOUND/hexatone#3](https://github.com/PLAINSOUND/hexatone/pull/3):
