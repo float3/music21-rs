@@ -702,9 +702,12 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2262](https://github.com/cuthbertLab/music21/pull/2262):
   Keep the pieces of a note sliced in a voice in that voice (AI).
 - [cuthbertLab/music21#2287](https://github.com/cuthbertLab/music21/pull/2287):
-  Rebuild a Key's scale when its mode is set (AI) (open).
+  Rebuild a Key's scale when its mode is set (AI).
 - [cuthbertLab/music21#2288](https://github.com/cuthbertLab/music21/pull/2288):
   Number a full first ABC measure 1, not 0 (AI).
+- [cuthbertLab/music21#2290](https://github.com/cuthbertLab/music21/pull/2290):
+  Show the octave after a note or chord written as the exception sign (AI)
+  (open).
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
   `chordToXml` sorting a copy of the chord and discarding it.
 - [PLAINSOUND/hexatone#3](https://github.com/PLAINSOUND/hexatone/pull/3):
