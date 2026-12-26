@@ -659,6 +659,9 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2290](https://github.com/cuthbertLab/music21/pull/2290):
   Show the octave after a note or chord written as the exception sign (AI)
   (open).
+- [cuthbertLab/music21#2291](https://github.com/cuthbertLab/music21/pull/2291):
+  Document that sortAscending leaves a chord's fingerings in place (AI)
+  (open).
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
   `chordToXml` sorting a copy of the chord and discarding it.
 - [PLAINSOUND/hexatone#3](https://github.com/PLAINSOUND/hexatone/pull/3):
