@@ -164,7 +164,11 @@ pub(super) const TABS: [(View, &str, &str); 4] = [
     (View::Overview, "Overview", "all three, side by side"),
     (View::Crate, "Crate", "music21-rs, the Rust library"),
     (View::Wheel, "Wheel", "music21_rs, the Python package"),
-    (View::Typescript, "music21j-rs", "music21j-rs, the npm package"),
+    (
+        View::Typescript,
+        "music21j-rs",
+        "music21j-rs, the npm package",
+    ),
 ];
 
 /// music21j-rs is documented by its README.

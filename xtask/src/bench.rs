@@ -392,7 +392,10 @@ pub fn run(workspace_root: &Path, json: Option<PathBuf>) -> Result<i32, Box<dyn 
             .iter()
             .filter(|row| !results.iter().any(|timing| timing.case == row.case));
         for row in unpaired {
-            println!("\nmusic21j-rs's case {} pairs with none timed here", row.case);
+            println!(
+                "\nmusic21j-rs's case {} pairs with none timed here",
+                row.case
+            );
         }
         for (name, expected, answer) in &library_disagreed {
             println!("\n{name}: not timed on music21j-rs: music21 {expected} vs {answer}");
