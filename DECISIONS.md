@@ -70,12 +70,12 @@ respelling, now one (`utils::music21_name`), and `flat_spelling_parity`
 asks some thousand names of the wheel and music21 alike and fails on a `b`
 music21 does not write itself.
 
-**what the crate decides, the wheel and music21ts inherit.** *decided
+**what the crate decides, the wheel and music21j-rs inherit.** *decided
 2026-12-13 by the maintainer.* both are the crate under another library's
 names, so a decision made here holds there unless it would break code
 written for that library:
 
-| decision | wheel | music21ts |
+| decision | wheel | music21j-rs |
 | --- | --- | --- |
 | a flat is read from `b` as well as `-` | yes | yes |
 | a flat is written `b` | no: `-` | no: `-` |
@@ -88,7 +88,7 @@ written for that library:
 a pitch, and what cannot change (`DurationTuple`, `FrozenDuration`), hash by
 value, and everything else that music21 hashes by identity. where music21 compares
 elements by length alone, so that a dynamic `f` equals `p`, the wheel and
-music21ts compare what they say as well.
+music21j-rs compare what they say as well.
 
 *costs:* the two rows that say no keep two of Cuthbert's mistakes in the
 packages, since `'B-'` and `accidental is None` are what music21's and

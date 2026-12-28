@@ -1,4 +1,4 @@
-//! The wasm bindings of music21ts, which the browser demos call through it.
+//! The wasm bindings of music21j-rs, which the browser demos call through it.
 
 use music21::{
     ALL_TUNING_SYSTEMS, Chord, ChordResolutionSuggestion, Error, GuitarTuning, Interval, Key,

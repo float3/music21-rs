@@ -1,7 +1,7 @@
 import "../help-tooltips.js";
 import "../theme.js";
 import { writeClipboard } from "../dom.js";
-import { init, raw } from "../music21ts/engine/index.js";
+import { init, raw } from "../music21j-rs/engine/index.js";
 
 const {
     analyze_chord,

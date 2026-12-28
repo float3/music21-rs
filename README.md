@@ -3,10 +3,10 @@
 [![CI](https://github.com/float3/music21-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/float3/music21-rs/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/music21.svg)](https://crates.io/crates/music21)
 [![docs.rs](https://docs.rs/music21/badge.svg)](https://docs.rs/music21)
-[![npm](https://img.shields.io/npm/v/music21ts.svg)](https://www.npmjs.com/package/music21ts)
+[![npm](https://img.shields.io/npm/v/music21j-rs.svg)](https://www.npmjs.com/package/music21j-rs)
 [![music21 members in the crate](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-crate.json)](https://hilll.dev/music21-rs/reports/#ported)
 [![music21 doctests passing](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-doctests.json)](https://hilll.dev/music21-rs/reports/#doctests)
-[![music21ts coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-typescript.json)](https://hilll.dev/music21-rs/reports/typescript/#coverage)
+[![music21j-rs coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-typescript.json)](https://hilll.dev/music21-rs/reports/typescript/#coverage)
 
 a rust port of the analysis half of
 [music21](https://github.com/cuthbertLab/music21): pitches, intervals, chords,
@@ -15,13 +15,13 @@ durations, meters, clefs, articulations, ornaments, tone rows, sieves, tempo
 marks and voice leading. it keeps music21's data
 model and answers, so a chord is named, a numeral realized and a scale spelled
 as music21 does it. the same code is also packaged for Python, in
-[python/](./python/README.md), and for TypeScript, as music21ts in
+[python/](./python/README.md), and for TypeScript, as music21j-rs in
 [typescript/](./typescript/README.md).
 
 the [reports page](https://hilll.dev/music21-rs/reports/) has the full
 numbers: every music21 method and whether it is ported, the doctest and test
 suite results, coverage, benchmarks and sizes, refreshed on every push. the
-crate, the wheel and music21ts each have a page there.
+crate, the wheel and music21j-rs each have a page there.
 
 ## coverage of music21
 
@@ -254,12 +254,12 @@ the tuning code has no counterpart in music21:
 
 ## typescript
 
-[typescript/](./typescript/) is music21ts, the `music21ts` npm package: a
+[typescript/](./typescript/) is music21j-rs, the `music21j-rs` npm package: a
 drop-in replacement for [music21j](https://github.com/cuthbertLab/music21j),
 with notation and playback. it is built from
 [our fork](https://github.com/float3/music21j) of music21j, whose theory code is
 being replaced by the crate, compiled to wasm; `Chord` and `RomanNumeral` are so far.
-music21j's own tests run on it. the browser demos use its engine, `music21ts/engine`. its
+music21j's own tests run on it. the browser demos use its engine, `music21j-rs/engine`. its
 [report](https://hilll.dev/music21-rs/reports/typescript/) has its tests,
 their coverage, and its speed beside music21's.
 
@@ -324,7 +324,7 @@ cargo run --release -p xtask --features python -- music21-suite
 # the wheel's table of where music21 keeps each name (`homes` rewrites it)
 cargo run --release -p xtask --features python -- homes --check
 
-# music21ts, which needs wasm-pack, Node 22.18 or later, Chrome and the
+# music21j-rs, which needs wasm-pack, Node 22.18 or later, Chrome and the
 # music21j submodule
 npm --prefix typescript ci
 npm --prefix typescript run build
@@ -631,7 +631,7 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2214](https://github.com/cuthbertLab/music21/pull/2214):
   Use opFrac for the chord end in reduceChordsOld.
 - [cuthbertLab/music21#2215](https://github.com/cuthbertLab/music21/pull/2215):
-  Keep fillBassGaps from overlapping a part's next timespan (open).
+  Keep fillBassGaps from overlapping a part's next timespan.
 - [cuthbertLab/music21#2216](https://github.com/cuthbertLab/music21/pull/2216):
   Ignore Nix files in .gitignore.
 - [cuthbertLab/music21#2217](https://github.com/cuthbertLab/music21/pull/2217):
@@ -642,6 +642,26 @@ contributed upstream, mostly fixes found while porting:
   Slur each NWC chord group to the same group of the next chord (AI).
 - [cuthbertLab/music21#2253](https://github.com/cuthbertLab/music21/pull/2253):
   End ABC slurs and hairpins at their own closing marks (AI).
+- [cuthbertLab/music21#2257](https://github.com/cuthbertLab/music21/pull/2257):
+  Fix Duration bug retaining old tuplets after changing quarterLength (AI).
+- [cuthbertLab/music21#2258](https://github.com/cuthbertLab/music21/pull/2258):
+  Fix getBeams crash when an overlapping note ends the bar (AI).
+- [cuthbertLab/music21#2260](https://github.com/cuthbertLab/music21/pull/2260):
+  Clear a RomanNumeral's secondary key when its figure changes (AI).
+- [cuthbertLab/music21#2261](https://github.com/cuthbertLab/music21/pull/2261):
+  Keep a MusicXML multi-measure rest that ends early in the part (AI).
+- [cuthbertLab/music21#2262](https://github.com/cuthbertLab/music21/pull/2262):
+  Keep the pieces of a note sliced in a voice in that voice (AI).
+- [cuthbertLab/music21#2287](https://github.com/cuthbertLab/music21/pull/2287):
+  Rebuild a Key's scale when its mode is set (AI).
+- [cuthbertLab/music21#2288](https://github.com/cuthbertLab/music21/pull/2288):
+  Number a full first ABC measure 1, not 0 (AI).
+- [cuthbertLab/music21#2290](https://github.com/cuthbertLab/music21/pull/2290):
+  Show the octave after a note or chord written as the exception sign (AI)
+  (open).
+- [cuthbertLab/music21#2291](https://github.com/cuthbertLab/music21/pull/2291):
+  Document that sortAscending leaves a chord's fingerings in place (AI)
+  (open).
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
   `chordToXml` sorting a copy of the chord and discarding it.
 - [PLAINSOUND/hexatone#3](https://github.com/PLAINSOUND/hexatone/pull/3):

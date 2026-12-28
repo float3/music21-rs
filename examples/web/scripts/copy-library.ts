@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dest = resolve(here, "../music21ts");
+const dest = resolve(here, "../music21j-rs");
 
 rmSync(dest, { recursive: true, force: true });
 cpSync(

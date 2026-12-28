@@ -1,7 +1,7 @@
 /**
  * Runs music21j's own tests, unmodified from its submodule, in a page. The
  * server `music21j.test.ts` starts answers their imports of music21j with
- * music21ts. The outcome is left on `window.suite`, for that file to read.
+ * music21j-rs. The outcome is left on `window.suite`, for that file to read.
  */
 
 import './manualStart.js';

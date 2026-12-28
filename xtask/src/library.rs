@@ -1,4 +1,4 @@
-//! What music21ts has of music21, read from its TypeScript source: music21j's,
+//! What music21j-rs has of music21, read from its TypeScript source: music21j's,
 //! with the modules in `typescript/src` in place of its own, the members in
 //! `typescript/src/members` added to its classes and the functions in
 //! `typescript/src/functions` added to its modules.

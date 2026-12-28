@@ -16,7 +16,7 @@ test('the package version matches the crate\'s', () => {
 test('importing the library in Node sets no globals', () => {
     const program = `
         const before = new Set(Object.getOwnPropertyNames(globalThis));
-        await import('./dist/music21ts.js');
+        await import('./dist/music21j-rs.js');
         const added = Object.getOwnPropertyNames(globalThis).filter(name => !before.has(name));
         console.log(JSON.stringify(added));
     `;
@@ -42,7 +42,7 @@ test('a script tag makes the global music21', async t => {
     page.on('pageerror', error => errors.push(error));
 
     await page.addScriptTag({
-        path: fileURLToPath(new URL('../dist/music21ts.script.js', import.meta.url)),
+        path: fileURLToPath(new URL('../dist/music21j-rs.script.js', import.meta.url)),
     });
     const name = await page.evaluate('new music21.chord.Chord("C4 E4 G4").commonName');
     assert.equal(name, 'major triad');

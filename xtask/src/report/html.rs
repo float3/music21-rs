@@ -164,10 +164,14 @@ pub(super) const TABS: [(View, &str, &str); 4] = [
     (View::Overview, "Overview", "all three, side by side"),
     (View::Crate, "Crate", "music21-rs, the Rust library"),
     (View::Wheel, "Wheel", "music21_rs, the Python package"),
-    (View::Typescript, "music21ts", "music21ts, the npm package"),
+    (
+        View::Typescript,
+        "music21j-rs",
+        "music21j-rs, the npm package",
+    ),
 ];
 
-/// music21ts is documented by its README.
+/// music21j-rs is documented by its README.
 const LIBRARY_DOCS: &str = "https://github.com/float3/music21-rs/tree/master/typescript#readme";
 
 /// Everything above the first section: the document head, the masthead, the
@@ -397,7 +401,7 @@ impl SuiteCounts {
 }
 
 /// The medians the benchmark gives, each against music21: the crate with no
-/// Python in the way, the wheel a caller installs, and music21ts over the
+/// Python in the way, the wheel a caller installs, and music21j-rs over the
 /// cases it has.
 struct Speed {
     cases: usize,
@@ -643,7 +647,7 @@ fn typescript_facts(report: &Report) -> Vec<Fact> {
     if members.in_typescript > 0 {
         facts.push(Fact {
             anchor: "ported",
-            label: "music21 API in music21ts",
+            label: "music21 API in music21j-rs",
             value: percent(members.in_typescript, members.total),
             sub: format!("{} of {} members", members.in_typescript, members.total),
             bar: meter(share(members.in_typescript, members.total), false, series),
@@ -803,8 +807,8 @@ fn render_subjects(report: &Report) -> String {
         ),
         (
             View::Typescript,
-            "music21ts",
-            "music21ts",
+            "music21j-rs",
+            "music21j-rs",
             "The npm package: a drop-in replacement for music21j, with the crate compiled to WebAssembly as its engine.",
             typescript_facts(report),
         ),
@@ -893,12 +897,12 @@ fn coverage_bars(rows: [(&str, Percent); 3], view: View) -> String {
     html
 }
 
-/// What music21ts's own tests reach of it.
+/// What music21j-rs's own tests reach of it.
 fn render_library_coverage(coverage: &LibraryCoverage) -> String {
     let mut html = section_head(
         "coverage",
         "Test coverage",
-        "of music21ts, by music21j's tests",
+        "of music21j-rs, by music21j's tests",
     );
     html.push_str(&coverage_bars(
         [
@@ -950,7 +954,7 @@ fn subject_tags(subject: Subject) -> String {
         html.push_str("<span class=\"tag is-wheel\">wheel</span>");
     }
     if subject == Subject::Typescript {
-        html.push_str("<span class=\"tag is-typescript\">music21ts</span>");
+        html.push_str("<span class=\"tag is-typescript\">music21j-rs</span>");
     }
     html
 }
@@ -986,7 +990,7 @@ pub(super) fn render_suites(suites: &[Suite], view: View) -> String {
         View::Overview => "Test suites",
         View::Crate => "The suites that test the crate",
         View::Wheel => "The suites that test the wheel",
-        View::Typescript => "The suites that test music21ts",
+        View::Typescript => "The suites that test music21j-rs",
     };
     let mut html = section_head("suites", title, &escape(&note));
     html.push_str(
@@ -1101,7 +1105,7 @@ pub(super) fn render_sizes(sizes: &Sizes, view: View) -> String {
             view.shows_wheel(),
         ),
         (
-            "music21ts",
+            "music21j-rs",
             "what npm fetches",
             sizes.typescript,
             "is-typescript",
@@ -1459,16 +1463,16 @@ fn bench_table(benchmarks: &Benchmarks, view: View) -> String {
     };
     column(&mut html, crate_shown, "crate");
     column(&mut html, wheel_shown, "wheel");
-    column(&mut html, library_shown, "music21ts");
+    column(&mut html, library_shown, "music21j-rs");
     column(&mut html, crate_shown, "crate &#215;");
     column(&mut html, wheel_shown, "wheel &#215;");
-    column(&mut html, library_shown, "music21ts &#215;");
+    column(&mut html, library_shown, "music21j-rs &#215;");
     column(&mut html, wheel_shown, "binding");
     html.push_str("</tr></thead>\n                        <tbody>\n");
 
     let dash = || "<span class=\"of\">&mdash;</span>".to_string();
     let mut group = "";
-    // music21ts's own page has only the cases it was timed on.
+    // music21j-rs's own page has only the cases it was timed on.
     let shown = benchmarks
         .cases
         .iter()
@@ -1542,7 +1546,7 @@ pub(super) fn render_benchmarks(
                 parts.push(format!("wheel {} median", times(speed.wheel)));
             }
             if let Some(library) = speed.typescript.filter(|_| view.shows_typescript()) {
-                parts.push(format!("music21ts {} median", times(library)));
+                parts.push(format!("music21j-rs {} median", times(library)));
             }
             let cases = match view {
                 View::Typescript => speed.typescript_cases,
@@ -1571,7 +1575,7 @@ pub(super) fn render_benchmarks(
             html.push_str(&bench_table(benchmarks, view));
             let _ = writeln!(
                 html,
-                "                <p class=\"section-foot\">music21 {music21}, Python {python} ({platform}). Every side must agree on the answer before any of them is timed. <em>wheel</em> is what a caller installs, asked through the same Python API as music21; <em>crate</em> is the same operation in Rust with no Python in the way, and <em>binding</em> is what lies between the two. <em>music21ts</em> is the same operation from Node, on the cases it has a member for. Each case builds a fresh object, except those marked cached.</p>",
+                "                <p class=\"section-foot\">music21 {music21}, Python {python} ({platform}). Every side must agree on the answer before any of them is timed. <em>wheel</em> is what a caller installs, asked through the same Python API as music21; <em>crate</em> is the same operation in Rust with no Python in the way, and <em>binding</em> is what lies between the two. <em>music21j-rs</em> is the same operation from Node, on the cases it has a member for. Each case builds a fresh object, except those marked cached.</p>",
                 music21 = escape(&benchmarks.music21),
                 python = escape(&benchmarks.python),
                 platform = escape(&benchmarks.platform),
@@ -1721,7 +1725,7 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
     let counts = MemberCounts::of(features);
     let crate_shown = view.shows_crate();
     let wheel_shown = view.shows_wheel() && counts.wheel_known;
-    // music21ts has few of music21's classes, so it has a list of its own
+    // music21j-rs has few of music21's classes, so it has a list of its own
     // rather than a third, mostly empty, column of the overview's.
     let library_shown = view == View::Typescript && counts.in_typescript > 0;
     if !crate_shown && !wheel_shown && !library_shown {
@@ -1755,7 +1759,7 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
     if library_shown {
         let _ = write!(
             note,
-            "<span><i class=\"swatch is-typescript\"></i>{} in music21ts</span>",
+            "<span><i class=\"swatch is-typescript\"></i>{} in music21j-rs</span>",
             counts.in_typescript
         );
     }
@@ -1764,7 +1768,7 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
         View::Overview => "music21's API, member by member",
         View::Crate => "Ported from music21",
         View::Wheel => "music21's API in the wheel",
-        View::Typescript => "music21's API in music21ts",
+        View::Typescript => "music21's API in music21j-rs",
     };
     let mut html = section_head("ported", title, &note);
 
@@ -1799,7 +1803,7 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
     }
     if library_shown {
         html.push_str(
-            "                        <span><i class=\"swatch is-typescript\"></i>music21ts</span>\n",
+            "                        <span><i class=\"swatch is-typescript\"></i>music21j-rs</span>\n",
         );
     }
     html.push_str("                        <span></span>\n                    </div>\n");
@@ -1865,7 +1869,7 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
             let _ = writeln!(
                 html,
                 "                            {}",
-                measure(class.in_typescript, counted, "is-typescript", "music21ts")
+                measure(class.in_typescript, counted, "is-typescript", "music21j-rs")
             );
         }
         let _ = write!(
@@ -1890,7 +1894,7 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
             html.push_str("<th>Wheel</th>");
         }
         if library_shown {
-            html.push_str("<th>music21ts</th>");
+            html.push_str("<th>music21j-rs</th>");
         }
         if !crate_shown {
             html.push_str("<th>In the crate</th>");
@@ -1926,9 +1930,9 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
             }
             if library_shown {
                 let pill = if member.in_typescript {
-                    "<span class=\"pill good\">in music21ts</span>"
+                    "<span class=\"pill good\">in music21j-rs</span>"
                 } else {
-                    "<span class=\"pill\">not in music21ts</span>"
+                    "<span class=\"pill\">not in music21j-rs</span>"
                 };
                 let _ = write!(html, "<td>{pill}</td>");
             }
@@ -1956,7 +1960,7 @@ pub(super) fn render_features(features: &[ClassReport], view: View) -> String {
             "Every public member of the music21 classes the wheel stands in for, asked of the wheel under music21's own names. A member it lacks is one a program loses when it calls <code>install_into_music21()</code>, where it raises rather than quietly answering out of music21's implementation. The last column says what the crate makes of the same member."
         }
         View::Typescript => {
-            "The music21 classes music21ts has a class for, and which of their public members it carries under music21's own names. The total is over every class the crate ports, so a class missing here counts against it. The last column says what the crate makes of the same member; <code>music21ts/engine</code> reaches some of what its classes do not."
+            "The music21 classes music21j-rs has a class for, and which of their public members it carries under music21's own names. The total is over every class the crate ports, so a class missing here counts against it. The last column says what the crate makes of the same member; <code>music21j-rs/engine</code> reaches some of what its classes do not."
         }
     };
     let _ = writeln!(
@@ -2187,7 +2191,7 @@ pub(super) fn render_html(report: &Report, view: View) -> String {
             "ported",
             match view {
                 View::Wheel => "In the wheel",
-                View::Typescript => "In music21ts",
+                View::Typescript => "In music21j-rs",
                 _ => "Ported",
             },
             features,
@@ -2215,7 +2219,7 @@ pub(super) fn render_html(report: &Report, view: View) -> String {
         View::Overview => "Reports",
         View::Crate => "Crate report",
         View::Wheel => "Wheel report",
-        View::Typescript => "music21ts report",
+        View::Typescript => "music21j-rs report",
     };
     let mut html = page_open(report, view.root(), Some(view), title);
 

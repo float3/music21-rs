@@ -1,11 +1,11 @@
-/** Holds music21ts's answers to the crate's own. */
+/** Holds music21j-rs's answers to the crate's own. */
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
     chord, duration, key, note, pitch, roman, scale, stream, tinyNotation,
-} from '../dist/music21ts.js';
+} from '../dist/music21j-rs.js';
 import { raw } from '../dist/engine/index.js';
 import type { Placed } from '../dist/members/stream.js';
 
