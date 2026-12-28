@@ -1,4 +1,4 @@
-//! The crate's answers about a chord, for music21ts's `Chord`.
+//! The crate's answers about a chord, for music21j-rs's `Chord`.
 //!
 //! The chord stays a TypeScript object. It goes across as its pitches, with
 //! the root and the bass set by hand where there are any, and a pitch comes

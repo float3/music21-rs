@@ -1,11 +1,11 @@
 /**
- * Times music21ts on the cases `xtask bench` times music21 and the crate on.
+ * Times music21j-rs on the cases `xtask bench` times music21 and the crate on.
  * Writes one JSON row per case: its name, the answer as Python prints it, so
  * `xtask bench` can hold it to music21's, and the nanoseconds a run takes.
  * Run by `xtask bench`, against the built library.
  */
 
-import { chord, interval, note, pitch } from "../dist/music21ts.js";
+import { chord, interval, note, pitch } from "../dist/music21j-rs.js";
 
 /** The chords `xtask bench` asks every chord question of. */
 const CHORDS = [

@@ -1,4 +1,4 @@
-//! The crate's answers about roman numerals, for music21ts's `roman` module.
+//! The crate's answers about roman numerals, for music21j-rs's `roman` module.
 
 use music21::roman::Minor67Default;
 use music21::{Error, Key, Pitch, RomanNumeral, Scale};
@@ -37,7 +37,7 @@ pub enum NumeralCase {
     Ignored,
 }
 
-/// A pitch as music21ts writes one.
+/// A pitch as music21j-rs writes one.
 #[derive(Serialize)]
 struct WrittenPitch {
     name: String,

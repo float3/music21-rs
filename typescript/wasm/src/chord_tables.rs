@@ -1,4 +1,4 @@
-//! The crate's chord tables for music21ts's `chordTables` module, which
+//! The crate's chord tables for music21j-rs's `chordTables` module, which
 //! keeps music21's names for them. An address goes across as its parts:
 //! cardinality, Forte class, inversion.
 

@@ -3,10 +3,10 @@
 [![CI](https://github.com/float3/music21-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/float3/music21-rs/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/music21.svg)](https://crates.io/crates/music21)
 [![docs.rs](https://docs.rs/music21/badge.svg)](https://docs.rs/music21)
-[![npm](https://img.shields.io/npm/v/music21ts.svg)](https://www.npmjs.com/package/music21ts)
+[![npm](https://img.shields.io/npm/v/music21j-rs.svg)](https://www.npmjs.com/package/music21j-rs)
 [![music21 members in the crate](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-crate.json)](https://hilll.dev/music21-rs/reports/#ported)
 [![music21 doctests passing](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-doctests.json)](https://hilll.dev/music21-rs/reports/#doctests)
-[![music21ts coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-typescript.json)](https://hilll.dev/music21-rs/reports/typescript/#coverage)
+[![music21j-rs coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fhilll.dev%2Fmusic21-rs%2Freports%2Fbadge-typescript.json)](https://hilll.dev/music21-rs/reports/typescript/#coverage)
 
 a rust port of the analysis half of
 [music21](https://github.com/cuthbertLab/music21): pitches, intervals, chords,
@@ -15,13 +15,13 @@ durations, meters, clefs, articulations, ornaments, tone rows, sieves, tempo
 marks and voice leading. it keeps music21's data
 model and answers, so a chord is named, a numeral realized and a scale spelled
 as music21 does it. the same code is also packaged for Python, in
-[python/](./python/README.md), and for TypeScript, as music21ts in
+[python/](./python/README.md), and for TypeScript, as music21j-rs in
 [typescript/](./typescript/README.md).
 
 the [reports page](https://hilll.dev/music21-rs/reports/) has the full
 numbers: every music21 method and whether it is ported, the doctest and test
 suite results, coverage, benchmarks and sizes, refreshed on every push. the
-crate, the wheel and music21ts each have a page there.
+crate, the wheel and music21j-rs each have a page there.
 
 ## coverage of music21
 
@@ -254,12 +254,12 @@ the tuning code has no counterpart in music21:
 
 ## typescript
 
-[typescript/](./typescript/) is music21ts, the `music21ts` npm package: a
+[typescript/](./typescript/) is music21j-rs, the `music21j-rs` npm package: a
 drop-in replacement for [music21j](https://github.com/cuthbertLab/music21j),
 with notation and playback. it is built from
 [our fork](https://github.com/float3/music21j) of music21j, whose theory code is
 being replaced by the crate, compiled to wasm; `Chord` and `RomanNumeral` are so far.
-music21j's own tests run on it. the browser demos use its engine, `music21ts/engine`. its
+music21j's own tests run on it. the browser demos use its engine, `music21j-rs/engine`. its
 [report](https://hilll.dev/music21-rs/reports/typescript/) has its tests,
 their coverage, and its speed beside music21's.
 
@@ -324,7 +324,7 @@ cargo run --release -p xtask --features python -- music21-suite
 # the wheel's table of where music21 keeps each name (`homes` rewrites it)
 cargo run --release -p xtask --features python -- homes --check
 
-# music21ts, which needs wasm-pack, Node 22.18 or later, Chrome and the
+# music21j-rs, which needs wasm-pack, Node 22.18 or later, Chrome and the
 # music21j submodule
 npm --prefix typescript ci
 npm --prefix typescript run build

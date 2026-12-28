@@ -2,7 +2,7 @@
  * The engine: the `music21-wasm` crate (see `wasm/`), which is music21-rs
  * compiled to WebAssembly.
  *
- * music21ts loads it while it is imported. On its own, as `music21ts/engine`,
+ * music21j-rs loads it while it is imported. On its own, as `music21j-rs/engine`,
  * it needs no DOM and is loaded by {@link init}.
  */
 

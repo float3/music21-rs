@@ -1,4 +1,4 @@
-//! Where a stream's elements stand, for music21ts's `Stream.placed`.
+//! Where a stream's elements stand, for music21j-rs's `Stream.placed`.
 
 use music21::{
     Duration, Error, Rest, Stream, StreamElement, StreamEvent, StreamKind, TimeSignature,
@@ -6,7 +6,7 @@ use music21::{
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
-/// What a stream of music21ts's is to the crate.
+/// What a stream of music21j-rs's is to the crate.
 #[derive(Clone, Copy, Deserialize)]
 enum GivenKind {
     Stream,

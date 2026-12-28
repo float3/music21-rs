@@ -155,7 +155,7 @@ pub(super) fn scan_features(
         let python_path = workspace_root.join("music21/music21").join(&class.python);
         let python = fs::read_to_string(&python_path)
             .map_err(|err| format!("{} is unreadable: {err}", python_path.display()))?;
-        // music21's module, which is music21ts's too: `stream` of
+        // music21's module, which is music21j-rs's too: `stream` of
         // `stream/base.py`.
         let module = class.python.split(['/', '.']).next().unwrap_or_default();
         let label = match (&class.name, class.members) {

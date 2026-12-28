@@ -573,7 +573,7 @@ impl Metadata {
         // expression, and anything callable as a test of its own. The crate
         // takes either as a matcher over each value's text; what compiles
         // the pattern is Python's `re`, there being none in the crate.
-        let py = query.map_or_else(|| None, |query| Some(query.py()));
+        let py = query.map(|query| query.py());
         let compiled = match (py, query) {
             (Some(_), Some(query)) if query.is_callable() => Some(query.clone()),
             (Some(py), _) if asked.contains(['*', '.', '|', '+', '?', '{', '}']) => py

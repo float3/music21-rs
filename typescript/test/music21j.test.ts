@@ -1,5 +1,5 @@
 /**
- * Holds music21ts to being a drop-in for music21j: music21j's own tests run
+ * Holds music21j-rs to being a drop-in for music21j: music21j's own tests run
  * on it, unmodified, in Chrome, and each is a test here.
  *
  * Set COVERAGE to a directory to have what they reach written there as lcov.
@@ -22,10 +22,10 @@ const TIMEOUT_MS = 180_000;
 /** How few tests would mean that the page, not the library, is broken. */
 const FEWEST_TESTS = 200;
 
-/** Answers the tests' imports of music21j with music21ts. */
-function music21jIsMusic21ts(): Plugin {
+/** Answers the tests' imports of music21j with music21j-rs. */
+function music21jIsMusic21jRs(): Plugin {
     return {
-        name: 'music21j-is-music21ts',
+        name: 'music21j-is-music21j-rs',
         enforce: 'pre',
         resolveId(id, importer) {
             if (id === 'music21j-tests') {
@@ -54,7 +54,7 @@ async function serve(): Promise<ViteDevServer> {
         mode: 'test',
         cacheDir: `${LIBRARY}node_modules/.vite`,
         logLevel: 'error',
-        plugins: [music21jIsMusic21ts()],
+        plugins: [music21jIsMusic21jRs()],
         server: { port: 0, hmr: false, watch: null },
     });
     return server.listen();
