@@ -46,9 +46,9 @@ macro_rules! define_ordinals {
             }
         }
 
-        impl TryFrom<&str> for $name {
-            type Error = crate::error::Error;
-            fn try_from(value: &str) -> Result<Self, Self::Error> {
+        impl std::str::FromStr for $name {
+            type Err = crate::error::Error;
+            fn from_str(value: &str) -> Result<Self, Self::Err> {
                 match value.to_lowercase().as_str() {
                     $(
                         $lower => Ok($name::$variant),
@@ -59,6 +59,14 @@ macro_rules! define_ordinals {
                         value
                     ))),
                 }
+            }
+        }
+
+        // Public API from before `FromStr`; it reads the same way.
+        impl TryFrom<&str> for $name {
+            type Error = crate::error::Error;
+            fn try_from(value: &str) -> Result<Self, Self::Error> {
+                value.parse()
             }
         }
 

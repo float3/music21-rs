@@ -177,11 +177,7 @@ pub(super) fn validate_figure(figure: &str) -> Result<()> {
                 '#' | '\u{00b0}' | '+' | '-' | '/' | '[' | ']' | '(' | ')' | ' '
             )
     });
-    if !ok
-        || figure
-            .chars()
-            .any(|letter| matches!(letter, 'x' | 'y' | 'z'))
-    {
+    if !ok || figure.chars().any(|letter| matches!(letter, 'x'..='z')) {
         return Err(Error::Chord(format!("Invalid figure: {figure}")));
     }
     Ok(())
