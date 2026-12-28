@@ -707,14 +707,14 @@ jobs:
       - name: Cargo check
         run: cargo check --workspace --all-targets --locked
 
-  # music21ts: the engine compiled to wasm, the library over it, and its tests.
+  # music21j-rs: the engine compiled to wasm, the library over it, and its tests.
   typescript:
     name: TypeScript
     runs-on: ubuntu-latest
     needs: proven
     if: needs.proven.outputs.skip != 'true'
     steps:
-      # music21ts is built from music21j, and its tests are music21j's. They
+      # music21j-rs is built from music21j, and its tests are music21j's. They
       # run in the image's Chrome.
       - name: Checkout
         uses: actions/checkout@v7
@@ -769,9 +769,9 @@ jobs:
           mkdir "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP/consumer"
           npm init --yes >/dev/null
-          npm install "$RUNNER_TEMP"/music21ts-*.tgz
+          npm install "$RUNNER_TEMP"/music21j-rs-*.tgz
           answer="$(node --input-type=module --eval \
-            'import { chord } from "music21ts"; console.log(new chord.Chord("C4 E4 G4").commonName);')"
+            'import { chord } from "music21j-rs"; console.log(new chord.Chord("C4 E4 G4").commonName);')"
           [[ "$answer" == "major triad" ]] || { echo "the packed library answered: $answer"; exit 1; }
 
   msrv:
@@ -1050,7 +1050,7 @@ jobs:
           cache: npm
           cache-dependency-path: typescript/package-lock.json
 
-      # Builds music21ts, copies it beside the pages and compiles them.
+      # Builds music21j-rs, copies it beside the pages and compiles them.
       - name: Build the demo pages
         run: |
           npm --prefix typescript ci
@@ -1091,7 +1091,7 @@ jobs:
             cp "examples/web/$page/index.html" "target/pages/$page/index.html"
             cp "examples/web/$page/app.js" "target/pages/$page/app.js"
           done
-          cp -R examples/web/music21ts target/pages/music21ts
+          cp -R examples/web/music21j-rs target/pages/music21j-rs
 
       - name: Smoke check demo site
         shell: bash
@@ -1106,8 +1106,8 @@ jobs:
               "index.html",
               "chord/index.html",
               "chords/index.html",
-              "music21ts/engine/index.js",
-              "music21ts/engine/generated/music21_wasm_bg.wasm",
+              "music21j-rs/engine/index.js",
+              "music21j-rs/engine/generated/music21_wasm_bg.wasm",
               "help-tooltips.js",
               "dom.js",
               "theme.css",
@@ -1141,15 +1141,15 @@ jobs:
               "reports/wheel/index.html": ["../../theme.css", "../../theme.js", "../index.html"],
               "theme.css": ["--accent", ":root[data-theme=\"dark\"]", ".theme-toggle"],
               "chord/index.html": ["./app.js", "../theme.css", "../chords/", "../polyrhythm/"],
-              "chord/app.js": ["../help-tooltips.js", "../theme.js", "../music21ts/engine/index.js"],
+              "chord/app.js": ["../help-tooltips.js", "../theme.js", "../music21j-rs/engine/index.js"],
               "chords/index.html": ["./app.js", "../theme.css", "../chord/"],
-              "chords/app.js": ["../help-tooltips.js", "../theme.js", "../music21ts/engine/index.js"],
+              "chords/app.js": ["../help-tooltips.js", "../theme.js", "../music21j-rs/engine/index.js"],
               "polyrhythm/index.html": ["./app.js", "../theme.css"],
               "polyrhythm/app.js": ["../help-tooltips.js", "../theme.js"],
               "tuning/index.html": ["./app.js", "../theme.css"],
               "tuning/app.js": ["../theme.js"],
               "score/index.html": ["./app.js", "../theme.css", "abcjs@"],
-              "score/app.js": ["../theme.js", "../music21ts/engine/index.js"],
+              "score/app.js": ["../theme.js", "../music21j-rs/engine/index.js"],
           }
 
           for name, needles in file_checks.items():
@@ -1161,7 +1161,7 @@ jobs:
 
           # The report here may be the feature half alone, which has no
           # coverage and no timings, or an older commit's, from before
-          # music21ts had a page, so none of these can simply be required.
+          # music21j-rs had a page, so none of these can simply be required.
           # What can be required is that the report and its pages agree: a
           # report that links to one must ship it.
           report = (root / "reports/index.html").read_text(encoding="utf-8")
@@ -1260,7 +1260,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      # music21ts is the crate compiled to wasm.
+      # music21j-rs is the crate compiled to wasm.
       - name: Install the wasm target
         run: rustup target add wasm32-unknown-unknown
 
@@ -1271,7 +1271,7 @@ jobs:
           cache: npm
           cache-dependency-path: typescript/package-lock.json
 
-      - name: Install music21ts's dependencies
+      - name: Install music21j-rs's dependencies
         run: npm --prefix typescript ci
 
       # The coverage run is on nightly, since cargo-llvm-cov's `--doctests`
@@ -1927,7 +1927,7 @@ jobs:
     if: ${{ !cancelled() && needs.npm-package.result == 'success' }}
     environment:
       name: npm
-      url: https://www.npmjs.com/package/music21ts
+      url: https://www.npmjs.com/package/music21j-rs
     permissions:
       contents: read
       id-token: write
@@ -1952,14 +1952,14 @@ jobs:
         run: |
           set -euo pipefail
 
-          url="https://registry.npmjs.org/music21ts"
+          url="https://registry.npmjs.org/music21j-rs"
           status="$(curl -sS -o /dev/null -w '%{http_code}' "$url")"
           if [ "$status" = 404 ]; then
-            echo "::warning::music21ts is not on npm yet; publish the first version by hand"
+            echo "::warning::music21j-rs is not on npm yet; publish the first version by hand"
             exit 0
           fi
           if [ "$(curl -sS -o /dev/null -w '%{http_code}' "$url/$VERSION")" = 200 ]; then
-            echo "music21ts $VERSION is already on npm"
+            echo "music21j-rs $VERSION is already on npm"
             exit 0
           fi
           npm publish ./package/*.tgz --access public

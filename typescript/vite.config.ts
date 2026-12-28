@@ -2,7 +2,7 @@
  * The builds of the library, and the server its browser tests run on.
  *
  * `vite build` writes the module `import` finds, which shares the engine
- * module beside it with `music21ts/engine`. `vite build --mode script` writes
+ * module beside it with `music21j-rs/engine`. `vite build --mode script` writes
  * the file a script tag loads: one global, `music21`, with the engine inside.
  */
 
@@ -97,7 +97,7 @@ export default defineConfig(({ mode }) => {
                 entry: 'assembled/index.ts',
                 name: 'music21',
                 formats: [script ? 'umd' : 'es'],
-                fileName: () => (script ? 'music21ts.script.js' : 'music21ts.js'),
+                fileName: () => (script ? 'music21j-rs.script.js' : 'music21j-rs.js'),
             },
         },
         plugins: [script ? engineInside() : engineBeside(), midicubeInNode(), jsonpickleInNode()],

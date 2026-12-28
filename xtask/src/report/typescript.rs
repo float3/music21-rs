@@ -1,4 +1,4 @@
-//! music21ts's half of the report: its tests, how much of it they reach, and
+//! music21j-rs's half of the report: its tests, how much of it they reach, and
 //! how big it is to install.
 
 use std::fs;
@@ -12,7 +12,7 @@ use super::{Percent, Subject, Suite, SuiteStatus};
 use crate::node::{self, LIBRARY};
 
 /// Where the test run leaves its coverage, from the workspace root.
-const COVERAGE: &str = "target/music21ts-coverage";
+const COVERAGE: &str = "target/music21j-rs-coverage";
 
 /// What music21j's tests reach of the library's source, the wasm glue left out.
 #[derive(Debug, Serialize, Deserialize, Clone, Copy)]
@@ -22,7 +22,7 @@ pub(super) struct LibraryCoverage {
     pub branches: Percent,
 }
 
-/// Builds music21ts and runs its tests.
+/// Builds music21j-rs and runs its tests.
 pub(super) fn library_suite(workspace_root: &Path) -> (Suite, Option<LibraryCoverage>) {
     let (mut suite, coverage) = build_and_test(workspace_root);
     suite.subject = Subject::Typescript;
@@ -33,7 +33,7 @@ fn build_and_test(workspace_root: &Path) -> (Suite, Option<LibraryCoverage>) {
     let suite = |status, detail: Option<String>| Suite {
         detail,
         ..Suite::new(
-            "music21ts tests",
+            "music21j-rs tests",
             format!("npm --prefix {LIBRARY} test"),
             status,
         )
@@ -163,7 +163,7 @@ fn read_lcov(text: &str) -> Option<LibraryCoverage> {
     })
 }
 
-/// What `npm install music21ts` fetches, where the library has been built.
+/// What `npm install music21j-rs` fetches, where the library has been built.
 pub(super) fn package_size(workspace_root: &Path) -> Option<u64> {
     #[derive(Deserialize)]
     struct Packed {

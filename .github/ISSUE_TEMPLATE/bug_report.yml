@@ -15,7 +15,7 @@ body:
       options:
         - music21 (the crate)
         - music21-rs (the Python wheel)
-        - music21ts (the npm package)
+        - music21j-rs (the npm package)
         - the website
     validations:
       required: true
@@ -51,7 +51,7 @@ body:
     attributes:
       label: Versions
       description: Of the package, and of Rust, Python, Node or the browser.
-      placeholder: "music21ts 0.22.0, Node 22.18"
+      placeholder: "music21j-rs 0.22.0, Node 22.18"
 
   - type: input
     id: os

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import * as library from '../dist/music21ts.js';
+import * as library from '../dist/music21j-rs.js';
 
 /** A line of the README's example that shows its value: `p.midi; // 60`. */
 const SHOWN = /^(.+); \/\/ (.+)$/;
@@ -14,7 +14,7 @@ test('the README\'s example answers what it says', () => {
 
     // The example as a function body: its import is the parameters, and each
     // line that shows a value is checked against it.
-    const names = /^import \{ (.+) \} from 'music21ts';$/m.exec(example)?.[1];
+    const names = /^import \{ (.+) \} from 'music21j-rs';$/m.exec(example)?.[1];
     assert.ok(names, 'the example does not import the library');
     let shown = 0;
     const body = example

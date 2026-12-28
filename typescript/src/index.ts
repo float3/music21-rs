@@ -1,5 +1,5 @@
 /**
- * music21ts: music21j, on the engine.
+ * music21j-rs: music21j, on the engine.
  *
  * The modules in this folder take the place of music21j's of the same name,
  * the classes in `members/` add their members to music21j's classes, and the

@@ -5,7 +5,7 @@
 /.m21venv/
 /.venv/
 __pycache__/
-/examples/web/music21ts/
+/examples/web/music21j-rs/
 /examples/web/*.js
 /examples/web/chord/*.js
 /examples/web/chords/*.js
