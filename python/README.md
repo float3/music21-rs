@@ -706,11 +706,14 @@ contributed upstream, mostly fixes found while porting:
 - [cuthbertLab/music21#2288](https://github.com/cuthbertLab/music21/pull/2288):
   Number a full first ABC measure 1, not 0 (AI).
 - [cuthbertLab/music21#2290](https://github.com/cuthbertLab/music21/pull/2290):
-  Show the octave after a note or chord written as the exception sign (AI)
-  (open).
+  Show the octave after a note or chord written as the exception sign (AI).
 - [cuthbertLab/music21#2291](https://github.com/cuthbertLab/music21/pull/2291):
-  Document that sortAscending leaves a chord's fingerings in place (AI)
-  (open).
+  Document that sortAscending leaves a chord's fingerings in place (AI).
+- [cuthbertLab/music21#2300](https://github.com/cuthbertLab/music21/pull/2300):
+  Give notes from chords their part id in chordify(addPartIdAsGroup=True)
+  (AI).
+- [cuthbertLab/music21#2301](https://github.com/cuthbertLab/music21/pull/2301):
+  Keep a Humdrum tuplet whole around a grace note (AI).
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
   `chordToXml` sorting a copy of the chord and discarding it.
 - [PLAINSOUND/hexatone#3](https://github.com/PLAINSOUND/hexatone/pull/3):
