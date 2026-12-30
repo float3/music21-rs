@@ -665,6 +665,10 @@ contributed upstream, mostly fixes found while porting:
   (AI).
 - [cuthbertLab/music21#2301](https://github.com/cuthbertLab/music21/pull/2301):
   Keep a Humdrum tuplet whole around a grace note (AI).
+- [cuthbertLab/music21#2302](https://github.com/cuthbertLab/music21/pull/2302):
+  Realize the network once in nextPitch (AI) (open).
+- [cuthbertLab/music21#2303](https://github.com/cuthbertLab/music21/pull/2303):
+  Keep a clef's chord direction in later braille segments (AI).
 - issue [cuthbertLab/music21#2055](https://github.com/cuthbertLab/music21/issues/2055):
   `chordToXml` sorting a copy of the chord and discarding it.
 - [PLAINSOUND/hexatone#3](https://github.com/PLAINSOUND/hexatone/pull/3):
