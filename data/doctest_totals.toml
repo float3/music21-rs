@@ -11,10 +11,10 @@
 # reads that. This is what the report falls back to where no such run
 # has happened.
 #
-# music21 11.0.0b21 at 2f349e083ed1aba9497830e359d62c9a3c7f8d28
+# music21 11.0.0b30 at 99d87d48f1310883d426e92f441931994313c0a7
 
-music21_version = "11.0.0b21"
-music21_commit = "2f349e083ed1aba9497830e359d62c9a3c7f8d28"
+music21_version = "11.0.0b30"
+music21_commit = "99d87d48f1310883d426e92f441931994313c0a7"
 
 [[module]]
 module = "music21.alpha.analysis.aligner"
@@ -108,15 +108,15 @@ tests = 0
 
 [[module]]
 module = "music21.analysis.reduceChords"
-docstrings = 11
-examples = 62
-tests = 12
+docstrings = 4
+examples = 28
+tests = 7
 
 [[module]]
 module = "music21.analysis.reduction"
 docstrings = 1
 examples = 3
-tests = 21
+tests = 18
 
 [[module]]
 module = "music21.analysis.segmentByRests"
@@ -134,7 +134,7 @@ tests = 7
 module = "music21.analysis.windowed"
 docstrings = 3
 examples = 35
-tests = 6
+tests = 5
 
 [[module]]
 module = "music21.articulations"
@@ -158,13 +158,13 @@ tests = 3
 module = "music21.beam"
 docstrings = 13
 examples = 112
-tests = 2
+tests = 1
 
 [[module]]
 module = "music21.braille.basic"
 docstrings = 25
 examples = 199
-tests = 3
+tests = 2
 
 [[module]]
 module = "music21.braille.examples"
@@ -182,13 +182,13 @@ tests = 1
 module = "music21.braille.noteGrouping"
 docstrings = 3
 examples = 23
-tests = 2
+tests = 1
 
 [[module]]
 module = "music21.braille.segment"
 docstrings = 19
 examples = 219
-tests = 11
+tests = 7
 
 [[module]]
 module = "music21.braille.text"
@@ -204,21 +204,21 @@ tests = 3
 
 [[module]]
 module = "music21.chord"
-docstrings = 108
-examples = 990
-tests = 30
+docstrings = 107
+examples = 986
+tests = 1
 
 [[module]]
 module = "music21.chord.tables"
 docstrings = 10
 examples = 65
-tests = 33
+tests = 4
 
 [[module]]
 module = "music21.clef"
 docstrings = 29
 examples = 151
-tests = 7
+tests = 1
 
 [[module]]
 module = "music21.converter"
@@ -248,13 +248,13 @@ tests = 6
 module = "music21.expressions"
 docstrings = 40
 examples = 350
-tests = 12
+tests = 0
 
 [[module]]
 module = "music21.features.base"
 docstrings = 16
 examples = 82
-tests = 10
+tests = 8
 
 [[module]]
 module = "music21.features.jSymbolic"
@@ -338,7 +338,7 @@ tests = 28
 module = "music21.humdrum.harmParser"
 docstrings = 1
 examples = 11
-tests = 44
+tests = 43
 
 [[module]]
 module = "music21.instrument"
@@ -350,13 +350,13 @@ tests = 13
 module = "music21.interval"
 docstrings = 107
 examples = 771
-tests = 16
+tests = 0
 
 [[module]]
 module = "music21.key"
 docstrings = 19
-examples = 251
-tests = 9
+examples = 257
+tests = 11
 
 [[module]]
 module = "music21.languageExcerpts.naturalLanguageObjects"
@@ -374,13 +374,13 @@ tests = 2
 module = "music21.metadata"
 docstrings = 54
 examples = 370
-tests = 9
+tests = 0
 
 [[module]]
 module = "music21.metadata.primitives"
 docstrings = 31
 examples = 176
-tests = 18
+tests = 9
 
 [[module]]
 module = "music21.meter.base"
@@ -404,7 +404,7 @@ tests = 69
 module = "music21.note"
 docstrings = 33
 examples = 343
-tests = 15
+tests = 1
 
 [[module]]
 module = "music21.omr.correctors"
@@ -428,18 +428,18 @@ tests = 0
 module = "music21.pitch"
 docstrings = 84
 examples = 934
-tests = 39
+tests = 3
 
 [[module]]
 module = "music21.repeat"
 docstrings = 26
 examples = 215
-tests = 44
+tests = 0
 
 [[module]]
 module = "music21.roman"
-docstrings = 36
-examples = 567
+docstrings = 35
+examples = 562
 tests = 37
 
 [[module]]
@@ -456,15 +456,15 @@ tests = 8
 
 [[module]]
 module = "music21.scale"
-docstrings = 69
-examples = 378
-tests = 68
+docstrings = 62
+examples = 344
+tests = 57
 
 [[module]]
 module = "music21.scale.scala"
 docstrings = 7
 examples = 55
-tests = 73
+tests = 62
 
 [[module]]
 module = "music21.search.base"
@@ -498,9 +498,9 @@ tests = 6
 
 [[module]]
 module = "music21.sieve"
-docstrings = 25
-examples = 107
-tests = 9
+docstrings = 26
+examples = 109
+tests = 10
 
 [[module]]
 module = "music21.spanner"
@@ -512,13 +512,13 @@ tests = 30
 module = "music21.stream.base"
 docstrings = 144
 examples = 2278
-tests = 274
+tests = 280
 
 [[module]]
 module = "music21.stream.makeNotation"
 docstrings = 11
 examples = 255
-tests = 290
+tests = 296
 
 [[module]]
 module = "music21.style"
@@ -571,7 +571,7 @@ tests = 1
 [[module]]
 module = "music21.tree.timespanTree"
 docstrings = 12
-examples = 85
+examples = 89
 tests = 4
 
 [[module]]
@@ -584,7 +584,7 @@ tests = 0
 module = "music21.tree.verticality"
 docstrings = 14
 examples = 173
-tests = 1
+tests = 0
 
 [[module]]
 module = "music21.variant"

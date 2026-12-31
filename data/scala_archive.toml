@@ -9,8 +9,8 @@
 # ratio, a decimal for cents. `1/1` is explicit and the repeat interval
 # is held apart as `period`, which is this crate's convention rather
 # than Scala's.
-music21_version = "11.0.0b21"
-music21_commit = "2f349e083ed1aba9497830e359d62c9a3c7f8d28"
+music21_version = "11.0.0b30"
+music21_commit = "99d87d48f1310883d426e92f441931994313c0a7"
 hexatone_commit = "ed128b532393e2ca59fde3b367f47b33738690b2"
 
 [[scale]]

@@ -7,8 +7,8 @@
 #
 # Emit the Rust with `cargo run --release -p xtask -- emit-tuning-tables`.
 
-music21_version = "11.0.0b21"
-music21_commit = "2f349e083ed1aba9497830e359d62c9a3c7f8d28"
+music21_version = "11.0.0b30"
+music21_commit = "99d87d48f1310883d426e92f441931994313c0a7"
 
 [[table]]
 name = "CARLOS_HARMONIC"
